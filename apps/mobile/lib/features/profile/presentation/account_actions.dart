@@ -1,5 +1,6 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
 import 'package:alpaso/features/auth/presentation/auth_messages.dart';
@@ -140,6 +141,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       await ref.read(profileRepositoryProvider)!.deleteMyAccount();
       // La cuenta ya no existe: se cierra la sesión del teléfono.
       await ref.read(authRepositoryProvider)!.signOutLocally();
+      await ref.read(bookingRepositoryProvider)?.forgetOfflineCopy();
+      ref.invalidate(myBookingsProvider);
       messenger.showSnackBar(SnackBar(content: Text(l10n.deleteDone)));
       if (mounted) context.go(AppRoutes.explore);
     } on Object catch (error) {

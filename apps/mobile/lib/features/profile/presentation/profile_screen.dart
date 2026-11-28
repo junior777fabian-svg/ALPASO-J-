@@ -2,6 +2,7 @@ import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/domain/app_user.dart';
 import 'package:alpaso/features/auth/domain/auth_validators.dart';
@@ -179,6 +180,9 @@ class _SignedInState extends ConsumerState<_SignedIn> {
 
   Future<void> _signOut() => _run(() async {
     await ref.read(authRepositoryProvider)!.signOut();
+    // Los códigos de ingreso guardados no se quedan en el teléfono.
+    await ref.read(bookingRepositoryProvider)?.forgetOfflineCopy();
+    ref.invalidate(myBookingsProvider);
   });
 
   Future<void> _editName(String current) async {

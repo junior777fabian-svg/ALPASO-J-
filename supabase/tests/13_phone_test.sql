@@ -1,6 +1,6 @@
 -- Verificación de celular antes de la primera reserva, con el conector demo.
 begin;
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('22222222-2222-2222-2222-222222222222', 'cli@example.test'),
@@ -33,8 +33,8 @@ select is(public.request_phone_code('987 654 321') ->> 'phone', '+51987654321',
   'el número se guarda en un solo formato');
 select throws_ok($$ select public.request_phone_code('987654321') $$, '54000', 'too_many_requests',
   'no se pide otro código antes de un minuto');
-select throws_ok($$ select public.verify_phone_code('000000') $$, '22023', 'wrong_code',
-  'un código equivocado se rechaza');
+select is(public.verify_phone_code('000000'), null::text,
+  'un código equivocado no verifica (devuelve nulo y cuenta el intento)');
 select throws_ok($$ update public.profiles set phone_verified_at = now() where id = '22222222-2222-2222-2222-222222222222' $$,
   '42501', null, 'la app no puede marcarse verificada a mano');
 select is(public.verify_phone_code(' 123456 '), '+51987654321', 'el código demo verifica el celular');
@@ -42,7 +42,8 @@ select lives_ok($$ select public.create_booking('bbbbbbbb-4000-0000-0000-0000000
   'con el celular verificado, reserva');
 reset role;
 
-select is((select count(*)::int from private.phone_codes), 0, 'el código usado se borra');
+select is((select count(*)::int from private.phone_codes
+            where user_id = '22222222-2222-2222-2222-222222222222'), 0, 'el código usado se borra');
 
 select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
 set local role authenticated;
@@ -54,12 +55,17 @@ reset role;
 select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
 set local role authenticated;
 select public.request_phone_code('912345678');
+-- Intentos de verdad: antes el error deshacía la suma y el contador no
+-- pasaba de 0 (parte 7C).
+select public.verify_phone_code('000000') from generate_series(1, 5);
 reset role;
-update private.phone_codes set attempts = 5 where user_id = '33333333-3333-3333-3333-333333333333';
+select is((select attempts::int from private.phone_codes
+            where user_id = '33333333-3333-3333-3333-333333333333'), 5,
+  'cada intento fallido queda contado');
 select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
 set local role authenticated;
 select throws_ok($$ select public.verify_phone_code('123456') $$, '54000', 'too_many_attempts',
-  'tras 5 intentos fallidos hay que pedir otro código');
+  'tras 5 intentos fallidos ni el código correcto sirve: hay que pedir otro');
 reset role;
 
 -- Una cuenta bloqueada sin celular recibe "bloqueada", no "verifica tu celular".

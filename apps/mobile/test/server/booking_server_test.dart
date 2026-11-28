@@ -228,6 +228,15 @@ void main() {
               ),
             ),
           );
+
+          // Al cerrar sesión se borra la copia: sin conexión ya no hay
+          // códigos en el teléfono (parte 7C).
+          await repository.forgetOfflineCopy();
+          await expectLater(
+            repository.myBookings(),
+            throwsA(isA<BookingFailure>()),
+          );
+          network.offline = false;
         },
       );
 

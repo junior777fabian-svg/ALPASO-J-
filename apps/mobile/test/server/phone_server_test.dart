@@ -53,6 +53,44 @@ void main() {
         expect(profile.isPhoneVerified, isTrue);
         expect(profile.phone, '+51$number');
       });
+
+      test('cinco códigos equivocados agotan el código (parte 7C)', () async {
+        final client = phone();
+        addTearDown(client.dispose);
+        await SupabaseAuthRepository(client.auth).signUp(
+          email: 'cel5.$run@example.test',
+          password: 'Clave-de-prueba-1',
+          fullName: 'Celular',
+        );
+        final profiles = SupabaseProfileRepository(client);
+        final code = await profiles.requestPhoneCode(testPhone());
+
+        // Cada intento llega en su propia llamada, como desde la app. Antes
+        // el error deshacía el conteo y se podía probar sin límite.
+        for (var i = 0; i < 5; i++) {
+          await expectLater(
+            profiles.verifyPhoneCode('000000'),
+            throwsA(
+              isA<AuthFailure>().having(
+                (f) => f.reason,
+                'reason',
+                AuthFailureReason.wrongCode,
+              ),
+            ),
+          );
+        }
+        await expectLater(
+          profiles.verifyPhoneCode(code!),
+          throwsA(
+            isA<AuthFailure>().having(
+              (f) => f.reason,
+              'reason',
+              AuthFailureReason.rateLimited,
+            ),
+          ),
+        );
+        expect((await profiles.fetchMine()).isPhoneVerified, isFalse);
+      });
     },
   );
 }

@@ -4,6 +4,16 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-014 · 2026-11-28 · Parte 7C
+**Tipo:** aviso
+**Estado:** abierto
+
+Subí la revisión de seguridad (parte 7C): `docs/pruebas-locales/etapa-7c.md`. El resumen está en `docs/SEGURIDAD.md`.
+
+- Encontré y corregí un error: el límite de 5 intentos del código del celular no funcionaba. Trae otra migración.
+- **Cambió el manifiesto de Android** (sin respaldo automático). Si la compilación falla, copia el error completo: no lo pude compilar en la nube.
+- Haz 7A2 y 7C en la misma sesión si puedes. Con las dos, `flutter test` da `+167 ~52` y las pruebas contra el servidor, `+52`.
+
 ## N-013 · 2026-11-28 · Parte 7A-7B
 **Tipo:** respuesta
 **Estado:** abierto

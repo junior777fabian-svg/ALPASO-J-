@@ -1,3 +1,4 @@
+import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
@@ -56,6 +57,12 @@ class _PhoneVerificationScreenState
     final demo = await ref
         .read(profileRepositoryProvider)!
         .requestPhoneCode(_phone.text);
+    // La app de tiendas nunca muestra un código demo, aunque el servidor
+    // esté mal configurado (parte 7C).
+    if (demo != null && !ref.read(appConfigProvider).isDemo) {
+      setState(() => _error = AppLocalizations.of(context).phoneDemoNotAllowed);
+      return;
+    }
     setState(() {
       _sent = true;
       _demoCode = demo;

@@ -6,12 +6,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_account.dart';
+import '../../support/fake_booking.dart';
 import '../../support/pump_app.dart';
 
 Finder tab(String label) => find.widgetWithText(NavigationDestination, label);
 
-Future<void> openProfile(WidgetTester tester, FakeAccountServer server) async {
-  await tester.pumpAlPaso(config: demoServerConfig, server: server);
+Future<void> openProfile(
+  WidgetTester tester,
+  FakeAccountServer server, {
+  FakeBookingServer? booking,
+}) async {
+  await tester.pumpAlPaso(
+    config: demoServerConfig,
+    server: server,
+    booking: booking,
+  );
   await tester.tap(tab('Perfil'));
   await tester.pumpAndSettle();
 }
@@ -266,7 +275,8 @@ void main() {
           password: 'clave-segura',
           fullName: 'Ana',
         );
-      await openProfile(tester, server);
+      final booking = FakeBookingServer();
+      await openProfile(tester, server, booking: booking);
       await tester.tap(find.text('Iniciar sesión'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -304,6 +314,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Iniciar sesión'), findsOneWidget);
       expect(server.currentUser, isNull);
+      // Los códigos guardados para ver sin conexión se borran (parte 7C).
+      expect(booking.forgotOfflineCopy, 1);
     });
 
     testWidgets('una cuenta sin edad confirmada ve el aviso', (tester) async {

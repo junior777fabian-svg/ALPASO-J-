@@ -15,6 +15,7 @@ class FakeBookingServer implements BookingRepository {
   final payments = <String, String>{}; // pago → reserva
   final idempotencyKeys = <String>[];
   int roomPriceCents = 4500;
+  int forgotOfflineCopy = 0;
   BookingFailureReason? nextFailure;
   int _ids = 0;
 
@@ -199,4 +200,7 @@ class FakeBookingServer implements BookingRepository {
     );
     return refund;
   }
+
+  @override
+  Future<void> forgetOfflineCopy() async => forgotOfflineCopy++;
 }

@@ -82,9 +82,15 @@ class SupabaseProfileRepository implements ProfileRepository {
   });
 
   @override
-  Future<String> verifyPhoneCode(String code) => _guard(
-    () => _client.rpc<String>('verify_phone_code', params: {'p_code': code}),
-  );
+  Future<String> verifyPhoneCode(String code) => _guard(() async {
+    final phone = await _client.rpc<String?>(
+      'verify_phone_code',
+      params: {'p_code': code},
+    );
+    // Nulo: código incorrecto. El servidor ya contó el intento.
+    if (phone == null) throw const AuthFailure(AuthFailureReason.wrongCode);
+    return phone;
+  });
 
   @override
   Future<void> createSupportCase(String subject, String message) =>

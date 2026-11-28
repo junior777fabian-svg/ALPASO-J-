@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Corregir letra grande en Mis reservas y Explorar (parte 7A2)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Revisión de seguridad (parte 7C)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -42,6 +42,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte R1** | **Correcciones de tus reportes 2 a 6: QR sin conexión, Explorar se actualiza, horas de Lima, "Cerca de mí", etiqueta "Eliminar", ícono de Wifi; sin franja DEMO (pedido del dueño); panel en español** | 122 de pantalla, 7 del panel, 51 contra el servidor local, 314 de la base; recorridos 9/9, 23/23, 10/10 y 7/7 | `reportes/parte-r1.md` ✔ |
 | **Etapa 7: 7A y 7B** | **Leer el QR con la cámara en Recepción; Explorar se actualiza al volver del modo negocio; accesibilidad: 16 pantallas con las pautas de Android e iOS y con letra al 200 %** | 160 de pantalla (32 de accesibilidad), 51 contra el servidor local; recorridos 9/9 y 23/23 | `reportes/etapa-7a-7b.md` ✔ |
 | **Parte 7A2** | **Mapa del dueño con "Mi ubicación", que va al distrito elegido y avisa si el pin queda lejos; correcciones de letra grande de tu reporte (Mis reservas, Explorar, Reservar, lista del modo negocio)** | 165 de pantalla, 51 contra el servidor local, 319 de la base; recorrido de negocio 23/23 | **Pendiente: tarea 1** |
+| **Parte 7C** | **Revisión de seguridad: límite real de 5 intentos del código del celular, Android sin respaldo automático, cerrar sesión borra la copia de las reservas, la app de tiendas no muestra pasarela ni código demo** | 167 de pantalla, 52 contra el servidor local, 327 de la base, `db:lint` sin errores | **Pendiente: tarea 2** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tu reporte de 7A-7B: corregí el fallo de Mis reservas con letra grande y tus observaciones (Explorar, Reservar), en la parte 7A2. Ver N-013.
@@ -68,13 +69,13 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Corregir letra grande en Mis reservas y Explorar (parte 7A2)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Revisión de seguridad (parte 7C)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
 ## 5. Qué tienes que hacer
 
-Lee primero N-013 y N-012 en `MENSAJES-NUBE.md`.
+Lee primero N-014, N-013 y N-012 en `MENSAJES-NUBE.md`.
 
 ### Tarea 0: pedir permisos al dueño
 
@@ -94,9 +95,13 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+165 ~51` |
+| `flutter test` | `All tests passed!`, con `+167 ~52` (incluye 7C) |
 
 Después compila e instala en el emulador como dice el archivo de detalle. No se publica ningún APK.
+
+### Tarea 2: probar la parte 7C
+
+Detalle: `docs/pruebas-locales/etapa-7c.md`. Reporte: `reportes/etapa-7c.md`. Puede ir en la misma sesión que 7A2. Ahí `flutter test` debe dar `+167 ~52` (ese número ya incluye 7A2).
 
 Si Docker responde, el archivo de detalle trae la prueba a mano en el emulador.
 
@@ -108,7 +113,7 @@ El dueño decidió no publicar el APK por ahora y probar solo en el emulador. No
 
 Escribe un reporte por tarea, con el formato que trae cada archivo de detalle. En cada uno anota qué pasó, cuánto tardó y, si algo falló, el mensaje exacto y el comando que lo produjo.
 
-Sube cada reporte desde la raíz del repositorio. Ejemplo:
+Sube cada reporte desde la raíz del repositorio, uno por parte. Ejemplo:
 
 ```
 git add reportes/etapa-7a2.md reportes/etapa-7a2

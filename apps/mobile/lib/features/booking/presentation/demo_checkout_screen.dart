@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
@@ -112,6 +113,20 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           final session = snapshot.data;
           if (session == null) {
             return const Center(child: CircularProgressIndicator());
+          }
+          // La app de tiendas nunca muestra la pasarela demo, aunque el
+          // servidor esté mal configurado (parte 7C).
+          if (session.isDemo && !ref.read(appConfigProvider).isDemo) {
+            return EmptyState(
+              key: const Key('demo-gateway-blocked'),
+              icon: Icons.block,
+              title: l10n.paymentErrorTitle,
+              body: l10n.paymentDemoNotAllowed,
+              action: OutlinedButton(
+                onPressed: () => context.go(AppRoutes.bookings),
+                child: Text(l10n.paymentGoToBookings),
+              ),
+            );
           }
           final remaining = session.holdExpiresAt?.difference(now);
           return SingleChildScrollView(

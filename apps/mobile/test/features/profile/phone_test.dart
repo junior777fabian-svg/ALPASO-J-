@@ -69,4 +69,25 @@ void main() {
       );
     },
   );
+
+  testWidgets('la app de tiendas nunca muestra un código demo', (tester) async {
+    // Servidor de producción mal configurado con el conector demo.
+    final accounts = FakeAccountServer();
+    accounts.currentUser = accounts.seed(
+      email: 'a@b.pe',
+      password: 'x',
+      phoneVerified: false,
+    );
+    await tester.pumpAlPaso(
+      config: prodConfig,
+      server: accounts,
+      initialLocation: '/verificar-celular',
+    );
+    await tester.enterText(find.byKey(const Key('phone-number')), '987654321');
+    await tester.tap(find.byKey(const Key('phone-send')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('phone-demo-code')), findsNothing);
+    expect(find.textContaining('no está disponible'), findsOneWidget);
+  });
 }

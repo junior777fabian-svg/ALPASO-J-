@@ -158,6 +158,24 @@ void main() {
     expect(find.byType(PaymentScreen), findsOneWidget);
   });
 
+  testWidgets('la app de tiendas nunca muestra la pasarela demo', (
+    tester,
+  ) async {
+    // Servidor de producción mal configurado con el conector demo.
+    final server = FakeBookingServer();
+    final b = server.seed(status: BookingStatus.pendingPayment);
+    await tester.pumpAlPaso(
+      config: prodConfig,
+      server: signedIn(),
+      booking: server,
+      initialLocation: '/pago/${b.id}',
+    );
+
+    expect(find.byKey(const Key('demo-gateway-blocked')), findsOneWidget);
+    expect(find.byKey(const Key('demo-approve')), findsNothing);
+    expect(server.bookings[b.id]!.status, BookingStatus.pendingPayment);
+  });
+
   testWidgets('mis reservas muestra activas e historial', (tester) async {
     final server = FakeBookingServer()
       ..seed(status: BookingStatus.cancelled, lodgingName: 'Hostal Viejo')

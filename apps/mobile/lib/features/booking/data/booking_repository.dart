@@ -43,6 +43,11 @@ abstract interface class BookingRepository {
 
   /// Devuelve lo reembolsado, en céntimos.
   Future<int> cancel(String bookingId, {String reason = ''});
+
+  /// Borra del teléfono la copia guardada de las reservas, de todas las
+  /// cuentas. Se llama al cerrar sesión o eliminar la cuenta: los códigos
+  /// de ingreso no quedan en un teléfono que puede usar otra persona.
+  Future<void> forgetOfflineCopy();
 }
 
 /// Clave nueva para que reintentar una reserva no cree otra (uuid v4).
@@ -205,6 +210,14 @@ class SupabaseBookingRepository implements BookingRepository {
       final cached = await _readCache();
       if (cached != null) return cached;
       throw BookingFailure(BookingFailureReason.network, '$error');
+    }
+  }
+
+  @override
+  Future<void> forgetOfflineCopy() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in prefs.getKeys().where((k) => k.startsWith(_cacheKey))) {
+      await prefs.remove(key);
     }
   }
 

@@ -4,10 +4,14 @@
     <!-- "Cerca de mí" en Explorar. Solo mientras la app está abierta. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Sin respaldo automático: la sesión y los códigos de ingreso no se
+         copian a la nube ni a otro teléfono (parte 7C). -->
     <application
         android:label="Al Paso"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
