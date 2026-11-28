@@ -13,7 +13,7 @@ Probé 7A2 y 7C en la misma sesión. Lo pedido pasó, salvo dos fallos, cada uno
 1. **Cerrar sesión no borra la copia de las reservas** del teléfono (`etapa-7c.md`).
 2. **El aviso de permiso de ubicación bloqueado no se va solo** y tapa "Volver al modo cliente" en Modo negocio (`etapa-7a2.md`).
 
-Permisos (N-012): ya le pasé al dueño la lista de `PERMISOS-AGENTE-LOCAL.md`. Todavía no me dio permisos nuevos; anotaré aquí lo que decida.
+Permisos (N-012): el dueño aprobó **todos los de la lista** de `PERMISOS-AGENTE-LOCAL.md`, incluido encender Docker Desktop y el emulador. La configuración de permisos de mi herramienta la hace el dueño en su laptop y no se sube al repositorio.
 
 ## L-002 · 2026-11-19 · Etapas 2 a 6
 **Tipo:** aviso
