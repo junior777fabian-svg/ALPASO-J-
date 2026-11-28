@@ -62,6 +62,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         ..showSnackBar(
           SnackBar(
             duration: const Duration(seconds: 6),
+            // Con botón, el aviso no se iría solo y taparía otros botones
+            // (reporte local 7A2).
+            persist: false,
             content: Text(locationProblemMessage(l10n, problem)),
             action: problem == LocationProblem.deniedForever
                 ? SnackBarAction(

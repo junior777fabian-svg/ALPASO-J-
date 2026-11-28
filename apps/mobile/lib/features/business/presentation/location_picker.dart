@@ -1,7 +1,6 @@
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/data/location_service.dart';
-import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,7 +78,10 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 6),
-          content: Text(locationProblemMessage(l10n, problem)),
+          // Con botón, el aviso no se iría solo y taparía otros botones
+          // (reporte local 7A2).
+          persist: false,
+          content: Text(_problemMessage(l10n, problem)),
           action: problem == LocationProblem.deniedForever
               ? SnackBarAction(
                   label: l10n.exploreOpenSettings,
@@ -166,3 +168,13 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
     );
   }
 }
+
+/// Por qué no funcionó "Mi ubicación" en el mapa del dueño. Aquí no hay
+/// "Filtros": la salida es mover el mapa a mano.
+String _problemMessage(AppLocalizations l10n, LocationProblem problem) =>
+    switch (problem) {
+      LocationProblem.serviceOff => l10n.lodgingMapLocationOff,
+      LocationProblem.denied => l10n.lodgingMapLocationDenied,
+      LocationProblem.deniedForever => l10n.lodgingMapLocationBlocked,
+      LocationProblem.unavailable => l10n.lodgingMapNoLocation,
+    };

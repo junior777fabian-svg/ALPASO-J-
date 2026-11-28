@@ -138,11 +138,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       _error = null;
     });
     try {
+      final auth = ref.read(authRepositoryProvider)!;
+      final bookings = ref.read(bookingRepositoryProvider);
       await ref.read(profileRepositoryProvider)!.deleteMyAccount();
-      // La cuenta ya no existe: se cierra la sesión del teléfono.
-      await ref.read(authRepositoryProvider)!.signOutLocally();
-      await ref.read(bookingRepositoryProvider)?.forgetOfflineCopy();
+      // La cuenta ya no existe: se borran sus códigos guardados y se cierra
+      // la sesión del teléfono, en ese orden (reporte local 7C).
+      await bookings?.forgetOfflineCopy();
       ref.invalidate(myBookingsProvider);
+      await auth.signOutLocally();
       messenger.showSnackBar(SnackBar(content: Text(l10n.deleteDone)));
       if (mounted) context.go(AppRoutes.explore);
     } on Object catch (error) {

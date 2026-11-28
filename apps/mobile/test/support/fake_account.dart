@@ -115,10 +115,18 @@ class _FakeAuth implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() async => server._setUser(null);
+  Future<void> signOut() => _signOut();
 
   @override
-  Future<void> signOutLocally() async => server._setUser(null);
+  Future<void> signOutLocally() => _signOut();
+
+  /// Como el servidor real: avisa que no hay sesión y todavía tarda un poco
+  /// en terminar. Mientras tanto la pantalla ya se redibujó sin sesión
+  /// (reporte local 7C: así se perdía el borrado de la copia de reservas).
+  Future<void> _signOut() async {
+    server._setUser(null);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  }
 }
 
 class _FakeProfiles implements ProfileRepository {

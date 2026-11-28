@@ -212,6 +212,23 @@ void main() {
     expect(location.settingsOpened, 1);
   });
 
+  testWidgets('el aviso con botón se va solo y no tapa otros botones', (
+    tester,
+  ) async {
+    await openExplore(
+      tester,
+      location: FakeLocationService(null, LocationProblem.deniedForever),
+    );
+    await tester.tap(find.byTooltip('Cerca de mí'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('está bloqueado'), findsOne);
+
+    // Reporte local 7A2: seguía en pantalla más de 40 segundos.
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('está bloqueado'), findsNothing);
+  });
+
   testWidgets('en el mapa, tocar un precio muestra el hostal', (tester) async {
     await openExplore(tester);
     await tester.tap(find.byTooltip('Ver mapa'));

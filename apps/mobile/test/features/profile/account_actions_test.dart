@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_account.dart';
+import '../../support/fake_booking.dart';
 import '../../support/fake_earnings.dart';
 import '../../support/pump_app.dart';
 
@@ -57,9 +58,11 @@ void main() {
   ) async {
     final accounts = signedIn();
     final id = accounts.currentUser!.id;
+    final booking = FakeBookingServer();
     await tester.pumpAlPaso(
       config: demoServerConfig,
       server: accounts,
+      booking: booking,
       initialLocation: '/perfil',
     );
     await tapKey(tester, 'profile-delete-account');
@@ -74,6 +77,8 @@ void main() {
     expect(accounts.deleted, {id});
     expect(accounts.currentUser, isNull);
     expect(find.text('Tu cuenta fue eliminada.'), findsOneWidget);
+    // Sus códigos guardados no se quedan en el teléfono (parte 7C).
+    expect(booking.forgotOfflineCopy, 1);
   });
 
   testWidgets('con reservas activas no se elimina y lo explica', (

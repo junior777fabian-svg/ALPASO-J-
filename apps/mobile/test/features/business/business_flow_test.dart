@@ -191,6 +191,9 @@ void main() {
     await fillLodgingForm(tester);
     await tapMyLocation(tester);
     expect(find.textContaining('Sin permiso de ubicación'), findsOneWidget);
+    // Aquí no hay "Filtros": se mueve el mapa a mano (reporte local 7A2).
+    expect(find.textContaining('ueve el mapa hasta la puerta'), findsOneWidget);
+    expect(find.textContaining('Filtros'), findsNothing);
   });
 
   testWidgets('el formulario valida antes de llamar al servidor', (

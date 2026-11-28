@@ -1,45 +1,46 @@
 // Genera el ícono y la pantalla de arranque de la app a partir del dibujo
 // en vector de docs/marca/. Uso, desde la raíz: npm run app:icons
 //
-// Ícono de Al Paso (parte 7D): una cama en perla dentro de un marco dorado,
-// sobre carbón. Idea elegida por el dueño, dibujada en vector.
+// Ícono de Al Paso (parte 7D): una cama de líneas doradas sobre carbón.
+// Idea elegida por el dueño, dibujada en vector.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 const GOLD = '#C9A84C';
-const PEARL = '#F5F0E8';
+const GOLD_LIGHT = '#E8C96B';
 const CHAR = '#111111';
 
-// Cama vista de frente: cabecera, dos almohadas, colchón con el doblez de la
-// sábana y patas. Geometría base de 320 de ancho, centrada en (0, 0).
-function bed(cx, cy, s) {
-  return `<g transform="translate(${cx} ${cy}) scale(${s})">
-    <rect x="-122" y="-140" width="244" height="130" rx="34" fill="${PEARL}"/>
-    <rect x="-116" y="-66" width="106" height="42" rx="21" fill="${PEARL}" stroke="${CHAR}" stroke-width="8"/>
-    <rect x="10" y="-66" width="106" height="42" rx="21" fill="${PEARL}" stroke="${CHAR}" stroke-width="8"/>
-    <rect x="-160" y="-26" width="320" height="108" rx="22" fill="${PEARL}" stroke="${CHAR}" stroke-width="9"/>
-    <rect x="-160" y="18" width="320" height="10" fill="${CHAR}"/>
-    <rect x="-148" y="80" width="30" height="55" rx="9" fill="${PEARL}"/>
-    <rect x="118" y="80" width="30" height="55" rx="9" fill="${PEARL}"/>
+// Cama vista de frente, solo con líneas doradas: cabecera, dos almohadas,
+// colchón con dos franjas y patas. Es el estilo de la imagen que eligió el
+// dueño (la cama rellena dentro de un marco parecía un auto). Centrada en
+// (512, 515) a escala 1.
+function bed(scale) {
+  return `<g transform="translate(512 512) scale(${scale}) translate(-512 -515)"
+      fill="none" stroke="url(#oro)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M285 500 V385 Q285 340 330 340 H700 Q745 340 745 385 V500"/>
+    <path d="M335 505 V448 Q335 420 363 420 H462 Q490 420 490 448 V505"/>
+    <path d="M534 505 V448 Q534 420 562 420 H661 Q689 420 689 448 V505"/>
+    <path d="M250 690 V560 Q250 520 290 520 H734 Q774 520 774 560 V690"/>
+    <path d="M250 585 H774"/>
+    <path d="M250 650 H774"/>
   </g>`;
 }
 
-function frame(side, rx, stroke) {
-  const o = (1024 - side) / 2;
-  return `<rect x="${o}" y="${o}" width="${side}" height="${side}" rx="${rx}" fill="none" stroke="${GOLD}" stroke-width="${stroke}"/>`;
-}
+const gradient = `<defs><linearGradient id="oro" gradientUnits="userSpaceOnUse" x1="240" y1="330" x2="790" y2="700">
+    <stop offset="0" stop-color="${GOLD_LIGHT}"/><stop offset="1" stop-color="${GOLD}"/>
+  </linearGradient></defs>`;
 
 function svg(body, background) {
   const back = background ? `<rect width="1024" height="1024" fill="${CHAR}"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${back}${body}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">${gradient}${back}${body}</svg>\n`;
 }
 
 // Completo: iPhone, Android antiguo, web y tiendas.
-const full = frame(780, 165, 46) + bed(512, 520, 1.42);
+const full = bed(1.12);
 // Primer plano del ícono adaptable de Android: dentro de la zona segura
 // (66 de 108 dp), porque cada teléfono lo recorta con otra forma.
-const foreground = frame(500, 108, 30) + bed(512, 517, 0.91);
+const foreground = bed(0.86);
 
 const designs = {
   'icono-completo': svg(full, true),

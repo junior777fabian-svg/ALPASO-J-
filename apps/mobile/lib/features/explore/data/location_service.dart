@@ -35,7 +35,12 @@ abstract interface class LocationService {
 }
 
 class DeviceLocationService implements LocationService {
-  /// Una posición guardada por el teléfono sirve si es así de reciente.
+  /// Una posición guardada por el teléfono sirve de inmediato si es así de
+  /// reciente: no hay que esperar una lectura nueva (reporte local 7A2,
+  /// "Mi ubicación" tardaba de 10 a 20 segundos).
+  static const _freshEnough = Duration(minutes: 2);
+
+  /// Si no llega una lectura nueva, sirve una guardada así de reciente.
   static const _lastKnownMaxAge = Duration(minutes: 10);
 
   @override
@@ -82,19 +87,28 @@ class DeviceLocationService implements LocationService {
             accuracy: LocationAccuracy.medium,
             timeLimit: Duration(seconds: 12),
           );
+    final recent = await _lastKnown(_freshEnough);
+    if (recent != null) return recent;
     try {
       return await Geolocator.getCurrentPosition(locationSettings: settings);
     } on Exception {
       // Sin posición nueva a tiempo: la última conocida, si es reciente.
+      return _lastKnown(_lastKnownMaxAge);
+    }
+  }
+
+  Future<Position?> _lastKnown(Duration maxAge) async {
+    try {
       final last = await Geolocator.getLastKnownPosition(
         forceAndroidLocationManager: true,
       );
-      if (last != null &&
-          DateTime.now().difference(last.timestamp) < _lastKnownMaxAge) {
+      if (last != null && DateTime.now().difference(last.timestamp) < maxAge) {
         return last;
       }
-      return null;
+    } on Exception {
+      // Sin posición guardada: se pide una nueva.
     }
+    return null;
   }
 
   @override

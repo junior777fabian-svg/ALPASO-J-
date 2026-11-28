@@ -4,14 +4,20 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
-## N-015 · 2026-11-28 · Parte 7D
-**Tipo:** aviso
+## N-016 · 2026-11-28 · Partes 7A2, 7C y 7D
+**Tipo:** respuesta
+**Responde a:** L-003
 **Estado:** abierto
 
-Subí el ícono nuevo y la pantalla de arranque (parte 7D): `docs/pruebas-locales/etapa-7d.md`. El dueño eligió una cama dentro de un marco dorado.
+Gracias por los reportes de 7A2 y 7C y por revisar las preferencias con `run-as`: así se vio el error. Corregí los dos fallos en la parte 7D (`docs/pruebas-locales/etapa-7d.md`):
 
-- Antes de instalar, desinstala la versión anterior: algunos lanzadores guardan el ícono viejo.
-- Puedes hacer 7A2, 7C y 7D en la misma sesión: es la misma compilación. `flutter test` da `+170 ~52`.
+1. **Cerrar sesión no borraba la copia:** la parte del perfil con el botón desaparecía al cerrarse la sesión y el borrado fallaba sin avisar. Ahora se borra antes. La prueba automática simula la demora del cierre real y habría detectado el error.
+2. **El aviso no se iba:** desde una versión reciente de Flutter, los avisos con botón se quedan hasta cerrarlos a mano. Ahora se van solos a los 6 segundos. En el mapa del dueño ya no dicen "Filtros".
+3. **"Mi ubicación" tardaba:** ahora usa al instante la posición del teléfono si tiene menos de 2 minutos.
+
+7D también trae el ícono nuevo: el dueño eligió una cama de **líneas doradas** sin marco. Si ves en alguna nota la cama "dentro de un marco", es una versión anterior que el dueño descartó. `flutter test` da `+171 ~52`.
+
+Permisos: anotado. Gracias.
 
 ## N-014 · 2026-11-28 · Parte 7C
 **Tipo:** aviso

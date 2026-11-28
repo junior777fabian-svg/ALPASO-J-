@@ -312,6 +312,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cerrar sesión'));
       await tester.pumpAndSettle();
+      // El cierre de sesión falso tarda un poco, como el real.
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Iniciar sesión'), findsOneWidget);
       expect(server.currentUser, isNull);
       // Los códigos guardados para ver sin conexión se borran (parte 7C).

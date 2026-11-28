@@ -179,10 +179,12 @@ class _SignedInState extends ConsumerState<_SignedIn> {
   });
 
   Future<void> _signOut() => _run(() async {
-    await ref.read(authRepositoryProvider)!.signOut();
-    // Los códigos de ingreso guardados no se quedan en el teléfono.
+    // Primero se borran los códigos de ingreso guardados en el teléfono.
+    // Después de cerrar la sesión esta parte de la pantalla ya no existe y
+    // no podría hacerlo (reporte local 7C).
     await ref.read(bookingRepositoryProvider)?.forgetOfflineCopy();
     ref.invalidate(myBookingsProvider);
+    await ref.read(authRepositoryProvider)!.signOut();
   });
 
   Future<void> _editName(String current) async {
