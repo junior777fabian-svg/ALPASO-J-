@@ -1,4 +1,5 @@
 import 'package:alpaso/features/explore/data/explore_repository.dart';
+import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/features/lodging/presentation/public_lodging_screen.dart';
 import 'package:alpaso/features/lodging/presentation/public_room_type_screen.dart';
@@ -57,6 +58,37 @@ void main() {
     expect(find.text('No hay cuartos libres'), findsOneWidget);
   });
 
+  testWidgets('deslizar hacia abajo busca de nuevo aunque no haya resultados', (
+    tester,
+  ) async {
+    final server = await openExplore(tester, explore: FakeExploreServer());
+    expect(find.text('No hay cuartos libres'), findsOneWidget);
+
+    // Mientras tanto se publica un hostal (reporte local de la etapa 3).
+    server.seedLodging();
+    await tester.fling(
+      find.text('No hay cuartos libres'),
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hostal Sol'), findsOneWidget);
+    expect(server.queries, hasLength(2));
+  });
+
+  testWidgets('volver a la pestaña Explorar busca de nuevo', (tester) async {
+    final server = await openExplore(tester, explore: FakeExploreServer());
+    server.seedLodging();
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Perfil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Explorar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hostal Sol'), findsOneWidget);
+  });
+
   testWidgets('un error ofrece reintentar', (tester) async {
     final server = FakeExploreServer()
       ..seedLodging()
@@ -107,8 +139,35 @@ void main() {
     await tester.tap(find.byTooltip('Cerca de mí'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('No pudimos obtener tu ubicación'), findsOne);
+    expect(find.textContaining('Sin permiso de ubicación'), findsOne);
     expect(server.queries.length, before);
+  });
+
+  testWidgets('si el teléfono no da la ubicación, lo dice', (tester) async {
+    final server = await openExplore(
+      tester,
+      location: FakeLocationService(null, LocationProblem.unavailable),
+    );
+    final before = server.queries.length;
+    await tester.tap(find.byTooltip('Cerca de mí'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('no nos dio tu ubicación'), findsOne);
+    expect(server.queries.length, before);
+  });
+
+  testWidgets('con el permiso bloqueado ofrece abrir los ajustes', (
+    tester,
+  ) async {
+    final location = FakeLocationService(null, LocationProblem.deniedForever);
+    await openExplore(tester, location: location);
+    await tester.tap(find.byTooltip('Cerca de mí'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('está bloqueado'), findsOne);
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+    expect(location.settingsOpened, 1);
   });
 
   testWidgets('en el mapa, tocar un precio muestra el hostal', (tester) async {

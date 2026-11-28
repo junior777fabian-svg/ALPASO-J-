@@ -1,6 +1,7 @@
 @Tags(['server'])
 library;
 
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/booking/data/booking_repository.dart';
 import 'package:alpaso/features/business/data/business_repository.dart';
 import 'package:alpaso/features/business/data/reception_repository.dart';
@@ -67,7 +68,7 @@ void main() {
         final carlaBookings = SupabaseBookingRepository(carla);
         final created = await carlaBookings.create(
           roomTypeId: roomTypeId,
-          arrival: DateTime.now().add(const Duration(minutes: 5)),
+          arrival: limaNow().add(const Duration(minutes: 5)),
           blockHours: 4,
           items: {productId: 2},
           idempotencyKey: newIdempotencyKey(),
@@ -176,7 +177,7 @@ void main() {
         final carlaBookings = SupabaseBookingRepository(carla);
         final created = await carlaBookings.create(
           roomTypeId: roomTypeId,
-          arrival: DateTime.now().add(const Duration(hours: 5)),
+          arrival: limaNow().add(const Duration(hours: 5)),
           blockHours: 4,
           items: const {},
           idempotencyKey: newIdempotencyKey(),

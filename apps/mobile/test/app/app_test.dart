@@ -1,4 +1,3 @@
-import 'package:alpaso/design/widgets/demo_banner.dart';
 import 'package:alpaso/features/business/presentation/business_home_screen.dart';
 import 'package:alpaso/features/explore/presentation/explore_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/my_bookings_screen.dart';
@@ -11,48 +10,12 @@ import '../support/pump_app.dart';
 Finder tab(String label) => find.widgetWithText(NavigationDestination, label);
 
 void main() {
-  group('rótulo DEMO', () {
-    testWidgets('se muestra en el entorno demo', (tester) async {
-      await tester.pumpAlPaso(config: demoConfig);
-
-      expect(find.byType(DemoBanner), findsOneWidget);
-      final banner = tester.widget<Banner>(find.byType(Banner));
-      expect(banner.message, 'DEMO');
-    });
-
-    testWidgets('sigue visible al cambiar de pantalla y de modo', (
-      tester,
-    ) async {
-      await tester.pumpAlPaso(config: demoConfig);
-
-      await tester.tap(tab('Perfil'));
-      await tester.pumpAndSettle();
-      expect(find.byType(DemoBanner), findsOneWidget);
-
-      await tester.tap(find.text('Ir al modo negocio'));
-      await tester.pumpAndSettle();
-      expect(find.byType(BusinessHomeScreen), findsOneWidget);
-      expect(find.byType(DemoBanner), findsOneWidget);
-    });
-
-    testWidgets('no aparece en producción', (tester) async {
-      await tester.pumpAlPaso(config: prodConfig);
-
-      expect(find.byType(DemoBanner), findsNothing);
-      expect(find.byType(Banner), findsNothing);
-    });
-
-    testWidgets('no tapa la barra de estado del teléfono', (tester) async {
-      // Un teléfono cuya barra de estado (hora, señal, batería) mide 40 px.
-      tester.view.devicePixelRatio = 1;
-      tester.view.padding = const FakeViewPadding(top: 40);
-      tester.view.viewPadding = const FakeViewPadding(top: 40);
-      addTearDown(tester.view.reset);
-
-      await tester.pumpAlPaso(config: demoConfig);
-
-      expect(tester.getTopLeft(find.byType(Banner)).dy, 40);
-    });
+  testWidgets('en demo no hay franja encima de las pantallas', (tester) async {
+    // El dueño pidió quitarla. Lo simulado se rotula donde ocurre: la
+    // pasarela de pago y el código del celular (pruebas de reserva y de
+    // celular), y el perfil dice el entorno.
+    await tester.pumpAlPaso(config: demoConfig);
+    expect(find.text('DEMO'), findsNothing);
   });
 
   group('navegación del modo cliente', () {

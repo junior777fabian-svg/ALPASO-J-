@@ -1,3 +1,4 @@
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:latlong2/latlong.dart';
@@ -48,7 +49,7 @@ class SupabaseExploreRepository implements ExploreRepository {
           params: {
             'p_latitude': query.center.latitude,
             'p_longitude': query.center.longitude,
-            'p_arrival': query.arrivalOrNow(now).toUtc().toIso8601String(),
+            'p_arrival': limaToIso(query.arrivalOrNow(now)),
             'p_block_hours': query.blockHours,
             'p_radius_m': query.radiusMeters,
             'p_district_id': query.districtId,
@@ -118,7 +119,7 @@ class SupabaseExploreRepository implements ExploreRepository {
       'get_lodging_offer',
       params: {
         'p_lodging_id': lodgingId,
-        'p_arrival': arrival.toUtc().toIso8601String(),
+        'p_arrival': limaToIso(arrival),
         'p_block_hours': blockHours,
       },
     );

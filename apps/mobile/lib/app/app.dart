@@ -1,6 +1,5 @@
 import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/theme/app_theme.dart';
-import 'package:alpaso/design/widgets/demo_banner.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +9,6 @@ class AlPasoApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(appConfigProvider);
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
@@ -29,12 +27,6 @@ class AlPasoApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: router,
-      builder: (context, child) {
-        final content = child ?? const SizedBox.shrink();
-        // El rótulo va por encima de todas las pantallas: en demo no hay
-        // forma de navegar a un lugar donde no se vea.
-        return config.isDemo ? DemoBanner(child: content) : content;
-      },
     );
   }
 }

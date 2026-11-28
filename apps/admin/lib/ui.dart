@@ -12,6 +12,27 @@ String soles(num cents) {
   return '${c < 0 ? '-' : ''}S/ $whole.${(c.abs() % 100).toString().padLeft(2, '0')}';
 }
 
+/// Estado de una reserva, en palabras (el servidor guarda el nombre
+/// técnico en inglés).
+String bookingStatusText(Object? status) => switch (status) {
+  'pending_payment' => 'Esperando pago',
+  'confirmed' => 'Confirmada',
+  'checked_in' => 'En curso',
+  'completed' => 'Terminada',
+  'cancelled' => 'Cancelada',
+  'expired' => 'Vencida sin pago',
+  'no_show' => 'No llegó',
+  null => '',
+  _ => '$status',
+};
+
+/// Hora de Lima de una fecha del servidor, sin importar la zona horaria de
+/// la computadora (Perú: UTC−5 todo el año).
+DateTime limaTime(String iso) {
+  final t = DateTime.parse(iso).toUtc().subtract(const Duration(hours: 5));
+  return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);
+}
+
 /// Lee soles escritos ("45", "45.5", "45,50") y devuelve céntimos.
 int? parseSoles(String text) {
   final m = RegExp(r'^(\d{1,6})(?:[.,](\d{1,2}))?$').firstMatch(text.trim());

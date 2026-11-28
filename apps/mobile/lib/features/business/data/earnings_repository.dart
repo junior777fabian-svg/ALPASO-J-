@@ -1,3 +1,4 @@
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 class Payout {
@@ -14,7 +15,7 @@ class Payout {
 
   factory Payout.fromJson(Map<String, dynamic> json) => Payout(
     id: json['id'] as String,
-    periodEnd: DateTime.parse(json['period_end'] as String).toLocal(),
+    periodEnd: parseLima(json['period_end'] as String),
     grossCents: (json['gross_cents'] as num).toInt(),
     commissionCents: (json['commission_cents'] as num).toInt(),
     netCents: (json['net_cents'] as num).toInt(),

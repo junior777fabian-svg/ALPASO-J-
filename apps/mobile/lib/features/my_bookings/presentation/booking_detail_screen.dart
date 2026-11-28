@@ -112,7 +112,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         AsyncData(:final value) => _details(context, l10n, value),
         AsyncError(:final error) => EmptyState(
           icon: Icons.error_outline,
-          title: l10n.profileLoadErrorTitle,
+          title: l10n.bookingLoadErrorTitle,
           body: bookingFailureMessage(l10n, error),
           action: FilledButton(
             onPressed: () => ref.invalidate(bookingProvider(widget.bookingId)),
@@ -129,12 +129,23 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final now = ref.read(clockProvider)();
     final confirmed = b.status == BookingStatus.confirmed;
     final canCancel =
-        b.status == BookingStatus.pendingPayment ||
-        (confirmed && b.canCancelWithRefund(now));
+        !b.isOffline &&
+        (b.status == BookingStatus.pendingPayment ||
+            (confirmed && b.canCancelWithRefund(now)));
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        if (b.isOffline) ...[
+          Card(
+            key: const Key('booking-offline'),
+            child: ListTile(
+              leading: const Icon(Icons.cloud_off_outlined),
+              title: Text(l10n.bookingOfflineNotice),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         Text(b.lodgingName, style: theme.textTheme.headlineSmall),
         Text('${b.roomTypeName} · ${b.blockHours} h'),
         const SizedBox(height: AppSpacing.sm),

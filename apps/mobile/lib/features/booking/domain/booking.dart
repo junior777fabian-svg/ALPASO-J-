@@ -1,3 +1,4 @@
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:latlong2/latlong.dart';
 
 enum BookingStatus {
@@ -138,13 +139,15 @@ class Booking {
     this.holdExpiresAt,
     this.paidAt,
     this.refundCents,
+    this.isOffline = false,
   });
 
-  factory Booking.fromJson(Map<String, dynamic> json) {
+  factory Booking.fromJson(Map<String, dynamic> json, {bool offline = false}) {
     final lodging = (json['lodgings'] as Map<String, dynamic>?) ?? const {};
     final refunds = ((json['refunds'] as List?) ?? const [])
         .cast<Map<String, dynamic>>();
     return Booking(
+      isOffline: offline,
       id: json['id'] as String,
       code: json['code'] as String,
       status: BookingStatus.fromDb(json['status'] as String),
@@ -160,15 +163,15 @@ class Booking {
         _ => '',
       },
       blockHours: (json['block_hours'] as num).toInt(),
-      arrival: DateTime.parse(json['arrival_at'] as String).toLocal(),
-      departure: DateTime.parse(json['departure_at'] as String).toLocal(),
+      arrival: parseLima(json['arrival_at'] as String),
+      departure: parseLima(json['departure_at'] as String),
       totalCents: (json['total_cents'] as num).toInt(),
       holdExpiresAt: switch (json['hold_expires_at']) {
-        final String v => DateTime.parse(v).toLocal(),
+        final String v => parseLima(v),
         _ => null,
       },
       paidAt: switch (json['paid_at']) {
-        final String v => DateTime.parse(v).toLocal(),
+        final String v => parseLima(v),
         _ => null,
       },
       refundCents: refunds.isEmpty
@@ -207,6 +210,10 @@ class Booking {
   final DateTime? holdExpiresAt;
   final DateTime? paidAt;
   final int? refundCents;
+
+  /// Viene de la copia guardada en el teléfono, sin conexión: puede no estar
+  /// al día y no se puede cancelar desde aquí.
+  final bool isOffline;
 
   /// La regla de reembolso del servidor, para avisar antes de cancelar.
   bool canCancelWithRefund(DateTime now) {

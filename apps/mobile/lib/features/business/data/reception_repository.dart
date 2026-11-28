@@ -1,3 +1,4 @@
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/business/domain/business_failure.dart';
 import 'package:alpaso/features/business/domain/reception.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
@@ -173,7 +174,7 @@ class SupabaseReceptionRepository implements ReceptionRepository {
     );
     return StaffInvite(
       code: json['code'] as String,
-      expiresAt: DateTime.parse(json['expires_at'] as String).toLocal(),
+      expiresAt: parseLima(json['expires_at'] as String),
     );
   });
 

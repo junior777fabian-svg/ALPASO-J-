@@ -121,10 +121,17 @@ class FakeExploreServer implements ExploreRepository {
 }
 
 class FakeLocationService implements LocationService {
-  FakeLocationService([this.point]);
+  FakeLocationService([this.point, this.problem = LocationProblem.denied]);
 
   LatLng? point;
+  LocationProblem problem;
+  int settingsOpened = 0;
 
   @override
-  Future<LatLng?> current() async => point;
+  Future<LocationResult> current() async => point == null
+      ? LocationResult.failed(problem)
+      : LocationResult.found(point!);
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }

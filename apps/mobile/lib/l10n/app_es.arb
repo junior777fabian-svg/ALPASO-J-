@@ -10,7 +10,11 @@
   "exploreEmptyTitle": "Aquí verás los hostales cercanos",
   "exploreNoServerBody": "Esta versión de la app no está conectada a un servidor. La búsqueda funciona en el APK demo con servidor.",
   "exploreNearMe": "Cerca de mí",
-  "exploreNoLocation": "No pudimos obtener tu ubicación. Revisa el permiso y el GPS, o elige un distrito en Filtros.",
+  "exploreNoLocation": "Tu teléfono no nos dio tu ubicación a tiempo. Inténtalo otra vez o elige un distrito en Filtros.",
+  "exploreLocationOff": "La ubicación de tu teléfono está apagada. Actívala o elige un distrito en Filtros.",
+  "exploreLocationDenied": "Sin permiso de ubicación no podemos buscar cerca de ti. Puedes elegir un distrito en Filtros.",
+  "exploreLocationBlocked": "El permiso de ubicación está bloqueado. Actívalo en los ajustes o elige un distrito en Filtros.",
+  "exploreOpenSettings": "Ajustes",
   "exploreShowMap": "Ver mapa",
   "exploreShowList": "Ver lista",
   "exploreNoResultsTitle": "No hay cuartos libres",
@@ -554,7 +558,8 @@
   "lodgingSubmitHelp": "Para enviarlo a revisión necesitas al menos una foto del hostal y un tipo de cuarto con precio, un cuarto activo y fotos de la habitación y del baño (y del jacuzzi si lo tiene).",
   "lodgingSubmitAction": "Enviar a revisión",
   "lodgingSubmitted": "Enviado a revisión.",
-  "deleteAction": "Eliminar mi cuenta para siempre",
+  "deleteAction": "Eliminar",
+  "deleteAccountAction": "Eliminar mi cuenta para siempre",
   "roomTypesTitle": "Tipos de cuarto",
   "roomTypesEmpty": "Todavía no hay tipos de cuarto. Agrega al menos uno con su precio y sus números de cuarto.",
   "roomTypeAddAction": "Agregar tipo de cuarto",
@@ -757,5 +762,7 @@
   "phoneErrorInvalid": "Escribe un celular peruano: 9 dígitos, empieza con 9.",
   "phoneErrorInUse": "Ese celular ya está verificado en otra cuenta.",
   "phoneErrorWrongCode": "El código no es correcto o ya venció.",
-  "bookingPhoneNeeded": "Para tu primera reserva, verifica tu celular."
+  "bookingPhoneNeeded": "Para tu primera reserva, verifica tu celular.",
+  "bookingOfflineNotice": "Sin conexión. Te mostramos la copia guardada en tu teléfono: tu código sirve igual en recepción.",
+  "bookingLoadErrorTitle": "No pudimos cargar tu reserva"
 }

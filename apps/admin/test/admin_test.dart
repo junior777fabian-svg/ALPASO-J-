@@ -210,11 +210,8 @@ void main() {
       find.byKey(const Key('overview-lodgings_pending_review')),
       findsOneWidget,
     );
-    expect(
-      find.text('DEMO'),
-      findsNothing,
-      reason: 'el rótulo es un Banner, no texto',
-    );
+    // El dueño pidió quitar la franja DEMO: el panel no la muestra.
+    expect(find.text('DEMO · No se mueve dinero real'), findsNothing);
 
     await go(tester, 'Hostales');
     expect(find.text('Hostal Sol'), findsOneWidget);
@@ -251,7 +248,12 @@ void main() {
     await tester.enterText(find.byKey(const Key('booking-query')), 'k7x9qa');
     await tester.tap(find.byTooltip('Buscar reserva'));
     await tester.pumpAndSettle();
-    expect(find.text('K7X9QA · completed'), findsOneWidget);
+    // Estado en palabras y hora de Lima (reporte local de la etapa 6).
+    expect(find.text('K7X9QA · Terminada'), findsOneWidget);
+    expect(
+      find.textContaining('19 Nov 2026 15:00 (hora de Lima)'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Reembolsar'));
     await tester.pumpAndSettle();
     await answer(tester, '10,50');

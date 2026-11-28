@@ -242,11 +242,27 @@ void main() {
       'Av. Larco 999',
     );
     await tapText(tester, 'Cochera');
+    await tapText(tester, 'Wifi');
     await tapSave(tester);
 
     expect(find.byType(LodgingDetailScreen), findsOneWidget);
     expect(find.text('Av. Larco 999'), findsOneWidget);
     expect(business.lodgings[lodging.id]!.draft.hasParking, isTrue);
+    // Cada servicio con su ícono (reporte local de la etapa 2).
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('service-wifi')),
+        matching: find.byIcon(Icons.wifi),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('service-parking')),
+        matching: find.byIcon(Icons.local_parking_outlined),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('la lista muestra los hostales con su estado', (tester) async {

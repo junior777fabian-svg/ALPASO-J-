@@ -5,6 +5,7 @@ import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
+import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
@@ -25,6 +26,22 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _showMap = false;
   bool _locating = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Al volver a la app después de un rato, la búsqueda se repite.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(searchResultsProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   SearchQueryNotifier get _query => ref.read(searchQueryProvider.notifier);
 
@@ -32,11 +49,27 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _locating = true);
-    final point = await ref.read(locationServiceProvider).current();
+    final service = ref.read(locationServiceProvider);
+    final result = await service.current();
     if (!mounted) return;
     setState(() => _locating = false);
+    final point = result.point;
     if (point == null) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.exploreNoLocation)));
+      final problem = result.problem!;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 6),
+            content: Text(locationProblemMessage(l10n, problem)),
+            action: problem == LocationProblem.deniedForever
+                ? SnackBarAction(
+                    label: l10n.exploreOpenSettings,
+                    onPressed: service.openSettings,
+                  )
+                : null,
+          ),
+        );
       return;
     }
     _query.update(
@@ -95,10 +128,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: switch (results) {
               AsyncData(value: final List<LodgingResult> list)
                   when list.isEmpty =>
-                EmptyState(
-                  icon: Icons.search_off,
-                  title: l10n.exploreNoResultsTitle,
-                  body: l10n.exploreNoResultsBody,
+                _PullToRefresh(
+                  child: EmptyState(
+                    icon: Icons.search_off,
+                    title: l10n.exploreNoResultsTitle,
+                    body: l10n.exploreNoResultsBody,
+                  ),
                 ),
               AsyncData(value: final List<LodgingResult> list) =>
                 _showMap
@@ -117,6 +152,27 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Deslizar hacia abajo repite la búsqueda, también cuando no hubo
+/// resultados.
+class _PullToRefresh extends ConsumerWidget {
+  const _PullToRefresh({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(searchResultsProvider.future),
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(height: constraints.maxHeight, child: child),
+        ),
       ),
     );
   }
@@ -408,6 +464,7 @@ class _ResultsList extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () => ref.refresh(searchResultsProvider.future),
       child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
           0,

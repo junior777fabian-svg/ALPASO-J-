@@ -145,6 +145,9 @@ void main() {
     await tester.tap(find.byKey(Key('room-type-$id')));
     await tester.pumpAndSettle();
     expect(find.text('30'), findsOneWidget, reason: 'el precio cargado');
+    // El botón de borrar dice lo que hace (reporte local de la etapa 2).
+    expect(find.byTooltip('Eliminar'), findsOneWidget);
+    expect(find.byTooltip('Eliminar mi cuenta para siempre'), findsNothing);
     await tester.enterText(find.byKey(const Key('rate-4')), '35');
     await tapText(tester, 'Visible para los clientes');
     await save(tester);

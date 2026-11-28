@@ -185,7 +185,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   foregroundColor: theme.colorScheme.onError,
                 ),
                 onPressed: _busy ? null : _delete,
-                child: Text(l10n.deleteAction),
+                child: Text(l10n.deleteAccountAction),
               ),
             ],
           ),

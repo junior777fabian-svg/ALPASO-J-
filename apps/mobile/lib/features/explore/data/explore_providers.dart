@@ -1,3 +1,4 @@
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/explore/data/explore_repository.dart';
@@ -16,7 +17,7 @@ final locationServiceProvider = Provider<LocationService>(
 );
 
 /// La hora actual. Las pruebas la fijan.
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+final clockProvider = Provider<DateTime Function()>((ref) => limaNow);
 
 /// Bloques que se pueden elegir. Sin servidor, los de la configuración
 /// inicial.

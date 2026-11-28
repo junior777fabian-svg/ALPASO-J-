@@ -7,6 +7,7 @@ import 'package:alpaso/features/my_bookings/presentation/booking_detail_screen.d
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../support/fake_account.dart';
 import '../../support/fake_booking.dart';
@@ -173,6 +174,27 @@ void main() {
     expect(find.text('Hostal Sol'), findsOneWidget);
     expect(find.text('K7X9QA'), findsOneWidget);
     expect(find.text('Hostal Viejo'), findsOneWidget);
+  });
+
+  testWidgets('sin conexión, el detalle muestra el código y el QR guardados', (
+    tester,
+  ) async {
+    final server = FakeBookingServer();
+    // El repositorio real la lee de la copia guardada (prueba de servidor).
+    final b = server.seed(offline: true);
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      booking: server,
+      initialLocation: '/reservas/${b.id}',
+    );
+
+    expect(find.byKey(const Key('booking-offline')), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    await reveal(tester, find.byKey(const Key('booking-code')));
+    expect(find.text('K7X9QA'), findsOneWidget);
+    await reveal(tester, find.textContaining('Cómo llegar'));
+    expect(find.byKey(const Key('booking-cancel')), findsNothing);
   });
 
   testWidgets('cancelar a tiempo reembolsa todo', (tester) async {

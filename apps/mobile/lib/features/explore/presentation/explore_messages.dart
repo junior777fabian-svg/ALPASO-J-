@@ -1,3 +1,4 @@
+import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/data/explore_repository.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -29,3 +30,12 @@ String formatArrival(AppLocalizations l10n, DateTime? arrival, DateTime now) {
   if (diff == 1) return l10n.arrivalTomorrow(time);
   return '${DateFormat('EEE d MMM', 'es').format(arrival)} $time';
 }
+
+/// Por qué no funcionó "Cerca de mí", y qué hacer.
+String locationProblemMessage(AppLocalizations l10n, LocationProblem problem) =>
+    switch (problem) {
+      LocationProblem.serviceOff => l10n.exploreLocationOff,
+      LocationProblem.denied => l10n.exploreLocationDenied,
+      LocationProblem.deniedForever => l10n.exploreLocationBlocked,
+      LocationProblem.unavailable => l10n.exploreNoLocation,
+    };

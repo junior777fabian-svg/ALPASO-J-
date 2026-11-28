@@ -7,7 +7,6 @@
 import 'package:alpaso/app/app.dart';
 import 'package:alpaso/app/env/app_config.dart';
 import 'package:alpaso/app/providers.dart';
-import 'package:alpaso/design/widgets/demo_banner.dart';
 import 'package:alpaso/features/business/presentation/business_home_screen.dart';
 import 'package:alpaso/features/explore/presentation/explore_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/my_bookings_screen.dart';
@@ -38,7 +37,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ExploreScreen), findsOneWidget);
-    expect(find.byType(DemoBanner), findsOneWidget);
 
     await tester.tap(tab('Reservas'));
     await tester.pumpAndSettle();

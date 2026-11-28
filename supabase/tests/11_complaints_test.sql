@@ -44,7 +44,8 @@ reset role;
 
 select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
 set local role authenticated;
-select is((select consumer_email from public.admin_list_complaints() where kind = 'reclamo'),
+select is((select c.consumer_email from public.admin_list_complaints() c
+           where c.kind = 'reclamo' and c.number in (select n from nums)),
   'carla@example.test', 'el admin los lee, con el correo normalizado');
 select lives_ok($$ select public.admin_answer_complaint((select min(n) from nums), 'Se devolvieron S/ 10 al cliente.') $$,
   'y responde, con registro');

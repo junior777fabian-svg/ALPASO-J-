@@ -1,6 +1,7 @@
 @Tags(['server'])
 library;
 
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/auth/data/auth_repository.dart';
 import 'package:alpaso/features/business/data/business_repository.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
@@ -41,7 +42,7 @@ void main() {
       late SupabaseExploreRepository explore;
       late String lodgingId;
       late String roomTypeId;
-      final arrival = DateTime.now().add(const Duration(hours: 3));
+      final arrival = limaNow().add(const Duration(hours: 3));
 
       setUpAll(() async {
         owner = _client();
@@ -178,7 +179,7 @@ void main() {
       );
 
       test('sin cuenta encuentra el hostal publicado con su precio', () async {
-        final results = await explore.search(query(), DateTime.now());
+        final results = await explore.search(query(), limaNow());
         final mine = results.where((r) => r.lodgingId == lodgingId).single;
         expect(mine.minPriceCents, 4500);
         expect(mine.distanceMeters, lessThan(10));
@@ -187,7 +188,7 @@ void main() {
       });
 
       test('el precio cambia con el bloque', () async {
-        final results = await explore.search(query(hours: 12), DateTime.now());
+        final results = await explore.search(query(hours: 12), limaNow());
         expect(
           results.where((r) => r.lodgingId == lodgingId).single.minPriceCents,
           9000,
@@ -223,11 +224,11 @@ void main() {
           'lodging_id': lodgingId,
           'kind': 'walk_in',
           'period':
-              '[${arrival.subtract(const Duration(minutes: 30)).toUtc().toIso8601String()},'
-              '${arrival.add(const Duration(hours: 2)).toUtc().toIso8601String()})',
+              '[${limaToIso(arrival.subtract(const Duration(minutes: 30)))},'
+              '${limaToIso(arrival.add(const Duration(hours: 2)))})',
         });
 
-        final results = await explore.search(query(), DateTime.now());
+        final results = await explore.search(query(), limaNow());
         expect(results.where((r) => r.lodgingId == lodgingId), isEmpty);
         final offer = await explore.offer(lodgingId, arrival, 4);
         expect(offer.single.isAvailable, isFalse);
@@ -237,10 +238,10 @@ void main() {
         await expectLater(
           explore.search(
             SearchQuery(
-              arrival: DateTime.now().add(const Duration(days: 9)),
+              arrival: limaNow().add(const Duration(days: 9)),
               center: spot,
             ),
-            DateTime.now(),
+            limaNow(),
           ),
           throwsA(
             isA<ExploreFailure>().having(

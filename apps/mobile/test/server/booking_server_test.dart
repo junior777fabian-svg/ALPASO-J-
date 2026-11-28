@@ -1,6 +1,7 @@
 @Tags(['server'])
 library;
 
+import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/booking/data/booking_repository.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
 import 'package:alpaso/features/booking/domain/booking_failure.dart';
@@ -33,7 +34,7 @@ Matcher _failsWith(BookingFailureReason reason) =>
 
 void main() {
   final run = DateTime.now().microsecondsSinceEpoch;
-  final arrival = DateTime.now().add(const Duration(hours: 3));
+  final arrival = limaNow().add(const Duration(hours: 3));
 
   group(
     'reservas contra el servidor',
@@ -209,6 +210,23 @@ void main() {
             cached.firstWhere((b) => b.id == bookingId).code,
             online.firstWhere((b) => b.id == bookingId).code,
             reason: 'el código se ve sin conexión',
+          );
+          expect(cached.first.isOffline, isTrue);
+
+          // El detalle, con el QR, también abre sin conexión (reporte local
+          // de la etapa 4).
+          final detail = await repository.booking(bookingId);
+          expect(detail.code, online.firstWhere((b) => b.id == bookingId).code);
+          expect(detail.isOffline, isTrue);
+          await expectLater(
+            repository.booking('00000000-0000-0000-0000-000000000000'),
+            throwsA(
+              isA<BookingFailure>().having(
+                (f) => f.reason,
+                'reason',
+                BookingFailureReason.network,
+              ),
+            ),
           );
         },
       );

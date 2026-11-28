@@ -1,6 +1,6 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local; sus siete hallazgos, corregidos (parte R1). El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
 **Última actualización:** 18 de noviembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
@@ -283,7 +283,7 @@ Cada servicio externo que cuesta dinero o exige un trámite queda detrás de un 
 
 Reglas de seguridad de los conectores:
 
-1. Cuando un conector demo está activo, la app muestra un rótulo "DEMO" permanente.
+1. Lo simulado se rotula donde ocurre: la pasarela de pago demo dice "PASARELA DEMO · No se cobra dinero real" y el código del celular demo va en un recuadro "DEMO". El perfil dice con qué entorno corre la app. El 28 de noviembre de 2026 el dueño pidió quitar la franja "DEMO" que iba encima de todas las pantallas.
 2. El entorno de producción se niega a funcionar con el conector demo de pagos o de verificación de celular.
 3. Las llaves de los servicios reales viven como secretos del servidor. Nunca en la app ni en el repositorio.
 4. Cada conector real se prueba primero en el modo de pruebas del proveedor.
@@ -365,7 +365,7 @@ Decisiones tomadas al crear el proyecto (parte 1A, implementadas):
 
 La app tiene dos entornos, elegidos al compilar con un archivo de `apps/mobile/config/`:
 
-- **demo**: muestra la cinta "DEMO" sobre todas las pantallas. Puede correr sin servidor.
+- **demo**: rotula la pasarela de pago y el código del celular, y el perfil dice "Entorno: demo". Puede correr sin servidor. (La franja "DEMO" sobre todas las pantallas se quitó por pedido del dueño.)
 - **prod**: la que irá a las tiendas. Exige servidor con https y no arranca con conectores demo.
 
 Decisiones de la parte 1C (cuentas en la app, implementadas):
@@ -522,6 +522,14 @@ Decisiones de la parte 4A (implementadas):
 - **Cancelación:** sin pagar, se cancela libre. Pagada, con reembolso total hasta 1 hora antes de la llegada, o dentro de los 5 minutos desde el pago si se reservó para dentro de menos de 1 hora. Fuera de plazo no se cancela desde la app; queda la vía de soporte.
 - **Vencimiento:** una tarea de `pg_cron` vence cada minuto las retenciones sin pagar. Reservar y pagar también las vencen antes de actuar.
 - **Permisos:** el cliente ve sus reservas y pagos; el personal del hostal ve las reservas de su hostal pero no los cobros. Nadie escribe estas tablas directamente.
+- **Parte R1, correcciones de los reportes locales de las etapas 2 a 6 (implementada y verificada en la nube):**
+  - Horas de Lima en toda la app, sin importar la zona horaria del teléfono (`lib/core/time/lima_time.dart`: UTC−5 fijo, Perú no usa horario de verano). El panel también muestra las horas de Lima.
+  - El detalle de una reserva, con su código y QR, abre sin conexión desde la copia guardada, con un aviso; sin conexión no se ofrece cancelar.
+  - Explorar vuelve a buscar al deslizar hacia abajo (también sin resultados), al volver a la pestaña y al volver a la app. Reservas también se actualiza al volver a su pestaña.
+  - "Cerca de mí" usa en Android el servicio de ubicación del sistema, no el de Google (no aparece el aviso "Location Accuracy"); si no obtiene la ubicación dice por qué (apagada, sin permiso, permiso bloqueado con botón a Ajustes, o sin respuesta a tiempo) y usa la última posición si tiene menos de 10 minutos.
+  - El botón de borrar un tipo de cuarto o un extra dice "Eliminar"; Wifi y cochera tienen cada uno su ícono; el panel muestra los estados de las reservas en español.
+  - Sin franja "DEMO" encima de las pantallas (pedido del dueño).
+  - En GitHub, cada commit de `main` tiene su propia corrida de CI: ya no se descarta la anterior.
 - **Verificación de celular (C1), implementada después de la etapa 6:** antes de la primera reserva se verifica un celular peruano (`request_phone_code` y `verify_phone_code`). Con el conector demo (`otp_provider = 'demo'`) el código es siempre 123456 y la app lo muestra con un rótulo naranja DEMO. Con un proveedor real todavía sin conectar, pedir un código falla en vez de fingir el envío. Un celular verificado no se repite entre cuentas; 5 intentos fallidos agotan el código; no se pide otro antes de un minuto. Lo controla `require_phone_verification`. Verificado: 13 pruebas pgTAP, pruebas de pantalla, 1 contra el servidor y el recorrido en navegador (23 de 23).
 - **App (4B y 4C):** reservar pide sesión; los extras se eligen con cantidades y el total se pide al servidor en cada cambio. La pasarela demo lleva un rótulo naranja "PASARELA DEMO · No se cobra dinero real". Tras un rechazo se reintenta con un cobro nuevo. "Mis reservas" guarda la última lista en el teléfono para mostrar el código sin conexión. El QR contiene `ALPASO:<código>`.
 

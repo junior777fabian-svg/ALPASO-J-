@@ -1,3 +1,5 @@
+import 'package:alpaso/core/time/lima_time.dart';
+
 import 'dart:convert';
 import 'dart:math';
 
@@ -96,7 +98,7 @@ class SupabaseBookingRepository implements BookingRepository {
       'get_quote',
       params: {
         'p_room_type_id': roomTypeId,
-        'p_arrival': arrival.toUtc().toIso8601String(),
+        'p_arrival': limaToIso(arrival),
         'p_block_hours': blockHours,
         'p_items': _itemsJson(items),
       },
@@ -116,7 +118,7 @@ class SupabaseBookingRepository implements BookingRepository {
       'create_booking',
       params: {
         'p_room_type_id': roomTypeId,
-        'p_arrival': arrival.toUtc().toIso8601String(),
+        'p_arrival': limaToIso(arrival),
         'p_block_hours': blockHours,
         'p_items': _itemsJson(items),
         'p_idempotency_key': idempotencyKey,
@@ -127,7 +129,7 @@ class SupabaseBookingRepository implements BookingRepository {
       code: json['code'] as String,
       totalCents: (json['total_cents'] as num).toInt(),
       holdExpiresAt: switch (json['hold_expires_at']) {
-        final String v => DateTime.parse(v).toLocal(),
+        final String v => parseLima(v),
         _ => null,
       },
     );
@@ -144,7 +146,7 @@ class SupabaseBookingRepository implements BookingRepository {
       provider: json['provider'] as String,
       amountCents: (json['amount_cents'] as num).toInt(),
       holdExpiresAt: switch (json['hold_expires_at']) {
-        final String v => DateTime.parse(v).toLocal(),
+        final String v => parseLima(v),
         _ => null,
       },
     );
@@ -162,43 +164,73 @@ class SupabaseBookingRepository implements BookingRepository {
   );
 
   @override
-  Future<Booking> booking(String id) => _guard(() async {
-    final row = await _client
-        .from('bookings')
-        .select(Booking.columns)
-        .eq('id', id)
-        .maybeSingle();
-    if (row == null) {
-      throw const BookingFailure(BookingFailureReason.notFound);
+  Future<Booking> booking(String id) async {
+    try {
+      return await _guard(() async {
+        final row = await _client
+            .from('bookings')
+            .select(Booking.columns)
+            .eq('id', id)
+            .maybeSingle();
+        if (row == null) {
+          throw const BookingFailure(BookingFailureReason.notFound);
+        }
+        await _updateCached(row);
+        return Booking.fromJson(row);
+      });
+    } on BookingFailure catch (error) {
+      if (error.reason != BookingFailureReason.network) rethrow;
+      // Sin conexión, el código y el QR salen de la copia guardada
+      // (docs/ESTRUCTURA.md, 6.5).
+      final cached = (await _readCache())?.where((b) => b.id == id);
+      if (cached == null || cached.isEmpty) rethrow;
+      return cached.first;
     }
-    return Booking.fromJson(row);
-  });
+  }
 
   @override
   Future<List<Booking>> myBookings() async {
-    final userId = _client.auth.currentUser?.id;
     final prefs = await SharedPreferences.getInstance();
-    final cacheKey = '$_cacheKey:$userId';
     try {
       final rows = await _client
           .from('bookings')
           .select(Booking.columns)
-          .eq('customer_id', userId ?? '')
+          .eq('customer_id', _client.auth.currentUser?.id ?? '')
           .order('arrival_at', ascending: false)
           .limit(50);
       // Se guardan para mostrar el código aunque no haya conexión.
-      await prefs.setString(cacheKey, jsonEncode(rows));
+      await prefs.setString(_userCacheKey, jsonEncode(rows));
       return rows.map(Booking.fromJson).toList();
     } on Exception catch (error) {
-      final cached = prefs.getString(cacheKey);
-      if (cached != null) {
-        return (jsonDecode(cached) as List)
-            .cast<Map<String, dynamic>>()
-            .map(Booking.fromJson)
-            .toList();
-      }
+      final cached = await _readCache();
+      if (cached != null) return cached;
       throw BookingFailure(BookingFailureReason.network, '$error');
     }
+  }
+
+  String get _userCacheKey => '$_cacheKey:${_client.auth.currentUser?.id}';
+
+  /// La copia guardada, marcada como vista sin conexión. Nula si no hay.
+  Future<List<Booking>?> _readCache() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cached = prefs.getString(_userCacheKey);
+    if (cached == null) return null;
+    return (jsonDecode(cached) as List)
+        .cast<Map<String, dynamic>>()
+        .map((row) => Booking.fromJson(row, offline: true))
+        .toList();
+  }
+
+  /// Al abrir una reserva con conexión, su copia guardada se pone al día.
+  Future<void> _updateCached(Map<String, dynamic> row) async {
+    final prefs = await SharedPreferences.getInstance();
+    final cached = prefs.getString(_userCacheKey);
+    if (cached == null) return;
+    final rows = (jsonDecode(cached) as List).cast<Map<String, dynamic>>();
+    final index = rows.indexWhere((r) => r['id'] == row['id']);
+    if (index < 0) return;
+    rows[index] = row;
+    await prefs.setString(_userCacheKey, jsonEncode(rows));
   }
 
   @override

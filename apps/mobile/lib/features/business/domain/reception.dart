@@ -1,3 +1,5 @@
+import 'package:alpaso/core/time/lima_time.dart';
+
 /// Un extra pedido, como lo ve recepción.
 class ReceptionItem {
   const ReceptionItem({
@@ -45,10 +47,10 @@ class ReceptionStay {
     roomLabel: json['room_label'] as String,
     roomType: (json['room_type'] as String?) ?? '',
     arrival: switch (json['arrival_at']) {
-      final String v => DateTime.parse(v).toLocal(),
+      final String v => parseLima(v),
       _ => null,
     },
-    departure: DateTime.parse(json['departure_at'] as String).toLocal(),
+    departure: parseLima(json['departure_at'] as String),
     canCheckIn: (json['can_check_in'] as bool?) ?? false,
     items: [
       for (final i
@@ -107,7 +109,7 @@ class RoomStatus {
     state: RoomState.fromDb(json['state'] as String),
     occupancyId: json['occupancy_id'] as String?,
     until: switch (json['until']) {
-      final String v => DateTime.parse(v).toLocal(),
+      final String v => parseLima(v),
       _ => null,
     },
   );
@@ -181,7 +183,7 @@ class HostBooking {
       {'name': final String name} => name,
       _ => '',
     },
-    arrival: DateTime.parse(json['arrival_at'] as String).toLocal(),
+    arrival: parseLima(json['arrival_at'] as String),
     blockHours: (json['block_hours'] as num).toInt(),
     totalCents: (json['total_cents'] as num).toInt(),
   );

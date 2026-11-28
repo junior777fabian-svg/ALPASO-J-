@@ -11,10 +11,9 @@ import 'ui.dart';
 const _oro = Color(0xFFC9A74B);
 
 class AdminApp extends StatelessWidget {
-  const AdminApp({required this.repository, this.demo = true, super.key});
+  const AdminApp({required this.repository, super.key});
 
   final AdminRepository repository;
-  final bool demo;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +27,6 @@ class AdminApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      builder: (context, child) => demo
-          ? Banner(
-              message: 'DEMO',
-              location: BannerLocation.topEnd,
-              color: Colors.deepOrange.shade700,
-              child: child!,
-            )
-          : child!,
       home: _Gate(repository: repository),
     );
   }

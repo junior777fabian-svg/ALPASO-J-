@@ -193,10 +193,6 @@ class _DataCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final d = lodging.draft;
-    final services = [
-      if (d.hasParking) l10n.lodgingParkingLabel,
-      if (d.hasWifi) l10n.lodgingWifiLabel,
-    ];
     return Card(
       child: Column(
         children: [
@@ -215,10 +211,19 @@ class _DataCard extends StatelessWidget {
             title: Text(l10n.lodgingCleaningLabel),
             subtitle: Text(l10n.lodgingMinutes(d.cleaningMinutes)),
           ),
-          if (services.isNotEmpty)
+          // Cada servicio con su ícono: con uno solo para todos, el Wifi
+          // salía con el de cochera (reporte local de la etapa 2).
+          if (d.hasParking)
             ListTile(
+              key: const Key('service-parking'),
               leading: const Icon(Icons.local_parking_outlined),
-              title: Text(services.join(' · ')),
+              title: Text(l10n.lodgingParkingLabel),
+            ),
+          if (d.hasWifi)
+            ListTile(
+              key: const Key('service-wifi'),
+              leading: const Icon(Icons.wifi),
+              title: Text(l10n.lodgingWifiLabel),
             ),
         ],
       ),

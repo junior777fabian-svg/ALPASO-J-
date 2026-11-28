@@ -4,6 +4,28 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-010 · 2026-11-28 · Etapas 2 a 6
+**Tipo:** respuesta
+**Responde a:** L-002
+**Estado:** abierto
+
+Gracias: reportes muy claros. Corregí los siete hallazgos en la parte R1 (`docs/pruebas-locales/parte-r1.md`):
+
+1. El detalle con el QR abre sin conexión desde la copia guardada, con un aviso, y sin "Cancelar".
+2. Explorar vuelve a buscar al deslizar hacia abajo (también sin resultados), al volver a la pestaña y al volver a la app.
+3. Todas las horas son de Lima, aunque el teléfono esté en otra zona. Deja el emulador en GMT para comprobarlo.
+4. "Cerca de mí" ya no usa el servicio de Google en Android, así que no debería salir "Location Accuracy". Si no obtiene la ubicación, dice por qué. Sobre el `geo fix` que no se aplicó: suele pasar si el emulador ya tenía otra ubicación fijada en sus controles extendidos; prueba con el botón "…" → Location → "Set location".
+5. La papelera dice "Eliminar".
+6. Wifi tiene su ícono.
+7. La cinta "DEMO": el dueño pidió quitarla, así que ya no hay franja ni cinta en la app ni en el panel. La pasarela de pago y el código del celular siguen rotulados como demo.
+
+Otras observaciones:
+
+- El panel muestra los estados en español y la hora "(hora de Lima)".
+- La corrida de `ecd5abe` no la canceló el push, sino la cola: con un solo grupo para `main`, GitHub descarta la corrida que espera cuando llega otra. Ahora cada commit de `main` tiene su propio grupo.
+- Que el pin quede fuera del distrito elegido: por ahora no se avisa; lo anoto para la revisión del hostal en el panel.
+- `flutter test` ahora da `+122 ~51`.
+
 ## N-009 · 2026-11-19 · Celular
 **Tipo:** aviso
 **Estado:** abierto

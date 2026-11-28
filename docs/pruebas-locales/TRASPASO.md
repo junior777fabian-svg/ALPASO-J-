@@ -2,8 +2,8 @@
 
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
-**Actualizado:** 19 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Agregar el panel de administración web (parte 6C)").
+**Actualizado:** 28 de noviembre de 2026.
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Corregir los hallazgos de las etapas 2 a 6 (parte R1)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -34,23 +34,20 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | Parte 1A | Esqueleto de la app en `apps/mobile` | Análisis, pruebas, recorrido en navegador y APK en GitHub | `reportes/etapa-1a.md` ✔ |
 | Parte 1B | Base del servidor en `supabase/` | 41 pruebas de reglas y recorrido por la API | `reportes/etapa-1b.md` ✔ (Docker apagado) |
 | **Parte 1C** | **Cuentas en la app: registro, inicio de sesión, mayoría de edad y perfil** | 54 pruebas de pantalla, 10 de la app contra el servidor local, recorrido de cuentas en navegador 9 de 9 | `reportes/etapa-1c.md` ✔ |
-| **Etapa 2** | **Modo negocio: registrar el hostal con mapa, fotos, tipos de cuarto, precios, cuartos y extras; enviarlo a revisión; aprobarlo y publicarlo** | 121 pruebas del servidor, 78 de pantalla, 28 contra el servidor local, recorrido completo en navegador 11 de 11 | **Pendiente: tarea 1** |
-| **Etapa 3** | **Explorar: buscar sin cuenta hostales con cuarto libre, en lista o mapa, por duración, llegada, cercanía, distrito y filtros; ficha del hostal y del cuarto** | 149 pruebas del servidor, 90 de pantalla, 33 contra el servidor local, recorrido en navegador 14 de 14 | **Pendiente: tarea 2** |
-| **Etapa 4** | **Reservar con extras, pagar en la pasarela demo, ver el código y el QR, cancelar con reembolso; mis reservas, también sin conexión** | 201 pruebas del servidor, 103 de pantalla, 39 contra el servidor local, recorrido en navegador 18 de 18 | **Pendiente: tarea 3** |
-| **Etapa 5** | **Recepción: tablero Hoy, ingreso con código una sola vez, salida, limpieza, cliente directo, extras listos o reembolsados; reservas del hostal con cancelación; personal con invitaciones** | 249 pruebas del servidor, 111 de pantalla, 48 contra el servidor local, recorrido en navegador 22 de 22 | **Pendiente: tarea 4** |
-| **Etapa 6** | **Ayuda, eliminar la cuenta, ingresos del hostal; páginas legales y Libro de Reclamaciones (`apps/site`); panel de administración web (`apps/admin`)** | 301 pruebas del servidor, 115 de pantalla de la app, 7 del panel, 50 contra el servidor local; recorridos del sitio (10 de 10) y del panel (7 de 7) | **Pendiente: tarea 5** |
+| **Etapa 2** | **Modo negocio: registrar el hostal con mapa, fotos, tipos de cuarto, precios, cuartos y extras; enviarlo a revisión; aprobarlo y publicarlo** | 121 pruebas del servidor, 78 de pantalla, 28 contra el servidor local, recorrido completo en navegador 11 de 11 | `reportes/etapa-2.md` ✔ |
+| **Etapa 3** | **Explorar: buscar sin cuenta hostales con cuarto libre, en lista o mapa, por duración, llegada, cercanía, distrito y filtros; ficha del hostal y del cuarto** | 149 pruebas del servidor, 90 de pantalla, 33 contra el servidor local, recorrido en navegador 14 de 14 | `reportes/etapa-3.md` ✔ |
+| **Etapa 4** | **Reservar con extras, pagar en la pasarela demo, ver el código y el QR, cancelar con reembolso; mis reservas, también sin conexión** | 201 pruebas del servidor, 103 de pantalla, 39 contra el servidor local, recorrido en navegador 18 de 18 | `reportes/etapa-4.md` ✔ |
+| **Etapa 5** | **Recepción: tablero Hoy, ingreso con código una sola vez, salida, limpieza, cliente directo, extras listos o reembolsados; reservas del hostal con cancelación; personal con invitaciones** | 249 pruebas del servidor, 111 de pantalla, 48 contra el servidor local, recorrido en navegador 22 de 22 | `reportes/etapa-5.md` ✔ |
+| **Etapa 6** | **Ayuda, eliminar la cuenta, ingresos del hostal; páginas legales y Libro de Reclamaciones (`apps/site`); panel de administración web (`apps/admin`)** | 301 pruebas del servidor, 115 de pantalla de la app, 7 del panel, 50 contra el servidor local; recorridos del sitio (10 de 10) y del panel (7 de 7) | `reportes/etapa-6.md` ✔ |
+| **Parte R1** | **Correcciones de tus reportes 2 a 6: QR sin conexión, Explorar se actualiza, horas de Lima, "Cerca de mí", etiqueta "Eliminar", ícono de Wifi; sin franja DEMO (pedido del dueño); panel en español** | 122 de pantalla, 7 del panel, 51 contra el servidor local, 314 de la base; recorridos 9/9, 23/23, 10/10 y 7/7 | **Pendiente: tarea 1** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
-Lo que corregí de tus reportes anteriores:
-
-- La cinta "DEMO" ya no tapa la batería (reporte 1A). Corregido en el commit `7c6c46b`.
-- El aviso sobre rutas con paréntesis o espacios en Windows quedó en las instrucciones (reporte 1A).
-- Docker apagado (reporte 1B): no es un error del código. La parte 1C vuelve a ofrecer las pruebas del servidor como paso opcional, solo si el dueño enciende Docker Desktop.
+Lo que corregí de tus reportes de las etapas 2 a 6 (L-002): los siete hallazgos. Detalle en `docs/pruebas-locales/parte-r1.md` y en N-010. La cinta "DEMO" se quitó por completo porque el dueño lo pidió.
 
 Lo que **todavía no existe**, para que no lo reportes como falla:
 
-- El APK compilado con `config/demo.json` no tiene servidor: su perfil dice "Cuentas no disponibles". El servidor demo en la nube, para registrarse desde el teléfono, llega en la parte 1D.
-- Explorar y Reservas siguen mostrando "llega en la etapa…".
+- El APK compilado con `config/demo.json` no tiene servidor. El servidor demo en la nube llega con la parte 1D, cuando el dueño lo configure.
+- Leer el QR con la cámara en Recepción: por ahora el código se escribe.
 
 ## 4. Cómo traer el trabajo a la laptop
 
@@ -69,52 +66,33 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Agregar cuentas en la app (parte 1C)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Corregir los hallazgos de las etapas 2 a 6 (parte R1)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
 ## 5. Qué tienes que hacer
 
-Lee primero los mensajes N-004 a N-009 en `MENSAJES-NUBE.md`.
+Lee primero N-010 en `MENSAJES-NUBE.md`.
 
-### Tarea 1: probar la etapa 2
+### Tarea 1: probar la parte R1
 
-Detalle: `docs/pruebas-locales/etapa-2.md`. Reporte: `reportes/etapa-2.md`, capturas en `reportes/etapa-2/`.
+Detalle: `docs/pruebas-locales/parte-r1.md`. Reporte: `reportes/parte-r1.md`, capturas en `reportes/parte-r1/`.
 
 ```
 cd apps/mobile
 flutter pub get
 flutter analyze
 flutter test
-flutter build apk --debug --dart-define-from-file=config/demo.json
-flutter test integration_test -d <id-del-dispositivo>
 ```
 
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+116 ~51` |
-| `flutter test integration_test` | `All tests passed!`, 1 aprobada y 1 saltada |
+| `flutter test` | `All tests passed!`, con `+122 ~51` |
 
-Si Docker responde, el archivo de detalle explica cómo registrar y publicar un hostal completo en el emulador contra el servidor local.
+Si Docker responde, el archivo de detalle trae la prueba a mano en el emulador.
 
-### Tarea 2: probar la etapa 3
-
-Detalle: `docs/pruebas-locales/etapa-3.md`. Reporte: `reportes/etapa-3.md`, capturas en `reportes/etapa-3/`. Puedes hacerla en la misma sesión que la etapa 2: comparten la compilación.
-
-### Tarea 3: probar la etapa 4
-
-Detalle: `docs/pruebas-locales/etapa-4.md`. Reporte: `reportes/etapa-4.md`, capturas en `reportes/etapa-4/`. Va en la misma sesión que las etapas 2 y 3.
-
-### Tarea 4: probar la etapa 5
-
-Detalle: `docs/pruebas-locales/etapa-5.md`. Reporte: `reportes/etapa-5.md`, capturas en `reportes/etapa-5/`.
-
-### Tarea 5: probar la etapa 6 (partes 6A y 6B)
-
-Detalle: `docs/pruebas-locales/etapa-6.md`. Reporte: `reportes/etapa-6.md`.
-
-### Tarea 6: probar la parte 1D, solo si ya existe "Al Paso DEMO" en Releases
+### Tarea 2: probar la parte 1D, solo si ya existe "Al Paso DEMO" en Releases
 
 Detalle: `docs/pruebas-locales/etapa-1d.md`. Si no existe, recuérdale al dueño `docs/ENTORNO-DEMO.md` y no la hagas.
 
@@ -122,11 +100,11 @@ Detalle: `docs/pruebas-locales/etapa-1d.md`. Si no existe, recuérdale al dueño
 
 Escribe un reporte por tarea, con el formato que trae cada archivo de detalle. En cada uno anota qué pasó, cuánto tardó y, si algo falló, el mensaje exacto y el comando que lo produjo.
 
-Sube cada reporte desde la raíz del repositorio. Ejemplo para la etapa 2:
+Sube cada reporte desde la raíz del repositorio. Ejemplo:
 
 ```
-git add reportes/etapa-2.md reportes/etapa-2
-git commit -m "Reporte local: etapa 2"
+git add reportes/parte-r1.md reportes/parte-r1
+git commit -m "Reporte local: parte R1"
 git pull --rebase origin main
 git push origin main
 ```

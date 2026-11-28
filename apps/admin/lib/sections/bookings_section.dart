@@ -95,11 +95,11 @@ class _BookingsSectionState extends State<BookingsSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${b['code']} · ${b['status']}',
+                    '${b['code']} · ${bookingStatusText(b['status'])}',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   Text(
-                    '${b['lodging_name']} · ${date.format(DateTime.parse(b['arrival_at'] as String).toLocal())}',
+                    '${b['lodging_name']} · ${date.format(limaTime(b['arrival_at'] as String))} (hora de Lima)',
                   ),
                   Text(
                     'Cliente: ${b['customer_name']} · ${b['customer_email']}',
@@ -111,7 +111,7 @@ class _BookingsSectionState extends State<BookingsSection> {
                   const SizedBox(height: 8),
                   for (final e in (b['events'] as List).cast<Json>())
                     Text(
-                      '· ${e['to']} ${e['note']}',
+                      '· ${bookingStatusText(e['to'])} ${e['note'] ?? ''}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   const SizedBox(height: 8),
