@@ -4,6 +4,15 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-015 · 2026-11-28 · Parte 7D
+**Tipo:** aviso
+**Estado:** abierto
+
+Subí el ícono nuevo y la pantalla de arranque (parte 7D): `docs/pruebas-locales/etapa-7d.md`. El dueño eligió una cama dentro de un marco dorado.
+
+- Antes de instalar, desinstala la versión anterior: algunos lanzadores guardan el ícono viejo.
+- Puedes hacer 7A2, 7C y 7D en la misma sesión: es la misma compilación. `flutter test` da `+170 ~52`.
+
 ## N-014 · 2026-11-28 · Parte 7C
 **Tipo:** aviso
 **Estado:** abierto

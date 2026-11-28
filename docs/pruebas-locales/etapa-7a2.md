@@ -44,7 +44,7 @@ flutter analyze
 flutter test
 ```
 
-Esperado: `No issues found!` y `All tests passed!` con `+167 ~52` (el número ya incluye la parte 7C, que llegó después).
+Esperado: `No issues found!` y `All tests passed!` con `+170 ~52` (el número ya incluye las partes 7C y 7D, que llegaron después).
 
 ### 2. Servidor local con la migración nueva
 

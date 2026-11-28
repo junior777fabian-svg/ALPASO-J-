@@ -41,7 +41,7 @@ flutter test
 flutter build apk --debug --dart-define-from-file=config/demo.json
 ```
 
-Esperado: `No issues found!`, `All tests passed!` con `+167 ~52`, y el APK compilado. **Si la compilación falla, copia el error completo**: lo más probable es que venga del manifiesto o de `data_extraction_rules.xml`.
+Esperado: `No issues found!`, `All tests passed!` con `+170 ~52` (incluye 7D), y el APK compilado. **Si la compilación falla, copia el error completo**: lo más probable es que venga del manifiesto o de `data_extraction_rules.xml`.
 
 ### 2. Servidor local
 

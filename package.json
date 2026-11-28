@@ -11,7 +11,8 @@
     "server:stop": "supabase stop",
     "api:smoke": "node e2e/api-smoke.cjs",
     "app:config:local": "node tools/local-app-config.cjs",
-    "admin:review": "node tools/admin-review.cjs"
+    "admin:review": "node tools/admin-review.cjs",
+    "app:icons": "node tools/app-icons.cjs && python3 tools/app-icons-opaque.py"
   },
   "devDependencies": {
     "playwright": "1.63.0",
