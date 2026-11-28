@@ -12,6 +12,7 @@ import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/profile/data/profile_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:latlong2/latlong.dart';
 
 const _url = String.fromEnvironment('SUPABASE_URL');
 const _key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
@@ -78,6 +79,11 @@ void main() {
         final districts = await business.districts();
         expect(districts, hasLength(50));
         expect(districts.first.name, 'Ancón');
+        // Cada uno con su centro y radio aproximados (parte 7A).
+        expect(districts.where((d) => d.center == null), isEmpty);
+        final miraflores = districts.firstWhere((d) => d.name == 'Miraflores');
+        expect(miraflores.isFar(const LatLng(-12.1211, -77.0297)), isFalse);
+        expect(miraflores.isFar(const LatLng(-12.05, -77.12)), isTrue);
       });
 
       test('sin mayoría de edad confirmada no se registra', () async {

@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 /// Estado de revisión de un hostal. Lo cambia solo el servidor.
 enum LodgingStatus {
   draft,
@@ -23,17 +25,45 @@ class District {
     required this.id,
     required this.name,
     required this.province,
+    this.center,
+    this.radiusKm,
   });
 
   factory District.fromJson(Map<String, dynamic> json) => District(
     id: json['id'] as int,
     name: json['name'] as String,
     province: json['province'] as String,
+    center: json['center_latitude'] == null || json['center_longitude'] == null
+        ? null
+        : LatLng(
+            (json['center_latitude'] as num).toDouble(),
+            (json['center_longitude'] as num).toDouble(),
+          ),
+    radiusKm: (json['radius_km'] as num?)?.toDouble(),
   );
 
   final int id;
   final String name;
   final String province;
+
+  /// Punto céntrico aproximado. Solo para mover el mapa y avisar.
+  final LatLng? center;
+
+  /// Radio aproximado de la zona urbana.
+  final double? radiusKm;
+
+  /// Kilómetros desde el centro del distrito hasta [point], o nulo si no se
+  /// conoce el centro.
+  double? kmFromCenter(LatLng point) => center == null
+      ? null
+      : const Distance().as(LengthUnit.Meter, center!, point) / 1000;
+
+  /// Si [point] quedó claramente fuera del distrito. Es un aviso
+  /// aproximado: no bloquea nada.
+  bool isFar(LatLng point) {
+    final km = kmFromCenter(point);
+    return km != null && radiusKm != null && km > radiusKm!;
+  }
 }
 
 /// Datos del hostal que escribe el dueño.

@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Leer el QR con la cámara y revisar la accesibilidad (partes 7A y 7B)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Mapa del dueño con Mi ubicación y aviso de distrito; permisos del agente local").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -40,7 +40,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Etapa 5** | **Recepción: tablero Hoy, ingreso con código una sola vez, salida, limpieza, cliente directo, extras listos o reembolsados; reservas del hostal con cancelación; personal con invitaciones** | 249 pruebas del servidor, 111 de pantalla, 48 contra el servidor local, recorrido en navegador 22 de 22 | `reportes/etapa-5.md` ✔ |
 | **Etapa 6** | **Ayuda, eliminar la cuenta, ingresos del hostal; páginas legales y Libro de Reclamaciones (`apps/site`); panel de administración web (`apps/admin`)** | 301 pruebas del servidor, 115 de pantalla de la app, 7 del panel, 50 contra el servidor local; recorridos del sitio (10 de 10) y del panel (7 de 7) | `reportes/etapa-6.md` ✔ |
 | **Parte R1** | **Correcciones de tus reportes 2 a 6: QR sin conexión, Explorar se actualiza, horas de Lima, "Cerca de mí", etiqueta "Eliminar", ícono de Wifi; sin franja DEMO (pedido del dueño); panel en español** | 122 de pantalla, 7 del panel, 51 contra el servidor local, 314 de la base; recorridos 9/9, 23/23, 10/10 y 7/7 | `reportes/parte-r1.md` ✔ |
-| **Etapa 7: 7A y 7B** | **Leer el QR con la cámara en Recepción; Explorar se actualiza al volver del modo negocio; accesibilidad: 16 pantallas con las pautas de Android e iOS y con letra al 200 %** | 160 de pantalla (32 de accesibilidad), 51 contra el servidor local, base completa; recorridos 9/9 y 23/23 | **Pendiente: tarea 1** |
+| **Etapa 7: 7A y 7B** | **Leer el QR con la cámara en Recepción; Explorar se actualiza al volver del modo negocio; mapa del dueño con "Mi ubicación" y aviso si el pin queda lejos del distrito; accesibilidad: 16 pantallas con las pautas de Android e iOS y con letra al 200 %** | 164 de pantalla (32 de accesibilidad), 51 contra el servidor local, 319 de la base; recorridos 9/9 y 23/23 | **Pendiente: tarea 1** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tu reporte de R1 pasó completo. Tus dos observaciones (Explorar al volver del modo negocio y el aviso que seguía visible) quedaron corregidas en 7A. Ver N-011.
@@ -67,13 +67,17 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Leer el QR con la cámara y revisar la accesibilidad (partes 7A y 7B)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Mapa del dueño con Mi ubicación y aviso de distrito; permisos del agente local". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
 ## 5. Qué tienes que hacer
 
-Lee primero N-011 en `MENSAJES-NUBE.md`.
+Lee primero N-012 y N-011 en `MENSAJES-NUBE.md`.
+
+### Tarea 0: pedir permisos al dueño
+
+Lee `docs/pruebas-locales/PERMISOS-AGENTE-LOCAL.md` y dile al dueño qué permisos tiene que darte para trabajar solo. Hazlo antes de las demás tareas.
 
 ### Tarea 1: probar las partes 7A y 7B
 
@@ -90,14 +94,14 @@ flutter build apk --debug --dart-define-from-file=config/demo.json
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+160 ~51` |
-| `flutter build apk` | Compila. Trae un paquete nativo nuevo (la cámara): si falla, copia el error completo |
+| `flutter test` | `All tests passed!`, con `+164 ~51` |
+| `flutter build apk` | Compila, solo para instalar en el emulador (no se publica). Trae un paquete nativo nuevo (la cámara): si falla, copia el error completo |
 
 Si Docker responde, el archivo de detalle trae la prueba a mano en el emulador.
 
-### Tarea 2: probar la parte 1D, solo si ya existe "Al Paso DEMO" en Releases
+### Parte 1D: en pausa
 
-Detalle: `docs/pruebas-locales/etapa-1d.md`. Si no existe, recuérdale al dueño `docs/ENTORNO-DEMO.md` y no la hagas.
+El dueño decidió no publicar el APK por ahora y probar solo en el emulador. No hagas la 1D ni se la recuerdes al dueño hasta que la nube te avise.
 
 ## 6. Cómo reportar
 

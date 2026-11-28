@@ -577,7 +577,7 @@ Decisiones de la parte 6A (implementadas):
 
 | Parte | Entrega | Cómo se comprueba | Estado |
 |---|---|---|---|
-| 7A | Leer el QR de la reserva con la cámara en Recepción (`mobile_scanner`); Explorar se actualiza al volver del modo negocio; los avisos no pasan de un modo al otro | Pruebas de pantalla; prueba en teléfono | Implementada. Verificado en la nube: 6 pruebas nuevas. Falta: la cámara en un teléfono real |
+| 7A | Leer el QR de la reserva con la cámara en Recepción (`mobile_scanner`); Explorar se actualiza al volver del modo negocio; los avisos no pasan de un modo al otro; mapa del dueño con "Mi ubicación", que se mueve al distrito elegido y avisa si el pin queda lejos | Pruebas de pantalla, pgTAP y contra el servidor; prueba en el emulador | Implementada. Verificado en la nube: 10 pruebas de pantalla nuevas, 5 pgTAP (319 en total) y 1 contra el servidor. Falta: el emulador |
 | 7B | Accesibilidad: pautas de Android e iOS (botones de 48 × 48 y 44 × 44 con nombre, contraste de texto) en 16 pantallas, y las mismas pantallas en un teléfono chico con letra al 200 % | `test/a11y/accessibility_test.dart` (32 pruebas) | Implementada. Corregido: filas con botón o precio a la derecha (ficha del hostal, Recepción, extras de Reservar) y filas de montos (Reservar, Ingresos), que se desbordaban con letra grande. Falta: TalkBack y VoiceOver en teléfonos reales |
 | 7C | Revisión de seguridad: permisos de la base, límites de uso, datos personales, llaves | Revisión y pruebas | Pendiente |
 | 7D | Ícono, nombre y pantalla de arranque | Revisión en teléfono | Pendiente |
@@ -587,6 +587,7 @@ Decisiones de la parte 6A (implementadas):
 Decisiones de la etapa 7 (implementadas):
 
 - **QR en recepción:** solo se aceptan QR con el formato `ALPASO:<código>`; cualquier otro se rechaza en la app sin consultar al servidor. El servidor decide igual que con el código escrito: una sola vez y en su horario. El botón de la cámara solo aparece en Android e iPhone; el código escrito sigue disponible siempre.
+- **Centros de distrito:** `districts` guarda un centro y un radio aproximados (`20261128090000_district_centers.sql`). Al elegir el distrito, el mapa del dueño va a su centro; si el pin queda más lejos que el radio, la app avisa con los km, pero no impide guardar. No son límites oficiales: el administrador revisa la ubicación.
 - **Letra grande:** desde 130 % de tamaño de letra, lo que va a la derecha de una fila (botón o precio) pasa debajo del texto (`AdaptiveListTile`).
 
 ## 16. Lo que depende del dueño
@@ -596,7 +597,8 @@ Decisiones de la etapa 7 (implementadas):
 | Aprobar este documento y resolver la sección 17 | Ahora | Ninguno |
 | Crear el proyecto demo en Supabase y entregar sus llaves como secretos | Etapa 1 | Ninguno |
 | Crear el proyecto de Firebase y el acceso con Google | Etapas 1 y 5 | Ninguno |
-| Probar en su Android y en su iPhone con la lista de cada etapa | Cada etapa | Ninguno |
+| Probar en su Android y en su iPhone con la lista de cada etapa | Cada etapa. Por ahora, solo en el emulador de la laptop (decisión del 28/11/2026) | Ninguno |
+| Dar al agente local los permisos de `docs/pruebas-locales/PERMISOS-AGENTE-LOCAL.md` | Ahora | Ninguno |
 | Conseguir de 3 a 5 hostales para el piloto, con fotos reales | Antes de la etapa 9 | Ninguno |
 | Sacar RUC y abrir cuenta en una pasarela | Antes de la etapa 8 | Comisión por venta |
 | Definir con un contador cómo se emiten los comprobantes | Antes de cobrar dinero real | Por definir |

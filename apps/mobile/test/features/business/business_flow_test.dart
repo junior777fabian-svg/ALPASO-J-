@@ -4,10 +4,12 @@ import 'package:alpaso/features/business/presentation/business_home_screen.dart'
 import 'package:alpaso/features/business/presentation/lodging_detail_screen.dart';
 import 'package:alpaso/features/business/presentation/lodging_form_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_account.dart';
 import '../../support/fake_business.dart';
+import '../../support/fake_explore.dart';
 import '../../support/pump_app.dart';
 
 /// Cuenta con sesión y mayoría de edad confirmada.
@@ -107,6 +109,88 @@ void main() {
     final created = business.lodgings.values.single;
     expect(created.draft.districtId, 21);
     expect(created.status, LodgingStatus.draft);
+  });
+
+  Future<FakeBusinessServer> openNewLodging(
+    WidgetTester tester, {
+    LatLng? phoneAt,
+  }) async {
+    final accounts = signedIn();
+    final business = FakeBusinessServer(accounts);
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: accounts,
+      business: business,
+      location: FakeLocationService(phoneAt),
+      initialLocation: '/negocio/hostal/nuevo',
+    );
+    return business;
+  }
+
+  Future<void> tapMyLocation(WidgetTester tester) async {
+    final button = find.byKey(const Key('map-my-location'));
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('lodging-form')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('al elegir el distrito el mapa va a su centro', (tester) async {
+    final business = await openNewLodging(tester);
+    await fillLodgingForm(tester);
+    expect(find.byKey(const Key('pin-far')), findsNothing);
+    await tapSave(tester);
+
+    final created = business.lodgings.values.single.draft;
+    expect((created.latitude, created.longitude), (-12.12, -77.03));
+  });
+
+  testWidgets('"Mi ubicación" pone el pin donde está el teléfono', (
+    tester,
+  ) async {
+    final business = await openNewLodging(
+      tester,
+      phoneAt: const LatLng(-12.1211, -77.0297),
+    );
+    await fillLodgingForm(tester);
+    await tapMyLocation(tester);
+    expect(find.byKey(const Key('pin-far')), findsNothing);
+    await tapSave(tester);
+
+    final created = business.lodgings.values.single.draft;
+    expect((created.latitude, created.longitude), (-12.1211, -77.0297));
+  });
+
+  testWidgets('avisa si el pin queda lejos del distrito, sin bloquear', (
+    tester,
+  ) async {
+    // El teléfono está en el Callao, pero se eligió Miraflores.
+    final business = await openNewLodging(
+      tester,
+      phoneAt: const LatLng(-12.05, -77.12),
+    );
+    await fillLodgingForm(tester);
+    await tapMyLocation(tester);
+
+    expect(find.byKey(const Key('pin-far')), findsOneWidget);
+    expect(find.textContaining('km del centro de Miraflores'), findsOneWidget);
+    await tapSave(tester);
+    expect(business.lodgings, hasLength(1));
+  });
+
+  testWidgets('sin permiso, "Mi ubicación" lo explica', (tester) async {
+    await openNewLodging(tester);
+    await fillLodgingForm(tester);
+    await tapMyLocation(tester);
+    expect(find.textContaining('Sin permiso de ubicación'), findsOneWidget);
   });
 
   testWidgets('el formulario valida antes de llamar al servidor', (

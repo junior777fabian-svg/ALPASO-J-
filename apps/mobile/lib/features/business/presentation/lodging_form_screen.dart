@@ -30,6 +30,9 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
   final _description = TextEditingController();
   int? _districtId;
   LatLng _location = limaCenter;
+
+  /// A dónde mover el mapa al elegir un distrito.
+  LatLng? _mapTarget;
   bool _hasParking = false;
   bool _hasWifi = false;
   int _cleaningMinutes = 30;
@@ -110,6 +113,34 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
     }
   }
 
+  /// Aviso si el pin quedó lejos del distrito elegido. No impide guardar:
+  /// los centros son aproximados y el administrador revisa la ubicación.
+  Widget? _pinWarning(BuildContext context, List<District> districts) {
+    final district = districts.where((d) => d.id == _districtId).firstOrNull;
+    if (district == null || !district.isFar(_location)) return null;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Row(
+        key: const Key('pin-far'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).lodgingPinFar(
+                district.kmFromCenter(_location)!.toStringAsFixed(1),
+                district.name,
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -172,7 +203,17 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
                     for (final d in districts)
                       DropdownMenuItem(value: d.id, child: Text(d.name)),
                   ],
-                  onChanged: (value) => setState(() => _districtId = value),
+                  onChanged: (value) => setState(() {
+                    _districtId = value;
+                    final chosen = districts
+                        .where((d) => d.id == value)
+                        .firstOrNull;
+                    // El mapa va al distrito, salvo que el pin ya esté en él.
+                    if (chosen?.center != null && chosen!.isFar(_location)) {
+                      _mapTarget = chosen.center;
+                      _location = chosen.center!;
+                    }
+                  }),
                   validator: (v) =>
                       v == null ? l10n.lodgingErrorDistrict : null,
                 ),
@@ -212,8 +253,10 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 LocationPicker(
                   initial: _location,
-                  onChanged: (point) => _location = point,
+                  target: _mapTarget,
+                  onChanged: (point) => setState(() => _location = point),
                 ),
+                ?_pinWarning(context, districts),
                 const SizedBox(height: AppSpacing.lg),
                 TextFormField(
                   key: const Key('lodging-description'),

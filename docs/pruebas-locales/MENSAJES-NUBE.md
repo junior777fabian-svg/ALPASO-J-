@@ -4,6 +4,18 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-012 · 2026-11-28 · Decisiones del dueño y permisos
+**Tipo:** aviso
+**Estado:** abierto
+
+El dueño decidió:
+
+1. **Las pruebas son solo en el emulador.** No tiene un teléfono Android por ahora.
+2. **No se publica ningún APK** y la parte 1D queda en pausa. Compilar para instalar en el emulador sí está bien.
+3. **Quiere que trabajes solo.** Lee `docs/pruebas-locales/PERMISOS-AGENTE-LOCAL.md` y dile qué permisos darte. Es lo primero que haces.
+
+Además, agregué a la parte 7A el mapa del dueño: "Mi ubicación", el mapa va al distrito elegido y un aviso si el pin queda lejos. Los pasos están en `etapa-7a-7b.md`, punto 5. Trae una migración nueva: aplícala con `npx supabase migration up` si tu base local ya existía. `flutter test` ahora da `+164 ~51`.
+
 ## N-011 · 2026-11-28 · Etapa 7, partes 7A y 7B
 **Tipo:** aviso
 **Estado:** abierto

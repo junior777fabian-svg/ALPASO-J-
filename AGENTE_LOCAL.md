@@ -9,6 +9,12 @@ Lee este archivo al empezar cada sesión. Sirve para que el dueño solo tenga qu
 
 Con eso haces todo lo que sigue, sin esperar más instrucciones.
 
+**Por ahora, decisión del dueño (28/11/2026):**
+
+- Todas las pruebas son en el **emulador** de la laptop. El dueño no tiene un teléfono Android para probar.
+- **No se publica ningún APK** para descargar. Compilar la app para instalarla en el emulador (`flutter build apk --debug` o `flutter run`) sí está bien: es la forma de probarla.
+- Lo que necesites que el dueño te permita para trabajar solo está en `docs/pruebas-locales/PERMISOS-AGENTE-LOCAL.md`.
+
 ---
 
 ## 1. Qué hacer cuando el dueño te avisa que hay cambios
@@ -83,12 +89,12 @@ Texto corto y concreto. Si es un error: comando, mensaje exacto y pasos para rep
 Puedes decidir solo:
 
 - Repetir un paso que falló por algo pasajero, como la red o un emulador lento, y anotarlo.
-- Usar el emulador si no hay teléfono conectado, y anotarlo.
+- Usar el emulador, que es lo normal por ahora.
 - Saltar un paso opcional que tenga una condición que no se cumple, como Docker apagado.
 
 Pregunta al dueño, no a la nube:
 
-- Instalar o encender programas, salvo Flutter y los componentes de Android que pida `flutter doctor`.
+- Instalar o encender programas, salvo Flutter, los componentes de Android que pida `flutter doctor` y lo que el dueño te haya permitido según `PERMISOS-AGENTE-LOCAL.md`.
 - Aceptar licencias o permisos en su nombre.
 - Cualquier cosa fuera de la carpeta del repositorio.
 

@@ -83,7 +83,9 @@ class SupabaseBusinessRepository implements BusinessRepository {
   Future<List<District>> districts() => guardBusiness(() async {
     final rows = await _client
         .from('districts')
-        .select('id, name, province')
+        .select(
+          'id, name, province, center_latitude, center_longitude, radius_km',
+        )
         .order('name', ascending: true);
     return rows.map(District.fromJson).toList();
   });

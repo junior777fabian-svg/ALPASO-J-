@@ -4,6 +4,7 @@ import 'package:alpaso/features/business/domain/business_failure.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:alpaso/features/business/domain/offer.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'fake_account.dart';
 
@@ -31,8 +32,20 @@ class FakeBusinessServer implements BusinessRepository {
   int _ids = 0;
 
   static const districtList = [
-    District(id: 21, name: 'Miraflores', province: 'Lima'),
-    District(id: 44, name: 'Callao', province: 'Callao'),
+    District(
+      id: 21,
+      name: 'Miraflores',
+      province: 'Lima',
+      center: LatLng(-12.12, -77.03),
+      radiusKm: 3,
+    ),
+    District(
+      id: 44,
+      name: 'Callao',
+      province: 'Callao',
+      center: LatLng(-12.05, -77.12),
+      radiusKm: 10,
+    ),
   ];
 
   void _maybeFail() {
