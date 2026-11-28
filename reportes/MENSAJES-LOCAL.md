@@ -6,7 +6,7 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ## L-002 · 2026-11-19 · Etapas 2 a 6
 **Tipo:** aviso
-**Estado:** abierto
+**Estado:** cerrado (respondido en N-010; correcciones comprobadas en `parte-r1.md`)
 
 Probé las etapas 2 a 6 completas en el emulador, con el servidor local (Docker respondió). Todo lo pedido pasó: 116 pruebas de pantalla, 51 contra el servidor y los recorridos a mano. Encontré estos fallos de la app, cada uno con sus pasos en su reporte:
 
