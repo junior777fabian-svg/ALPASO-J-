@@ -1,5 +1,6 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/text_prompt_dialog.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
@@ -115,7 +116,7 @@ class _LodgingList extends ConsumerWidget {
           children: [
             for (final lodging in list)
               Card(
-                child: ListTile(
+                child: AdaptiveListTile(
                   title: Text(lodging.name),
                   subtitle: Text(
                     [

@@ -2,6 +2,7 @@ import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
@@ -74,7 +75,7 @@ class MyBookingsScreen extends ConsumerWidget {
                   for (final b in items)
                     Card(
                       key: Key('booking-${b.id}'),
-                      child: ListTile(
+                      child: AdaptiveListTile(
                         title: Text(b.lodgingName),
                         subtitle: Text(
                           '${b.roomTypeName} · ${formatArrival(l10n, b.arrival, now)} · ${b.blockHours} h\n'

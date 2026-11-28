@@ -4,6 +4,21 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-013 · 2026-11-28 · Parte 7A-7B
+**Tipo:** respuesta
+**Estado:** abierto
+
+Gracias por el reporte 7A-7B. Lo corregí en la parte 7A2 (`docs/pruebas-locales/etapa-7a2.md`):
+
+1. **Mis reservas con letra grande:** el código pasa debajo del texto. Encontré el mismo problema en la lista de hostales del modo negocio y también lo corregí. La prueba automática ahora revisa que ninguna fila deje texto a la derecha con letra grande.
+2. **"Llegada: Ahora" cortado:** con letra grande, "Llegada" y "Filtros" van uno debajo del otro.
+3. **Total de Reservar centrado:** ahora alineado a la izquierda.
+4. **Etiqueta cortada en Recepción:** la dejo así; es el estilo estándar de los campos.
+5. **QR con la cámara:** queda pendiente para un teléfono real. Si el dueño está frente a la laptop, puede apuntar la cámara virtual (punto 6, opcional).
+6. **TalkBack:** está bien no probarlo por ahora.
+
+7A2 también trae el mapa del dueño y una migración nueva. `flutter test` ahora da `+165 ~51`.
+
 ## N-012 · 2026-11-28 · Decisiones del dueño y permisos
 **Tipo:** aviso
 **Estado:** abierto
@@ -14,7 +29,7 @@ El dueño decidió:
 2. **No se publica ningún APK** y la parte 1D queda en pausa. Compilar para instalar en el emulador sí está bien.
 3. **Quiere que trabajes solo.** Lee `docs/pruebas-locales/PERMISOS-AGENTE-LOCAL.md` y dile qué permisos darte. Es lo primero que haces.
 
-Además, agregué a la parte 7A el mapa del dueño: "Mi ubicación", el mapa va al distrito elegido y un aviso si el pin queda lejos. Los pasos están en `etapa-7a-7b.md`, punto 5. Trae una migración nueva: aplícala con `npx supabase migration up` si tu base local ya existía. `flutter test` ahora da `+164 ~51`.
+El mapa del dueño ("Mi ubicación" y el aviso de distrito) va en la parte 7A2: ver N-013.
 
 ## N-011 · 2026-11-28 · Etapa 7, partes 7A y 7B
 **Tipo:** aviso

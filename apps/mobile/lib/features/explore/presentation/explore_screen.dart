@@ -1,6 +1,7 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
@@ -178,6 +179,39 @@ class _PullToRefresh extends ConsumerWidget {
   }
 }
 
+/// Llegada y filtros en una fila; con letra grande, uno debajo del otro
+/// para que "Llegada: Ahora" se lea completo (reporte local 7A-7B).
+class _ArrivalAndFilters extends StatelessWidget {
+  const _ArrivalAndFilters({required this.arrival, required this.filters});
+
+  final Widget arrival;
+  final Widget filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final large =
+        MediaQuery.textScalerOf(context).scale(10) / 10 >=
+        AdaptiveListTile.stackedTextScale;
+    if (large) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          arrival,
+          const SizedBox(height: AppSpacing.sm),
+          filters,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: arrival),
+        const SizedBox(width: AppSpacing.sm),
+        filters,
+      ],
+    );
+  }
+}
+
 /// Duración, llegada y filtros.
 class _SearchBar extends ConsumerWidget {
   const _SearchBar();
@@ -219,38 +253,34 @@ class _SearchBar extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('explore-arrival'),
-                  icon: const Icon(Icons.schedule),
-                  label: Text(
-                    l10n.arrivalLabel(formatArrival(l10n, query.arrival, now)),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onPressed: () => _pickArrival(context, ref),
-                ),
+          _ArrivalAndFilters(
+            arrival: OutlinedButton.icon(
+              key: const Key('explore-arrival'),
+              icon: const Icon(Icons.schedule),
+              label: Text(
+                l10n.arrivalLabel(formatArrival(l10n, query.arrival, now)),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              OutlinedButton.icon(
-                key: const Key('explore-filters'),
-                // El tema pide botones de ancho completo; en una fila no se
-                // puede.
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-                icon: const Icon(Icons.tune),
-                label: Text(
-                  query.activeFilters == 0
-                      ? l10n.filtersAction
-                      : l10n.filtersActive(query.activeFilters),
-                ),
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => const _FiltersSheet(),
-                ),
+              onPressed: () => _pickArrival(context, ref),
+            ),
+            filters: OutlinedButton.icon(
+              key: const Key('explore-filters'),
+              // El tema pide botones de ancho completo; en una fila no se
+              // puede.
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
+              icon: const Icon(Icons.tune),
+              label: Text(
+                query.activeFilters == 0
+                    ? l10n.filtersAction
+                    : l10n.filtersActive(query.activeFilters),
               ),
-            ],
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => const _FiltersSheet(),
+              ),
+            ),
           ),
         ],
       ),

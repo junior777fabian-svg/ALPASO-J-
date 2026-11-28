@@ -226,6 +226,9 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Column(
+                        // Con letra grande, las líneas alineadas a la
+                        // izquierda y no centradas (reporte local 7A-7B).
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _Line(
                             l10n.bookingRoomLine(_hours),

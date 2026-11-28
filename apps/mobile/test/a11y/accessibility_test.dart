@@ -189,6 +189,30 @@ void main() {
       final error = tester.takeException();
       if (error is FlutterError) debugPrint(error.toStringDeep());
       expect(error, isNull);
+
+      // Ninguna fila deja texto a la derecha: con letra grande, el texto de
+      // la izquierda queda en una columna angosta y las palabras se parten
+      // (reporte local 7A-7B, Mis reservas).
+      for (final tile in tester.widgetList<ListTile>(
+        find.byType(ListTile, skipOffstage: false),
+      )) {
+        final trailing = tile.trailing;
+        if (trailing == null) continue;
+        expect(
+          find.descendant(
+            of: find.byWidget(trailing, skipOffstage: false),
+            matching: find.byType(Text, skipOffstage: false),
+            matchRoot: true,
+          ),
+          findsNothing,
+          reason: 'texto a la derecha de "${_titleOf(tile)}"',
+        );
+      }
     });
   }
 }
+
+String _titleOf(ListTile tile) => switch (tile.title) {
+  final Text t => t.data ?? '',
+  _ => '${tile.title}',
+};

@@ -114,6 +114,23 @@ void main() {
     expect(find.text('Hostal Sol'), findsOneWidget);
   });
 
+  testWidgets(
+    'con letra grande, "Llegada" y "Filtros" van uno debajo del otro',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await openExplore(tester);
+
+      final arrival = tester.getRect(find.byKey(const Key('explore-arrival')));
+      final filters = tester.getRect(find.byKey(const Key('explore-filters')));
+      expect(filters.top, greaterThanOrEqualTo(arrival.bottom));
+      expect(arrival.width, greaterThan(250));
+    },
+  );
+
   testWidgets('un error ofrece reintentar', (tester) async {
     final server = FakeExploreServer()
       ..seedLodging()
