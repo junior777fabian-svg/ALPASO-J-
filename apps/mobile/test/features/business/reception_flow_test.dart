@@ -13,12 +13,16 @@ FakeAccountServer signedIn() {
   return accounts;
 }
 
-Future<FakeReceptionServer> openReception(WidgetTester tester) async {
+Future<FakeReceptionServer> openReception(
+  WidgetTester tester, {
+  FakeQrScanner? scanner,
+}) async {
   final reception = FakeReceptionServer()..seedDay();
   await tester.pumpAlPaso(
     config: demoServerConfig,
     server: signedIn(),
     reception: reception,
+    scanner: scanner,
     initialLocation: '/negocio/hostal/l1/hoy',
   );
   return reception;
@@ -69,6 +73,39 @@ void main() {
     await tester.tap(find.byKey(const Key('checkin-submit')));
     await tester.pumpAndSettle();
     expect(find.text('Ese código ya se usó.'), findsOneWidget);
+  });
+
+  testWidgets('leer el QR con la cámara registra el ingreso', (tester) async {
+    final reception = await openReception(
+      tester,
+      scanner: FakeQrScanner(next: 'ALPASO:K7X9QA'),
+    );
+    await tester.tap(find.byKey(const Key('checkin-scan')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingresó Carla: cuarto 101.'), findsOneWidget);
+    expect(reception.inHouse, hasLength(1));
+  });
+
+  testWidgets('un QR que no es de Al Paso no se envía', (tester) async {
+    final reception = await openReception(
+      tester,
+      scanner: FakeQrScanner(next: 'https://otra.cosa/abc'),
+    );
+    await tester.tap(find.byKey(const Key('checkin-scan')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Ese QR no es de una reserva de Al Paso.'),
+      findsOneWidget,
+    );
+    expect(reception.inHouse, isEmpty);
+  });
+
+  testWidgets('sin cámara no ofrece leer el QR', (tester) async {
+    await openReception(tester, scanner: FakeQrScanner(isSupported: false));
+    expect(find.byKey(const Key('checkin-scan')), findsNothing);
+    expect(find.byKey(const Key('checkin-code')), findsOneWidget);
   });
 
   testWidgets('un código de otro hostal no sirve', (tester) async {

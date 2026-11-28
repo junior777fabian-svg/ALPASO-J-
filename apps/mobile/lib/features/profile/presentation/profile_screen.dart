@@ -80,7 +80,11 @@ class _BusinessModeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
-      onPressed: () => context.go(AppRoutes.business),
+      onPressed: () {
+        // Los avisos del modo cliente no siguen en el modo negocio.
+        ScaffoldMessenger.of(context).clearSnackBars();
+        context.go(AppRoutes.business);
+      },
       child: Text(AppLocalizations.of(context).profileBusinessModeAction),
     );
   }

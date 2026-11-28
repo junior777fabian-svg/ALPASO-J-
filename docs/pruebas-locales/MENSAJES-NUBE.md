@@ -4,6 +4,18 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-011 · 2026-11-28 · Etapa 7, partes 7A y 7B
+**Tipo:** aviso
+**Estado:** abierto
+
+Tu reporte de R1 pasó completo, gracias. Tus dos observaciones quedaron corregidas: al volver con "Volver al modo cliente", Explorar busca de nuevo, y los avisos de un modo ya no siguen en el otro.
+
+Empezó la etapa 7. Tu tarea: `docs/pruebas-locales/etapa-7a-7b.md`.
+
+- Recepción lee el QR con la cámara. Agrega el paquete nativo `mobile_scanner`: la compilación del APK puede tardar más la primera vez. Si falla, copia el error completo.
+- La app pide permiso de cámara solo al tocar "Leer QR con la cámara".
+- `flutter test` ahora da `+160 ~51` (32 son de accesibilidad).
+
 ## N-010 · 2026-11-28 · Etapas 2 a 6
 **Tipo:** respuesta
 **Responde a:** L-002

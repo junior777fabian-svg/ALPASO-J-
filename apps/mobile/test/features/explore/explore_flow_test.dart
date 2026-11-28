@@ -89,6 +89,31 @@ void main() {
     expect(find.text('Hostal Sol'), findsOneWidget);
   });
 
+  testWidgets('al volver del modo negocio busca de nuevo y no deja avisos', (
+    tester,
+  ) async {
+    final server = await openExplore(
+      tester,
+      explore: FakeExploreServer(),
+      location: FakeLocationService(null, LocationProblem.deniedForever),
+    );
+    await tester.tap(find.byTooltip('Cerca de mí'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('está bloqueado'), findsOne);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Perfil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ir al modo negocio'));
+    await tester.pumpAndSettle();
+    // Reporte local R1: el aviso de Explorar seguía en el modo negocio.
+    expect(find.textContaining('está bloqueado'), findsNothing);
+
+    server.seedLodging();
+    await tester.tap(find.text('Volver al modo cliente'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hostal Sol'), findsOneWidget);
+  });
+
   testWidgets('un error ofrece reintentar', (tester) async {
     final server = FakeExploreServer()
       ..seedLodging()

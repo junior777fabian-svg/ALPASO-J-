@@ -1,0 +1,194 @@
+// Pautas de accesibilidad de Android e iOS en las pantallas principales:
+// botones de al menos 48 × 48 (Android) y 44 × 44 (iPhone), con nombre para
+// el lector de pantalla, y texto con contraste suficiente.
+import 'package:alpaso/features/booking/domain/booking.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/fake_account.dart';
+import '../support/fake_booking.dart';
+import '../support/fake_business.dart';
+import '../support/fake_earnings.dart';
+import '../support/fake_explore.dart';
+import '../support/fake_reception.dart';
+import '../support/pump_app.dart';
+
+Future<void> meetsGuidelines(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+}
+
+FakeAccountServer signedIn() {
+  final accounts = FakeAccountServer();
+  accounts.currentUser = accounts.seed(email: 'rosa@correo.pe', password: 'x');
+  return accounts;
+}
+
+void main() {
+  // Pantalla → lo que debe verse en ella, para saber que se abrió.
+  final cases = <String, Future<void> Function(WidgetTester)>{
+    'Explorar con resultados': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      explore: FakeExploreServer()..seedLodging(),
+    ),
+    'Ficha del hostal': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      explore: FakeExploreServer()..seedLodging(),
+      initialLocation: '/hostal/l1',
+    ),
+    'Ingresar': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      initialLocation: '/ingresar',
+    ),
+    'Crear cuenta': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      initialLocation: '/registro',
+    ),
+    'Perfil con sesión': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      initialLocation: '/perfil',
+    ),
+    'Mis reservas': (tester) {
+      final booking = FakeBookingServer()..seed();
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: signedIn(),
+        booking: booking,
+        initialLocation: '/reservas',
+      );
+    },
+    'Detalle de la reserva': (tester) {
+      final booking = FakeBookingServer();
+      final b = booking.seed(status: BookingStatus.confirmed);
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: signedIn(),
+        booking: booking,
+        initialLocation: '/reservas/${b.id}',
+      );
+    },
+    'Modo negocio': (tester) {
+      final accounts = signedIn();
+      final business = FakeBusinessServer(accounts)
+        ..seed(accounts.currentUser!.id);
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: accounts,
+        business: business,
+        initialLocation: '/negocio',
+      );
+    },
+    'Reservar': (tester) {
+      final booking = FakeBookingServer();
+      booking.menus['l1'] = const [
+        MenuItem(
+          productId: 'gaseosa',
+          name: 'Gaseosa',
+          priceCents: 400,
+          category: 'drinks',
+        ),
+      ];
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: signedIn(),
+        explore: FakeExploreServer()..seedLodging(priceCents: 4500),
+        booking: booking,
+        initialLocation: '/reservar/l1/l1-suite',
+      );
+    },
+    'Verificar celular': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      initialLocation: '/verificar-celular',
+    ),
+    'Ayuda': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      initialLocation: '/ayuda',
+    ),
+    'Registrar hostal': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      initialLocation: '/negocio/hostal/nuevo',
+    ),
+    'Ficha del hostal (negocio)': (tester) {
+      final accounts = signedIn();
+      final business = FakeBusinessServer(accounts);
+      final lodging = business.seed(accounts.currentUser!.id);
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: accounts,
+        business: business,
+        initialLocation: '/negocio/hostal/${lodging.id}',
+      );
+    },
+    'Personal': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      initialLocation: '/negocio/hostal/l1/personal',
+    ),
+    'Ingresos': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      earnings: FakeEarningsServer(),
+      initialLocation: '/negocio/hostal/l1/ingresos',
+    ),
+    'Recepción': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      reception: FakeReceptionServer()..seedDay(),
+      initialLocation: '/negocio/hostal/l1/hoy',
+    ),
+  };
+
+  const mustSee = {
+    'Explorar con resultados': 'Hostal Sol',
+    'Ficha del hostal': 'Suite',
+    'Ingresar': 'Iniciar sesión',
+    'Crear cuenta': 'Crear cuenta',
+    'Perfil con sesión': 'Ir al modo negocio',
+    'Mis reservas': 'K7X9QA',
+    'Detalle de la reserva': 'K7X9QA',
+    'Modo negocio': 'Hostal Sol',
+    'Reservar': 'Reservar',
+    'Verificar celular': 'Verifica tu celular',
+    'Ayuda': 'Ayuda',
+    'Registrar hostal': 'Registrar hostal',
+    'Ficha del hostal (negocio)': 'Av. Larco 123',
+    'Personal': 'Personal',
+    'Ingresos': 'Ingresos',
+    'Recepción': 'Carla · K7X9QA',
+  };
+
+  for (final entry in cases.entries) {
+    testWidgets('accesible: ${entry.key}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await entry.value(tester);
+      expect(
+        find.textContaining(mustSee[entry.key]!, skipOffstage: false),
+        findsWidgets,
+      );
+      await meetsGuidelines(tester);
+      semantics.dispose();
+    });
+  }
+
+  // Teléfono chico con letra al 200 %: nada se desborda.
+  for (final entry in cases.entries) {
+    testWidgets('letra grande: ${entry.key}', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      await entry.value(tester);
+      final error = tester.takeException();
+      if (error is FlutterError) debugPrint(error.toStringDeep());
+      expect(error, isNull);
+    });
+  }
+}

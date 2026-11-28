@@ -1,6 +1,8 @@
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
+import 'package:alpaso/features/business/data/qr_scanner.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/reception.dart';
 import 'package:alpaso/features/business/presentation/reception_messages.dart';
@@ -65,6 +67,24 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
       _code.clear();
       return l10n.receptionCheckedIn(stay.customerName, stay.roomLabel);
     });
+  }
+
+  /// Lee el QR con la cámara y registra el ingreso con ese código. El
+  /// servidor decide igual que con el código escrito.
+  Future<void> _scan() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final raw = await ref.read(qrScannerProvider).scan(context);
+    if (raw == null || !mounted) return;
+    final code = bookingCodeFromQr(raw);
+    if (code == null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.receptionScanNotBooking)));
+      return;
+    }
+    _code.text = code;
+    await _checkIn();
   }
 
   Future<void> _blockRoom(RoomStatus room) async {
@@ -155,6 +175,15 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
                       onPressed: _busy ? null : _checkIn,
                       child: Text(l10n.receptionCheckInAction),
                     ),
+                    if (ref.watch(qrScannerProvider).isSupported) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      OutlinedButton.icon(
+                        key: const Key('checkin-scan'),
+                        onPressed: _busy ? null : _scan,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: Text(l10n.receptionScanAction),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -332,7 +361,7 @@ class _Board extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         Text(l10n.receptionRooms, style: theme.textTheme.titleMedium),
         for (final room in board.rooms)
-          ListTile(
+          AdaptiveListTile(
             key: Key('room-${room.label}'),
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(

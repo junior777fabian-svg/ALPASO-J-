@@ -2,6 +2,7 @@ import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
@@ -179,7 +180,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 AsyncData(value: final List<MenuItem> items) => Column(
                   children: [
                     for (final item in items)
-                      ListTile(
+                      AdaptiveListTile(
                         key: Key('extra-${item.productId}'),
                         contentPadding: EdgeInsets.zero,
                         title: Text(item.name),
@@ -293,9 +294,12 @@ class _Line extends StatelessWidget {
         : Theme.of(context).textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
+      // Con letra grande, el monto baja debajo de la etiqueta.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: AppSpacing.sm,
         children: [
-          Expanded(child: Text(label, style: style)),
+          Text(label, style: style),
           Text(formatSoles(cents), style: style),
         ],
       ),

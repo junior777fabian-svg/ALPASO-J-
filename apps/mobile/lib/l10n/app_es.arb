@@ -253,6 +253,13 @@
   "receptionCheckInTitle": "Ingreso con código",
   "receptionCodeLabel": "Código de la reserva",
   "receptionCheckInAction": "Registrar ingreso",
+  "receptionScanAction": "Leer QR con la cámara",
+  "receptionScanTitle": "Leer el QR de la reserva",
+  "receptionScanHelp": "Apunta al QR que el cliente tiene en Mis reservas.",
+  "receptionScanErrorTitle": "No se pudo abrir la cámara",
+  "receptionScanNoPermission": "Al Paso no tiene permiso para usar la cámara. Actívalo en los ajustes del teléfono o escribe el código.",
+  "receptionScanUnavailable": "Este teléfono no tiene una cámara disponible. Escribe el código.",
+  "receptionScanNotBooking": "Ese QR no es de una reserva de Al Paso.",
   "receptionCheckedIn": "Ingresó {name}: cuarto {room}.",
   "@receptionCheckedIn": {
     "placeholders": {

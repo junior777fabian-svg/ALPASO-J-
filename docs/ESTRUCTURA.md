@@ -1,6 +1,6 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local; sus siete hallazgos, corregidos (parte R1). El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7 en curso: 7A y 7B implementadas y verificadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
 **Última actualización:** 18 de noviembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
@@ -572,6 +572,22 @@ Decisiones de la parte 6A (implementadas):
 - **Libro de Reclamaciones (6D):** `submit_complaint` registra reclamos y quejas con o sin cuenta, con número correlativo por año (2026-000001). Los datos del consumidor viven en `private.complaints`; solo el admin los lee y responde, con registro.
 - **Páginas públicas (6D):** `apps/site`, HTML estático sin compilar. Términos y privacidad son **borradores rotulados** para revisión legal.
 - **Soporte:** cualquier cuenta abre incidencias (hasta 5 por hora), opcionalmente sobre una reserva suya; solo ella y el admin las ven.
+
+### Partes de la etapa 7
+
+| Parte | Entrega | Cómo se comprueba | Estado |
+|---|---|---|---|
+| 7A | Leer el QR de la reserva con la cámara en Recepción (`mobile_scanner`); Explorar se actualiza al volver del modo negocio; los avisos no pasan de un modo al otro | Pruebas de pantalla; prueba en teléfono | Implementada. Verificado en la nube: 6 pruebas nuevas. Falta: la cámara en un teléfono real |
+| 7B | Accesibilidad: pautas de Android e iOS (botones de 48 × 48 y 44 × 44 con nombre, contraste de texto) en 16 pantallas, y las mismas pantallas en un teléfono chico con letra al 200 % | `test/a11y/accessibility_test.dart` (32 pruebas) | Implementada. Corregido: filas con botón o precio a la derecha (ficha del hostal, Recepción, extras de Reservar) y filas de montos (Reservar, Ingresos), que se desbordaban con letra grande. Falta: TalkBack y VoiceOver en teléfonos reales |
+| 7C | Revisión de seguridad: permisos de la base, límites de uso, datos personales, llaves | Revisión y pruebas | Pendiente |
+| 7D | Ícono, nombre y pantalla de arranque | Revisión en teléfono | Pendiente |
+| 7E | Rendimiento: consultas e índices con muchos hostales y reservas, tamaño del APK | Mediciones | Pendiente |
+| 7F | Textos finales y capturas para las tiendas | Revisión del dueño | Pendiente |
+
+Decisiones de la etapa 7 (implementadas):
+
+- **QR en recepción:** solo se aceptan QR con el formato `ALPASO:<código>`; cualquier otro se rechaza en la app sin consultar al servidor. El servidor decide igual que con el código escrito: una sola vez y en su horario. El botón de la cámara solo aparece en Android e iPhone; el código escrito sigue disponible siempre.
+- **Letra grande:** desde 130 % de tamaño de letra, lo que va a la derecha de una fila (botón o precio) pasa debajo del texto (`AdaptiveListTile`).
 
 ## 16. Lo que depende del dueño
 

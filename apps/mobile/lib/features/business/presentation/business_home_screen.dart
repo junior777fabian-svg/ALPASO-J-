@@ -3,11 +3,13 @@ import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/text_prompt_dialog.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
+import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:alpaso/features/business/presentation/business_messages.dart';
 import 'package:alpaso/features/business/presentation/lodging_status_chip.dart';
 import 'package:alpaso/features/business/presentation/reception_messages.dart';
+import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +27,15 @@ class BusinessHomeScreen extends ConsumerWidget {
     final user = ref.watch(authUserProvider).value;
 
     final backButton = OutlinedButton(
-      onPressed: () => context.go(AppRoutes.explore),
+      onPressed: () {
+        // Al volver, Explorar busca de nuevo (lo que se cambió en Recepción
+        // pudo liberar cuartos) y no quedan avisos del otro modo.
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ref
+          ..invalidate(searchResultsProvider)
+          ..invalidate(myBookingsProvider);
+        context.go(AppRoutes.explore);
+      },
       child: Text(l10n.businessBackToClientAction),
     );
 

@@ -5,8 +5,10 @@ import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
+import 'package:alpaso/features/business/data/qr_scanner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fake_account.dart';
 import 'fake_booking.dart';
@@ -46,6 +48,7 @@ extension PumpApp on WidgetTester {
     FakeReceptionServer? reception,
     FakeEarningsServer? earnings,
     FakeLocationService? location,
+    QrScanner? scanner,
     String? initialLocation,
   }) async {
     if (config.hasServer) server ??= FakeAccountServer();
@@ -81,6 +84,7 @@ extension PumpApp on WidgetTester {
           clockProvider.overrideWithValue(() => DateTime(2026, 11, 19, 20)),
           mapTilesEnabledProvider.overrideWithValue(false),
           photoPickerProvider.overrideWithValue(picker ?? FakePhotoPicker()),
+          qrScannerProvider.overrideWithValue(scanner ?? FakeQrScanner()),
         ],
         child: const AlPasoApp(),
       ),
@@ -93,4 +97,17 @@ extension PumpApp on WidgetTester {
       await pumpAndSettle();
     }
   }
+}
+
+/// Cámara falsa: devuelve [next] como si hubiera leído ese QR.
+class FakeQrScanner implements QrScanner {
+  FakeQrScanner({this.next, this.isSupported = true});
+
+  String? next;
+
+  @override
+  final bool isSupported;
+
+  @override
+  Future<String?> scan(BuildContext context) async => next;
 }

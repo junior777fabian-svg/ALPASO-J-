@@ -198,9 +198,13 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = bold ? Theme.of(context).textTheme.titleMedium : null;
-    return Row(
+    // Con letra grande, el monto baja debajo de la etiqueta en vez de
+    // salirse de la pantalla.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: AppSpacing.sm,
       children: [
-        Expanded(child: Text(label, style: style)),
+        Text(label, style: style),
         Text(formatSoles(cents), style: style),
       ],
     );

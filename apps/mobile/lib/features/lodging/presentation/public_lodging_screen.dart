@@ -2,6 +2,7 @@ import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
@@ -103,7 +104,7 @@ class _Body extends ConsumerWidget {
                     for (final type in types)
                       Card(
                         key: Key('offer-${type.roomTypeId}'),
-                        child: ListTile(
+                        child: AdaptiveListTile(
                           title: Text(type.name),
                           subtitle: Text(
                             [
