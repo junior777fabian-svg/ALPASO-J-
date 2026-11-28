@@ -119,6 +119,10 @@ jobs:
       - name: Revisión de funciones
         run: npm run db:lint
 
+      # Llena la base con una ciudad grande, mide y lo deshace (parte 7E).
+      - name: Rendimiento con muchos datos
+        run: npm run db:perf
+
       - name: Recorrido por la API con cuentas reales
         run: npm run api:smoke
 

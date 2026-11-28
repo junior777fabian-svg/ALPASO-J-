@@ -3,6 +3,7 @@ import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/design/widgets/sized_network_image.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
@@ -542,6 +543,7 @@ class LodgingResultCard extends ConsumerWidget {
                   : Image.network(
                       result.coverPhotoUrl!,
                       fit: BoxFit.cover,
+                      cacheWidth: decodeWidth(context, 110),
                       errorBuilder: (context, error, stack) => ColoredBox(
                         color: theme.colorScheme.surfaceContainerHighest,
                         child: const Icon(Icons.hotel_outlined, size: 40),

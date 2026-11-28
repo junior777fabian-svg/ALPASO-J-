@@ -131,6 +131,24 @@ void main() {
     },
   );
 
+  testWidgets('las fotos se cargan al tamaño de la pantalla, no completas', (
+    tester,
+  ) async {
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      explore: FakeExploreServer()..seedLodging(),
+      initialLocation: '/hostal/l1',
+    );
+    final photos = tester
+        .widgetList<Image>(find.byType(Image))
+        .where((image) => image.image is ResizeImage);
+    expect(photos, isNotEmpty, reason: 'la galería usa fotos reducidas');
+    for (final photo in photos) {
+      final width = (photo.image as ResizeImage).width!;
+      expect(width, lessThanOrEqualTo(800 * 3), reason: 'ancho de pantalla');
+    }
+  });
+
   testWidgets('un error ofrece reintentar', (tester) async {
     final server = FakeExploreServer()
       ..seedLodging()

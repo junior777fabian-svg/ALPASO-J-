@@ -1,4 +1,5 @@
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/sized_network_image.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/business/presentation/business_messages.dart';
@@ -91,6 +92,7 @@ class _PhotoStripState extends ConsumerState<PhotoStrip> {
                   width: 96,
                   height: 96,
                   fit: BoxFit.cover,
+                  cacheWidth: decodeWidth(context, 96),
                   semanticLabel: photo.kind == null
                       ? l10n.photoSemantics
                       : photoKindLabel(l10n, photo.kind!),

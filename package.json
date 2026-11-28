@@ -12,7 +12,8 @@
     "api:smoke": "node e2e/api-smoke.cjs",
     "app:config:local": "node tools/local-app-config.cjs",
     "admin:review": "node tools/admin-review.cjs",
-    "app:icons": "node tools/app-icons.cjs && python3 tools/app-icons-opaque.py"
+    "app:icons": "node tools/app-icons.cjs && python3 tools/app-icons-opaque.py",
+    "db:perf": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f tools/perf.sql"
   },
   "devDependencies": {
     "playwright": "1.63.0",

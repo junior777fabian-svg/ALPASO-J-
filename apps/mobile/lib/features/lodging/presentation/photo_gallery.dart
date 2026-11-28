@@ -1,3 +1,4 @@
+import 'package:alpaso/design/widgets/sized_network_image.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +46,10 @@ class _PhotoGalleryState extends State<PhotoGallery> {
               widget.urls[i],
               fit: BoxFit.cover,
               width: double.infinity,
+              cacheWidth: decodeWidth(
+                context,
+                MediaQuery.sizeOf(context).width,
+              ),
               semanticLabel: i < widget.labels.length ? widget.labels[i] : null,
               errorBuilder: (context, error, stack) => ColoredBox(
                 color: theme.colorScheme.surfaceContainerHighest,

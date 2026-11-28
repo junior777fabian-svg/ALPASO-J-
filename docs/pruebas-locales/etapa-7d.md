@@ -40,7 +40,7 @@ flutter test
 flutter build apk --debug --dart-define-from-file=config/demo.json
 ```
 
-Esperado: `No issues found!`, `All tests passed!` con `+171 ~52`, y el APK compilado. **Si la compilación falla, copia el error completo**: cambiaron los recursos de Android (`res/mipmap-*`, `res/drawable-*`, `res/values*`).
+Esperado: `No issues found!`, `All tests passed!` con `+172 ~52` (incluye 7E), y el APK compilado. **Si la compilación falla, copia el error completo**: cambiaron los recursos de Android (`res/mipmap-*`, `res/drawable-*`, `res/values*`).
 
 ### 2. En el emulador
 

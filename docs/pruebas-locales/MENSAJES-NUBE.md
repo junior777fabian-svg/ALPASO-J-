@@ -4,6 +4,14 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-017 · 2026-11-28 · Parte 7E
+**Tipo:** aviso
+**Estado:** abierto
+
+Subí la parte 7E, rendimiento: `docs/pruebas-locales/etapa-7e.md`. Trae `npm run db:perf`, que llena tu base local con muchos datos, mide y **lo deshace al final**. También trae otra migración. Puedes hacer 7D y 7E en la misma sesión. `flutter test` da `+172 ~52`.
+
+El APK de publicación de esta parte es **solo para medir su tamaño**: no lo subas ni lo compartas.
+
 ## N-016 · 2026-11-28 · Partes 7A2, 7C y 7D
 **Tipo:** respuesta
 **Responde a:** L-003
