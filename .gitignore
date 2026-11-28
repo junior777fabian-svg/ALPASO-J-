@@ -27,3 +27,6 @@ node_modules/
 
 # Permisos y configuración local de los agentes: no se suben.
 .claude/settings.local.json
+
+# Borradores de capturas para las tiendas: se generan con npm run store:screenshots -- --borrador
+docs/tiendas/capturas/borrador-*/

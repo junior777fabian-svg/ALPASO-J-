@@ -1,8 +1,6 @@
 {
   "@@locale": "es",
   "appTitle": "Al Paso",
-  "demoBannerLabel": "DEMO",
-  "demoBannerSemantics": "Versión de demostración. No se cobra dinero real.",
   "tabExplore": "Explorar",
   "tabBookings": "Reservas",
   "tabProfile": "Perfil",
@@ -485,7 +483,7 @@
   "authErrorEmailInUse": "Ya existe una cuenta con ese correo. Inicia sesión.",
   "authErrorWeakPassword": "Esa contraseña es muy fácil de adivinar. Prueba con otra.",
   "authErrorInvalidEmail": "El servidor no aceptó ese correo.",
-  "authErrorEmailNotConfirmed": "Tu cuenta se creó, pero el servidor pide confirmar el correo. En la demo esto no debería pasar: avísale al equipo.",
+  "authErrorEmailNotConfirmed": "Tu cuenta se creó. Revisa tu correo, confirma tu cuenta con el enlace que te enviamos y luego inicia sesión.",
   "authErrorRateLimited": "Demasiados intentos. Espera un momento y vuelve a probar.",
   "authErrorSignupDisabled": "Por ahora no se aceptan cuentas nuevas.",
   "authErrorNetwork": "No hay conexión con el servidor. Revisa tu internet.",

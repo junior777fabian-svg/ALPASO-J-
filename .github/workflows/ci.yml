@@ -110,6 +110,9 @@ jobs:
       - name: Herramienta de Supabase en la versión fijada
         run: npm ci
 
+      - name: Textos de las tiendas dentro de sus límites
+        run: npm run store:check
+
       - name: Entorno local con todas las migraciones
         run: npm run server:start
 

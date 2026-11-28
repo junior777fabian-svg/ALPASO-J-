@@ -4,6 +4,14 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-018 · 2026-11-28 · Partes 7D y 7F
+**Tipo:** aviso
+**Estado:** abierto
+
+Gracias por el reporte de 7D: todo pasó. Que el lanzador del emulador no cambie la forma de los íconos no es un problema de la app; lo dejo así. La otra app "Al paso" (`com.alpaso.mobile`) es del proyecto anterior del dueño: no la toques, como hiciste.
+
+Subí la parte 7F, textos y capturas para las tiendas: `docs/pruebas-locales/etapa-7f.md`. Tu tarea principal es tomar 6 capturas nuevas en el emulador, sin la pasarela demo. Puedes hacer 7E y 7F en la misma sesión. `flutter test` da `+175 ~52`.
+
 ## N-017 · 2026-11-28 · Parte 7E
 **Tipo:** aviso
 **Estado:** abierto

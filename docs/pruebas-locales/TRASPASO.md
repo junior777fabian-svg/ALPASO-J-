@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Rendimiento con muchos datos (parte 7E)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Textos y capturas para las tiendas (parte 7F)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -43,8 +43,9 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Etapa 7: 7A y 7B** | **Leer el QR con la cámara en Recepción; Explorar se actualiza al volver del modo negocio; accesibilidad: 16 pantallas con las pautas de Android e iOS y con letra al 200 %** | 160 de pantalla (32 de accesibilidad), 51 contra el servidor local; recorridos 9/9 y 23/23 | `reportes/etapa-7a-7b.md` ✔ |
 | **Parte 7A2** | **Mapa del dueño con "Mi ubicación", que va al distrito elegido y avisa si el pin queda lejos; correcciones de letra grande de tu reporte (Mis reservas, Explorar, Reservar, lista del modo negocio)** | 165 de pantalla, 51 contra el servidor local, 319 de la base; recorrido de negocio 23/23 | `reportes/etapa-7a2.md` ✔ |
 | **Parte 7C** | **Revisión de seguridad: límite real de 5 intentos del código del celular, Android sin respaldo automático, cerrar sesión borra la copia de las reservas, la app de tiendas no muestra pasarela ni código demo** | 167 de pantalla, 52 contra el servidor local, 327 de la base, `db:lint` sin errores | `reportes/etapa-7c.md` ✔ |
-| **Parte 7D** | **Ícono nuevo (una cama de líneas doradas, elegido por el dueño) y pantalla de arranque en carbón; correcciones de 7A2 y 7C (cerrar sesión borra la copia, el aviso se va solo, "Mi ubicación" más rápido)** | 171 de pantalla (3 revisan los archivos del ícono) | **Pendiente: tarea 1** |
-| **Parte 7E** | **Rendimiento: `npm run db:perf` mide con una ciudad grande y lo deshace; índice nuevo y liquidaciones del panel 6 veces más rápidas; fotos más livianas en memoria** | 172 de pantalla; 10 consultas medidas, todas dentro del límite | **Pendiente: tarea 2** |
+| **Parte 7D** | **Ícono nuevo (una cama de líneas doradas, elegido por el dueño) y pantalla de arranque en carbón; correcciones de 7A2 y 7C (cerrar sesión borra la copia, el aviso se va solo, "Mi ubicación" más rápido)** | 171 de pantalla (3 revisan los archivos del ícono) | `reportes/etapa-7d.md` ✔ |
+| **Parte 7E** | **Rendimiento: `npm run db:perf` mide con una ciudad grande y lo deshace; índice nuevo y liquidaciones del panel 6 veces más rápidas; fotos más livianas en memoria** | 172 de pantalla; 10 consultas medidas, todas dentro del límite | **Pendiente: tarea 1** |
+| **Parte 7F** | **Textos y capturas para las tiendas: ficha de Google Play y App Store, herramienta de capturas con título, revisión de textos de la app** | 175 de pantalla; textos dentro de los límites | **Pendiente: tarea 2** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -71,35 +72,33 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Rendimiento con muchos datos (parte 7E)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Textos y capturas para las tiendas (parte 7F)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
 ## 5. Qué tienes que hacer
 
-Lee primero N-017 y N-016 en `MENSAJES-NUBE.md`.
+Lee primero N-018 en `MENSAJES-NUBE.md`.
 
-### Tarea 1: probar la parte 7D
+### Tarea 1: probar la parte 7E
 
-Detalle: `docs/pruebas-locales/etapa-7d.md`. Reporte: `reportes/etapa-7d.md`, capturas en `reportes/etapa-7d/`.
+Detalle: `docs/pruebas-locales/etapa-7e.md`. Reporte: `reportes/etapa-7e.md`.
 
 ```
 cd apps/mobile
 flutter pub get
 flutter analyze
 flutter test
-flutter build apk --debug --dart-define-from-file=config/demo.json
 ```
 
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+172 ~52` (incluye 7E) |
-| `flutter build apk` | Compila, solo para instalar en el emulador (no se publica). Cambiaron los recursos de Android: si falla, copia el error completo |
+| `flutter test` | `All tests passed!`, con `+175 ~52` (incluye 7F) |
 
-### Tarea 2: probar la parte 7E
+### Tarea 2: parte 7F, capturas para las tiendas
 
-Detalle: `docs/pruebas-locales/etapa-7e.md`. Reporte: `reportes/etapa-7e.md`. Puede ir en la misma sesión que 7D.
+Detalle: `docs/pruebas-locales/etapa-7f.md`. Reporte: `reportes/etapa-7f.md` y las capturas en `reportes/etapa-7f/origen/`. Puede ir en la misma sesión que 7E.
 
 ### Parte 1D: en pausa
 
@@ -112,8 +111,8 @@ Escribe un reporte por tarea, con el formato que trae cada archivo de detalle. E
 Sube cada reporte desde la raíz del repositorio, uno por parte. Ejemplo:
 
 ```
-git add reportes/etapa-7d.md reportes/etapa-7d
-git commit -m "Reporte local: parte 7D"
+git add reportes/etapa-7e.md reportes/etapa-7e
+git commit -m "Reporte local: parte 7E"
 git pull --rebase origin main
 git push origin main
 ```

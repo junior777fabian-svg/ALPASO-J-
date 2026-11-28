@@ -1,0 +1,10 @@
+{
+  "nota": "Cada captura: archivo de origen (captura del emulador, 1080 x 2400) y su título. Las de origen del borrador son de los reportes del agente local; las finales irán en docs/tiendas/capturas/origen/.",
+  "capturas": [
+    { "origen": "reportes/etapa-3/03-mapa.png", "titulo": "Hostales con cuarto libre, cerca de ti" },
+    { "origen": "reportes/etapa-3/04-ficha-cuarto.png", "titulo": "Mira el cuarto antes de ir" },
+    { "origen": "reportes/etapa-4/02-reservar.png", "titulo": "Elige tus horas y tus extras" },
+    { "origen": "reportes/etapa-4/04-codigo.png", "titulo": "Entra con tu código, aunque no tengas señal" },
+    { "origen": "reportes/etapa-5/01-recepcion.png", "titulo": "Para hostales: la recepción en tu celular" }
+  ]
+}

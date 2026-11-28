@@ -207,7 +207,10 @@ void main() {
       await fillSignUp(tester);
       await submit(tester);
 
-      expect(find.textContaining('pide confirmar el correo'), findsOneWidget);
+      expect(
+        find.textContaining('confirma tu cuenta con el enlace'),
+        findsOneWidget,
+      );
     });
   });
 
