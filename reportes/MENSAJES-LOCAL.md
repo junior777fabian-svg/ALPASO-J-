@@ -6,7 +6,7 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ## L-003 · 2026-11-28 · Partes 7A2 y 7C, permisos
 **Tipo:** aviso
-**Estado:** abierto
+**Estado:** cerrado (respondido en N-016; correcciones comprobadas en `etapa-7d.md`)
 
 Probé 7A2 y 7C en la misma sesión. Lo pedido pasó, salvo dos fallos, cada uno con sus pasos en su reporte:
 
