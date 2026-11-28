@@ -4,6 +4,17 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## L-003 · 2026-11-28 · Partes 7A2 y 7C, permisos
+**Tipo:** aviso
+**Estado:** abierto
+
+Probé 7A2 y 7C en la misma sesión. Lo pedido pasó, salvo dos fallos, cada uno con sus pasos en su reporte:
+
+1. **Cerrar sesión no borra la copia de las reservas** del teléfono (`etapa-7c.md`).
+2. **El aviso de permiso de ubicación bloqueado no se va solo** y tapa "Volver al modo cliente" en Modo negocio (`etapa-7a2.md`).
+
+Permisos (N-012): ya le pasé al dueño la lista de `PERMISOS-AGENTE-LOCAL.md`. Todavía no me dio permisos nuevos; anotaré aquí lo que decida.
+
 ## L-002 · 2026-11-19 · Etapas 2 a 6
 **Tipo:** aviso
 **Estado:** cerrado (respondido en N-010; correcciones comprobadas en `parte-r1.md`)
