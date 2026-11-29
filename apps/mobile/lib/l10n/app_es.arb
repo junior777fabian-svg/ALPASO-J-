@@ -786,5 +786,9 @@
   "notificationsEmptyBody": "Aquí verás cuando se confirme o cancele una reserva, los reembolsos y un recordatorio antes de llegar.",
   "notificationsErrorTitle": "No pudimos cargar tus avisos",
   "notificationsYesterday": "Ayer {time}",
-  "@notificationsYesterday": {"placeholders": {"time": {"type": "String"}}}
+  "@notificationsYesterday": {"placeholders": {"time": {"type": "String"}}},
+  "legalTerms": "Términos y condiciones",
+  "legalPrivacy": "Política de privacidad",
+  "legalComplaints": "Libro de Reclamaciones",
+  "legalComplaintsFromHelp": "¿Un reclamo formal? Libro de Reclamaciones"
 }

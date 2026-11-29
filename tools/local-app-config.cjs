@@ -34,6 +34,9 @@ const config = {
   APP_ENV: 'demo',
   SUPABASE_URL: api.origin,
   SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? status.ANON_KEY,
+  // Páginas legales de apps/site, servidas en esta máquina con
+  // python -m http.server 8790 --directory apps/site (parte 8C).
+  SITE_URL: `http://${host}:8790/`,
 };
 
 const dir = path.join(__dirname, '..', 'apps', 'mobile', 'config');

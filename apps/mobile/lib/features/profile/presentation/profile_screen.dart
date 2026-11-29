@@ -9,6 +9,7 @@ import 'package:alpaso/features/auth/domain/auth_validators.dart';
 import 'package:alpaso/features/auth/presentation/auth_messages.dart';
 import 'package:alpaso/features/profile/domain/profile.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/profile/presentation/legal_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,6 +116,8 @@ class _SignedOut extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           const _BusinessModeButton(),
+          const SizedBox(height: AppSpacing.md),
+          const LegalLinks(),
         ],
       ),
     );
@@ -298,6 +301,7 @@ class _SignedInState extends ConsumerState<_SignedIn> {
           title: Text(l10n.supportTitle),
           onTap: () => context.push(AppRoutes.support),
         ),
+        const LegalLinks(),
         const SizedBox(height: AppSpacing.lg),
         const _BusinessModeButton(),
         const SizedBox(height: AppSpacing.sm),

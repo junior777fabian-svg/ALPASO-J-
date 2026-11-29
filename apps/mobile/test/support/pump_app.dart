@@ -7,6 +7,7 @@ import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/business/data/qr_scanner.dart';
 import 'package:alpaso/features/notifications/data/notifications_providers.dart';
+import 'package:alpaso/core/links/external_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,15 @@ const prodConfig = AppConfig(
   env: AppEnv.prod,
   supabaseUrl: 'https://ejemplo.supabase.co',
   supabasePublishableKey: 'llave',
+  siteUrl: 'https://alpaso.example/',
+);
+
+/// Demo con servidor y con las páginas legales publicadas.
+const demoSiteConfig = AppConfig(
+  env: AppEnv.demo,
+  supabaseUrl: 'http://127.0.0.1:54321',
+  supabasePublishableKey: 'llave-local',
+  siteUrl: 'http://127.0.0.1:8790/',
 );
 
 extension PumpApp on WidgetTester {
@@ -52,6 +62,7 @@ extension PumpApp on WidgetTester {
     FakeLocationService? location,
     QrScanner? scanner,
     FakeNotificationsServer? notifications,
+    List<Uri>? openedLinks,
     String? initialLocation,
   }) async {
     if (config.hasServer) server ??= FakeAccountServer();
@@ -91,6 +102,11 @@ extension PumpApp on WidgetTester {
           mapTilesEnabledProvider.overrideWithValue(false),
           photoPickerProvider.overrideWithValue(picker ?? FakePhotoPicker()),
           qrScannerProvider.overrideWithValue(scanner ?? FakeQrScanner()),
+          // Ninguna prueba abre el navegador: se anota qué se habría abierto.
+          linkOpenerProvider.overrideWithValue((uri) async {
+            openedLinks?.add(uri);
+            return true;
+          }),
         ],
         child: const AlPasoApp(),
       ),

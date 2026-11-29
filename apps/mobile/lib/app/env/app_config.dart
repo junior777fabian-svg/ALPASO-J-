@@ -22,6 +22,7 @@ class AppConfig {
     required this.env,
     this.supabaseUrl = '',
     this.supabasePublishableKey = '',
+    this.siteUrl = '',
   });
 
   /// Lee los valores fijados al compilar.
@@ -31,6 +32,7 @@ class AppConfig {
     supabasePublishableKey: const String.fromEnvironment(
       'SUPABASE_PUBLISHABLE_KEY',
     ),
+    siteUrl: const String.fromEnvironment('SITE_URL'),
   );
 
   /// Valida los valores y construye la configuración.
@@ -41,6 +43,7 @@ class AppConfig {
     required String env,
     String supabaseUrl = '',
     String supabasePublishableKey = '',
+    String siteUrl = '',
   }) {
     final parsedEnv = switch (env.trim().toLowerCase()) {
       'demo' => AppEnv.demo,
@@ -85,16 +88,52 @@ class AppConfig {
       }
     }
 
+    // Páginas legales (apps/site). Las tiendas exigen poder abrir la
+    // política de privacidad desde la app: en producción es obligatoria.
+    var site = siteUrl.trim();
+    if (parsedEnv == AppEnv.prod && site.isEmpty) {
+      throw const AppConfigException(
+        'En producción SITE_URL es obligatoria: la dirección de las páginas '
+        'legales.',
+      );
+    }
+    if (site.isNotEmpty) {
+      final uri = Uri.tryParse(site);
+      if (uri == null || uri.host.isEmpty) {
+        throw AppConfigException(
+          'SITE_URL no es una dirección válida: "$site".',
+        );
+      }
+      final isLocalHttp =
+          uri.scheme == 'http' &&
+          parsedEnv == AppEnv.demo &&
+          _isLocalHost(uri.host);
+      if (uri.scheme != 'https' && !isLocalHttp) {
+        throw AppConfigException('SITE_URL debe usar https: "$site".');
+      }
+      if (!site.endsWith('/')) site = '$site/';
+    }
+
     return AppConfig(
       env: parsedEnv,
       supabaseUrl: url,
       supabasePublishableKey: key,
+      siteUrl: site,
     );
   }
 
   final AppEnv env;
   final String supabaseUrl;
   final String supabasePublishableKey;
+
+  /// Dirección de las páginas legales, terminada en "/". Vacía: la app no
+  /// muestra los enlaces (solo en la versión de prueba).
+  final String siteUrl;
+
+  bool get hasSite => siteUrl.isNotEmpty;
+
+  /// Dirección de una página legal, por ejemplo "privacidad.html".
+  Uri sitePage(String page) => Uri.parse('$siteUrl$page');
 
   bool get isDemo => env == AppEnv.demo;
 

@@ -40,9 +40,15 @@ void main() {
         env: 'prod',
         supabaseUrl: 'https://ejemplo.supabase.co',
         supabasePublishableKey: 'llave',
+        siteUrl: 'https://alpaso.example',
       );
 
       expect(config.env, AppEnv.prod);
+      expect(config.siteUrl, 'https://alpaso.example/');
+      expect(
+        config.sitePage('privacidad.html').toString(),
+        'https://alpaso.example/privacidad.html',
+      );
       expect(config.isDemo, isFalse);
       expect(config.hasServer, isTrue);
     });
@@ -123,6 +129,42 @@ void main() {
           supabasePublishableKey: 'llave',
         ),
         throwsA(isA<AppConfigException>()),
+      );
+    });
+  });
+
+  group('páginas legales (SITE_URL)', () {
+    test('producción exige la dirección de las páginas legales', () {
+      expect(
+        () => AppConfig.fromValues(
+          env: 'prod',
+          supabaseUrl: 'https://ejemplo.supabase.co',
+          supabasePublishableKey: 'llave',
+        ),
+        throwsA(isA<AppConfigException>()),
+      );
+    });
+
+    test('producción exige https también en las páginas legales', () {
+      expect(
+        () => AppConfig.fromValues(
+          env: 'prod',
+          supabaseUrl: 'https://ejemplo.supabase.co',
+          supabasePublishableKey: 'llave',
+          siteUrl: 'http://alpaso.example',
+        ),
+        throwsA(isA<AppConfigException>()),
+      );
+    });
+
+    test('en demo es opcional, y puede ser local', () {
+      expect(AppConfig.fromValues(env: 'demo').hasSite, isFalse);
+      expect(
+        AppConfig.fromValues(
+          env: 'demo',
+          siteUrl: 'http://10.0.2.2:8790',
+        ).siteUrl,
+        'http://10.0.2.2:8790/',
       );
     });
   });

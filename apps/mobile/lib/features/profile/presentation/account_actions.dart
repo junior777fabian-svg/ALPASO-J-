@@ -5,6 +5,7 @@ import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
 import 'package:alpaso/features/auth/presentation/auth_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/profile/presentation/legal_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,6 +67,9 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(l10n.supportHelp),
+                const SizedBox(height: AppSpacing.sm),
+                // Reclamos formales: el Libro de Reclamaciones (ley peruana).
+                const LegalComplaintsLink(),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   key: const Key('support-subject'),

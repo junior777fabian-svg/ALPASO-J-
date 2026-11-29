@@ -46,6 +46,10 @@ void main() {
       config: demoServerConfig,
       initialLocation: '/registro',
     ),
+    'Perfil sin sesión, con documentos': (tester) => tester.pumpAlPaso(
+      config: demoSiteConfig,
+      initialLocation: '/perfil',
+    ),
     'Perfil con sesión': (tester) => tester.pumpAlPaso(
       config: demoServerConfig,
       server: signedIn(),
@@ -149,6 +153,7 @@ void main() {
     'Ficha del hostal': 'Suite',
     'Ingresar': 'Iniciar sesión',
     'Crear cuenta': 'Crear cuenta',
+    'Perfil sin sesión, con documentos': 'Política de privacidad',
     'Perfil con sesión': 'Ir al modo negocio',
     'Mis reservas': 'K7X9QA',
     'Detalle de la reserva': 'K7X9QA',
