@@ -1,3 +1,4 @@
+import 'package:alpaso/features/notifications/presentation/notifications_screen.dart';
 import 'package:alpaso/features/auth/presentation/sign_in_screen.dart';
 import 'package:alpaso/features/auth/presentation/sign_up_screen.dart';
 import 'package:alpaso/features/business/presentation/business_home_screen.dart';
@@ -33,6 +34,7 @@ abstract final class AppRoutes {
   static const support = '/ayuda';
   static const verifyPhone = '/verificar-celular';
   static const deleteAccount = '/eliminar-cuenta';
+  static const notifications = '/avisos';
   static String publicLodging(String id) => '/hostal/$id';
   static String book(String lodgingId, String typeId) =>
       '/reservar/$lodgingId/$typeId';
@@ -99,6 +101,10 @@ GoRouter buildRouter({String initialLocation = AppRoutes.explore}) {
         ],
       ),
       // Ficha pública de un hostal y de sus cuartos (C3 y C4).
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
       GoRoute(
         path: '/hostal/:id',
         builder: (context, state) =>

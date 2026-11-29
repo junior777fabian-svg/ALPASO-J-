@@ -10,6 +10,7 @@ import 'package:alpaso/features/booking/presentation/booking_messages.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,7 +116,10 @@ class MyBookingsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bookingsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.bookingsTitle),
+        actions: const [NotificationBell()],
+      ),
       body: body,
     );
   }

@@ -15,7 +15,7 @@ Solo emulador. No se publica nada en ninguna tienda.
 
 | Comprobación | Resultado |
 |---|---|
-| `flutter test` | `+175 ~52`, todas aprobadas |
+| `flutter test` | `+175 ~52` en la 7F; ahora el número de `TRASPASO.md` |
 | `npm run store:check` | Los 5 textos dentro de su límite |
 | `npm run store:screenshots -- --borrador` | Arma las 10 imágenes (5 por tienda) con capturas viejas de tus reportes |
 

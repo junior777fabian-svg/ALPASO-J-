@@ -12,6 +12,7 @@ import 'package:alpaso/features/business/presentation/lodging_status_chip.dart';
 import 'package:alpaso/features/business/presentation/reception_messages.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +71,10 @@ class BusinessHomeScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.businessTitle)),
+      appBar: AppBar(
+        title: Text(l10n.businessTitle),
+        actions: const [NotificationBell()],
+      ),
       body: body,
     );
   }

@@ -11,6 +11,7 @@ import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/notifications/presentation/notification_bell.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,6 +106,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       appBar: AppBar(
         title: Text(l10n.exploreTitle),
         actions: [
+          const NotificationBell(),
           IconButton(
             tooltip: l10n.exploreNearMe,
             icon: _locating

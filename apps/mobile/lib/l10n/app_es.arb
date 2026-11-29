@@ -778,5 +778,13 @@
   "phoneErrorWrongCode": "El código no es correcto o ya venció.",
   "bookingPhoneNeeded": "Para tu primera reserva, verifica tu celular.",
   "bookingOfflineNotice": "Sin conexión. Te mostramos la copia guardada en tu teléfono: tu código sirve igual en recepción.",
-  "bookingLoadErrorTitle": "No pudimos cargar tu reserva"
+  "bookingLoadErrorTitle": "No pudimos cargar tu reserva",
+  "notificationsTitle": "Avisos",
+  "notificationsUnread": "{count, plural, =1{1 aviso sin leer} other{{count} avisos sin leer}}",
+  "@notificationsUnread": {"placeholders": {"count": {"type": "int"}}},
+  "notificationsEmptyTitle": "Aún no tienes avisos",
+  "notificationsEmptyBody": "Aquí verás cuando se confirme o cancele una reserva, los reembolsos y un recordatorio antes de llegar.",
+  "notificationsErrorTitle": "No pudimos cargar tus avisos",
+  "notificationsYesterday": "Ayer {time}",
+  "@notificationsYesterday": {"placeholders": {"time": {"type": "String"}}}
 }

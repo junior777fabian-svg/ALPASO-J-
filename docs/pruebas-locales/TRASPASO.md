@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Textos y capturas para las tiendas (parte 7F)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Avisos dentro de la app (parte 8A)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -46,6 +46,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte 7D** | **Ícono nuevo (una cama de líneas doradas, elegido por el dueño) y pantalla de arranque en carbón; correcciones de 7A2 y 7C (cerrar sesión borra la copia, el aviso se va solo, "Mi ubicación" más rápido)** | 171 de pantalla (3 revisan los archivos del ícono) | `reportes/etapa-7d.md` ✔ |
 | **Parte 7E** | **Rendimiento: `npm run db:perf` mide con una ciudad grande y lo deshace; índice nuevo y liquidaciones del panel 6 veces más rápidas; fotos más livianas en memoria** | 172 de pantalla; 10 consultas medidas, todas dentro del límite | **Pendiente: tarea 1** |
 | **Parte 7F** | **Textos y capturas para las tiendas: ficha de Google Play y App Store, herramienta de capturas con título, revisión de textos de la app** | 175 de pantalla; textos dentro de los límites | **Pendiente: tarea 2** |
+| **Parte 8A** | **Avisos dentro de la app: campana con avisos sin leer; avisos de reserva confirmada, cancelada, vencida, reembolso y recordatorio; avisos al hostal de reservas nuevas y canceladas** | 182 de pantalla, 53 contra el servidor, base completa; recorridos 9/9 y 23/23 | **Pendiente: tarea 3** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -72,13 +73,13 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Textos y capturas para las tiendas (parte 7F)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Avisos dentro de la app (parte 8A)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
 ## 5. Qué tienes que hacer
 
-Lee primero N-018 en `MENSAJES-NUBE.md`.
+Lee primero N-019 y N-018 en `MENSAJES-NUBE.md`. **Hay varias partes pendientes: hazlas en orden (tarea 1, 2, 3…) y sube un reporte por parte apenas termines cada una**, así la nube puede ir corrigiendo.
 
 ### Tarea 1: probar la parte 7E
 
@@ -94,11 +95,15 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+175 ~52` (incluye 7F) |
+| `flutter test` | `All tests passed!`, con `+182 ~52` (incluye las partes siguientes) |
 
 ### Tarea 2: parte 7F, capturas para las tiendas
 
 Detalle: `docs/pruebas-locales/etapa-7f.md`. Reporte: `reportes/etapa-7f.md` y las capturas en `reportes/etapa-7f/origen/`. Puede ir en la misma sesión que 7E.
+
+### Tarea 3: probar la parte 8A
+
+Detalle: `docs/pruebas-locales/etapa-8a.md`. Reporte: `reportes/etapa-8a.md`, capturas en `reportes/etapa-8a/`.
 
 ### Parte 1D: en pausa
 

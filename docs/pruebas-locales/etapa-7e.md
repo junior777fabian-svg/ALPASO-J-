@@ -36,7 +36,7 @@ flutter test
 cd ../..
 ```
 
-Esperado: `No issues found!` y `All tests passed!` con `+175 ~52` (incluye 7F).
+Esperado: `No issues found!` y `All tests passed!` con el número que indica `TRASPASO.md` (incluye las partes siguientes).
 
 ### 2. Rendimiento de la base en la laptop
 

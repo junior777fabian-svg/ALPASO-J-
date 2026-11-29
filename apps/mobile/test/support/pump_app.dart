@@ -6,6 +6,7 @@ import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/business/data/qr_scanner.dart';
+import 'package:alpaso/features/notifications/data/notifications_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import 'fake_earnings.dart';
 import 'fake_business.dart';
 import 'fake_explore.dart';
 import 'fake_reception.dart';
+import 'fake_notifications.dart';
 
 const demoConfig = AppConfig(env: AppEnv.demo);
 
@@ -49,6 +51,7 @@ extension PumpApp on WidgetTester {
     FakeEarningsServer? earnings,
     FakeLocationService? location,
     QrScanner? scanner,
+    FakeNotificationsServer? notifications,
     String? initialLocation,
   }) async {
     if (config.hasServer) server ??= FakeAccountServer();
@@ -75,6 +78,9 @@ extension PumpApp on WidgetTester {
             ),
             earningsRepositoryProvider.overrideWithValue(
               earnings ?? FakeEarningsServer(),
+            ),
+            notificationsRepositoryProvider.overrideWithValue(
+              notifications ?? FakeNotificationsServer(),
             ),
           ],
           locationServiceProvider.overrideWithValue(

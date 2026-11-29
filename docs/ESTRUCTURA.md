@@ -1,6 +1,6 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
 **Última actualización:** 18 de noviembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
@@ -590,6 +590,21 @@ Decisiones de la etapa 7 (implementadas):
 - **Centros de distrito:** `districts` guarda un centro y un radio aproximados (`20261128090000_district_centers.sql`). Al elegir el distrito, el mapa del dueño va a su centro; si el pin queda más lejos que el radio, la app avisa con los km, pero no impide guardar. No son límites oficiales: el administrador revisa la ubicación.
 - **Ícono y arranque (7D):** el dueño descartó cuatro propuestas (llave-reloj, pin con reloj, monograma) y una cama rellena dentro de un marco ("parece un auto"), y eligió una cama de líneas doradas, a partir de una imagen suya. Se dibujó propia, en vector, con el oro de la marca. La app es siempre oscura: el arranque y el fondo detrás de la app son carbón, con o sin modo oscuro del teléfono.
 - **Letra grande:** desde 130 % de tamaño de letra, lo que va a la derecha de una fila (botón o precio) pasa debajo del texto (`AdaptiveListTile`).
+
+### Partes de la etapa 8
+
+La etapa 8 conecta los servicios reales. Las partes que necesitan una cuenta o un trámite del dueño (pasarela, SMS, correo, Firebase, servidor de producción) esperan; mientras tanto se hace lo que no depende de ellas.
+
+| Parte | Entrega | Cómo se comprueba | Estado |
+|---|---|---|---|
+| 8A | Avisos dentro de la app: campana con el número de avisos sin leer en Explorar, Reservas y el modo negocio; pantalla de avisos. Cliente: reserva confirmada, cancelada, vencida, "no llegó", reembolso y recordatorio 30 minutos antes. Hostal (dueño y recepcionistas): reserva nueva y cancelada | pgTAP, pantalla, contra el servidor y recorridos | Implementada. Verificado en la nube: 17 pgTAP nuevas, 7 de pantalla, 1 contra el servidor; recorridos 9/9 y 23/23. Falta: el emulador |
+
+Decisiones de la parte 8A (implementadas):
+
+- **Los avisos los escribe solo el servidor** (`public.notifications`), a partir del historial de cada reserva y de los reembolsos (`20261129090000_notifications.sql`). La app los lee y los marca como leídos; no puede escribirlos. Cuando exista el push (Firebase), se enviará desde esta misma tabla.
+- **A quién:** en una cancelación se avisa a la otra parte (si cancela el cliente, al hostal; si cancela el hostal, al cliente, con el motivo). Al hostal solo le llegan reservas ya pagadas.
+- **Recordatorio:** 30 minutos antes de la llegada, una sola vez, y solo si se pagó con más de 45 minutos de anticipación (para una reserva "ahora" sería ruido).
+- **Sin push todavía:** con la app abierta, la campana revisa cada minuto y al volver a la app. Los avisos de más de 60 días se borran.
 
 ## 16. Lo que depende del dueño
 

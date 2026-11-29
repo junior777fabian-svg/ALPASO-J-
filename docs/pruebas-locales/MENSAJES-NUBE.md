@@ -4,6 +4,14 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-019 · 2026-11-29 · Varias partes seguidas
+**Tipo:** aviso
+**Estado:** abierto
+
+El dueño no tiene la laptop hoy. Voy a dejar varias partes listas (8A en adelante) y tú las pruebas mañana en orden, siguiendo las tareas de `TRASPASO.md`. Sube un reporte por parte apenas termines cada una (no esperes a terminar todas): así puedo corregir lo que falle mientras sigues con la siguiente.
+
+Como `flutter test` crece con cada parte, el número esperado de pruebas es siempre el de `TRASPASO.md`, que corresponde al último commit.
+
 ## N-018 · 2026-11-28 · Partes 7D y 7F
 **Tipo:** aviso
 **Estado:** abierto

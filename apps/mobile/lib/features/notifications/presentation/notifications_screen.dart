@@ -1,0 +1,143 @@
+import 'package:alpaso/app/router/app_router.dart';
+import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/features/explore/data/explore_providers.dart';
+import 'package:alpaso/features/notifications/data/notifications_providers.dart';
+import 'package:alpaso/features/notifications/domain/app_notification.dart';
+import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Avisos de la cuenta (parte 8A). Al abrir la pantalla quedan leídos.
+class NotificationsScreen extends ConsumerStatefulWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Se muestran como llegaron (los nuevos resaltados) y en el servidor
+    // quedan leídos: la campana vuelve a cero.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _markRead());
+  }
+
+  Future<void> _markRead() async {
+    final repository = ref.read(notificationsRepositoryProvider);
+    if (repository == null) return;
+    try {
+      await repository.markAllRead();
+      if (mounted) ref.invalidate(unreadNotificationsProvider);
+    } on Exception {
+      // Sin conexión: quedan sin leer y se marcan la próxima vez.
+    }
+  }
+
+  void _open(AppNotification n) {
+    switch (n.audience) {
+      case NotificationAudience.customer when n.bookingId != null:
+        context.push(AppRoutes.bookingDetail(n.bookingId!));
+      case NotificationAudience.host when n.lodgingId != null:
+        context.push(AppRoutes.reception(n.lodgingId!));
+      case _:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final list = ref.watch(notificationsProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.notificationsTitle)),
+      body: switch (list) {
+        AsyncData(value: final items) when items.isEmpty => EmptyState(
+          icon: Icons.notifications_none,
+          title: l10n.notificationsEmptyTitle,
+          body: l10n.notificationsEmptyBody,
+        ),
+        AsyncData(value: final items) => RefreshIndicator(
+          onRefresh: () => ref.refresh(notificationsProvider.future),
+          child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, i) =>
+                _Tile(notification: items[i], onTap: () => _open(items[i])),
+          ),
+        ),
+        AsyncError() => EmptyState(
+          icon: Icons.cloud_off_outlined,
+          title: l10n.notificationsErrorTitle,
+          body: l10n.authErrorNetwork,
+          action: FilledButton(
+            onPressed: () => ref.invalidate(notificationsProvider),
+            child: Text(l10n.profileRetryAction),
+          ),
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+  }
+}
+
+class _Tile extends ConsumerWidget {
+  const _Tile({required this.notification, required this.onTap});
+
+  final AppNotification notification;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final n = notification;
+    final now = ref.read(clockProvider)();
+    return ListTile(
+      key: Key('notification-${n.id}'),
+      onTap: onTap,
+      leading: Icon(
+        _icon(n.kind),
+        color: n.isUnread
+            ? theme.colorScheme.primary
+            : theme.colorScheme.onSurfaceVariant,
+      ),
+      title: Text(
+        n.title,
+        style: n.isUnread ? const TextStyle(fontWeight: FontWeight.w700) : null,
+      ),
+      subtitle: Text('${n.body}\n${formatWhen(l10n, n.createdAt, now)}'),
+      isThreeLine: true,
+    );
+  }
+
+  static IconData _icon(String kind) => switch (kind) {
+    'booking_confirmed' || 'host_new_booking' => Icons.event_available,
+    'booking_cancelled' || 'host_booking_cancelled' => Icons.event_busy,
+    'booking_reminder' => Icons.alarm,
+    'refund' => Icons.payments_outlined,
+    'booking_expired' => Icons.timer_off_outlined,
+    _ => Icons.notifications_outlined,
+  };
+}
+
+/// "Hoy 21:30", "Ayer 09:10" o "5 dic 18:00".
+String formatWhen(AppLocalizations l10n, DateTime at, DateTime now) {
+  final time = DateFormat('HH:mm', 'es').format(at);
+  final days = DateTime(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime(at.year, at.month, at.day)).inDays;
+  if (days == 0) return l10n.arrivalToday(time);
+  if (days == 1) return l10n.notificationsYesterday(time);
+  return '${DateFormat('d MMM', 'es').format(at)} $time';
+}
