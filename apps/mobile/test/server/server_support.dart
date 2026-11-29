@@ -46,7 +46,8 @@ Future<SupabaseClient> adultAccount(String email) async {
   return client;
 }
 
-const _png = PickedPhoto(
+/// Una imagen PNG mínima y válida, para subir en las pruebas.
+const testPng = PickedPhoto(
   mimeType: 'image/png',
   bytes: [
     137,
@@ -144,13 +145,13 @@ Future<({String lodgingId, String roomTypeId})> publishLodging({
     ),
   );
   final roomTypeId = await business.saveRoomType(lodgingId, roomType);
-  await business.addLodgingPhoto(lodgingId, _png);
+  await business.addLodgingPhoto(lodgingId, testPng);
   for (final kind in [
     PhotoKind.room,
     PhotoKind.bathroom,
     if (roomType.hasJacuzzi) PhotoKind.jacuzzi,
   ]) {
-    await business.addRoomTypePhoto(lodgingId, roomTypeId, kind, _png);
+    await business.addRoomTypePhoto(lodgingId, roomTypeId, kind, testPng);
   }
   await business.submitLodging(lodgingId);
   await admin.rpc<String>(

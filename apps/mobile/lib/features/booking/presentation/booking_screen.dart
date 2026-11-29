@@ -12,6 +12,7 @@ import 'package:alpaso/features/booking/presentation/booking_messages.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/design/widgets/sized_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -183,6 +184,22 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                       AdaptiveListTile(
                         key: Key('extra-${item.productId}'),
                         contentPadding: EdgeInsets.zero,
+                        leading: item.photoUrl == null
+                            ? null
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.network(
+                                  item.photoUrl!,
+                                  key: Key('extra-photo-${item.productId}'),
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                  cacheWidth: decodeWidth(context, 48),
+                                  semanticLabel: item.name,
+                                  errorBuilder: (context, error, stack) =>
+                                      const SizedBox(width: 48, height: 48),
+                                ),
+                              ),
                         title: Text(item.name),
                         subtitle: Text(formatSoles(item.priceCents)),
                         trailing: Row(

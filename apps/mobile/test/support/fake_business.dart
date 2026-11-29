@@ -234,8 +234,13 @@ class FakeBusinessServer implements BusinessRepository {
     }
     final list = productsByLodging.putIfAbsent(lodgingId, () => []);
     final id = productId ?? 'p${_ids++}';
-    final product = Product(id: id, draft: draft);
     final index = list.indexWhere((p) => p.id == id);
+    // Como el servidor: guardar los datos no toca la foto.
+    final product = Product(
+      id: id,
+      draft: draft,
+      photo: index >= 0 ? list[index].photo : null,
+    );
     if (index >= 0) {
       list[index] = product;
     } else {
@@ -247,6 +252,31 @@ class FakeBusinessServer implements BusinessRepository {
   Future<void> deleteProduct(String productId) async {
     for (final list in productsByLodging.values) {
       list.removeWhere((p) => p.id == productId);
+    }
+  }
+
+  @override
+  Future<void> setProductPhoto(
+    String lodgingId,
+    Product product,
+    PickedPhoto photo,
+  ) async {
+    _maybeFail();
+    _replaceProduct(
+      Product(id: product.id, draft: product.draft, photo: _photo(lodgingId)),
+    );
+  }
+
+  @override
+  Future<void> removeProductPhoto(Product product) async {
+    _maybeFail();
+    _replaceProduct(Product(id: product.id, draft: product.draft));
+  }
+
+  void _replaceProduct(Product product) {
+    for (final list in productsByLodging.values) {
+      final i = list.indexWhere((p) => p.id == product.id);
+      if (i >= 0) list[i] = product;
     }
   }
 

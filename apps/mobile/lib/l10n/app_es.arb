@@ -790,5 +790,9 @@
   "legalTerms": "Términos y condiciones",
   "legalPrivacy": "Política de privacidad",
   "legalComplaints": "Libro de Reclamaciones",
-  "legalComplaintsFromHelp": "¿Un reclamo formal? Libro de Reclamaciones"
+  "legalComplaintsFromHelp": "¿Un reclamo formal? Libro de Reclamaciones",
+  "productPhotoTitle": "Foto",
+  "productPhotoAfterSave": "Guarda el extra y vuelve a abrirlo para agregarle una foto.",
+  "productPhotoAdd": "Agregar foto",
+  "productPhotoChange": "Cambiar foto"
 }

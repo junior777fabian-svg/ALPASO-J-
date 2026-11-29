@@ -292,4 +292,89 @@ void main() {
     expect(find.textContaining('Escribe un precio entre S/ 0.50'), findsOne);
     expect(s.business.productsByLodging[s.lodging.id], isNull);
   });
+
+  testWidgets('un extra nuevo explica que la foto va después de guardarlo', (
+    tester,
+  ) async {
+    await openLodging(tester);
+    await tapText(tester, 'Agregar extra');
+    expect(
+      find.textContaining('vuelve a abrirlo para agregarle una foto'),
+      findsOne,
+    );
+  });
+
+  testWidgets('pone, cambia y quita la foto de un extra (parte 8D)', (
+    tester,
+  ) async {
+    final accounts = FakeAccountServer();
+    accounts.currentUser = accounts.seed(email: 'a@b.pe', password: 'x');
+    final business = FakeBusinessServer(accounts);
+    final lodging = business.seed(accounts.currentUser!.id);
+    await business.saveProduct(
+      lodging.id,
+      const ProductDraft(
+        name: 'Gaseosa',
+        category: ProductCategory.drinks,
+        priceCents: 400,
+      ),
+    );
+    final productId = business.productsByLodging[lodging.id]!.single.id;
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: accounts,
+      business: business,
+      initialLocation: '/negocio/hostal/${lodging.id}/extra/$productId',
+    );
+    Product product() => business.productsByLodging[lodging.id]!.single;
+
+    await tapText(tester, 'Agregar foto');
+    await tapText(tester, 'Elegir de la galería');
+    expect(product().photo, isNotNull);
+    final first = product().photo!.storagePath;
+    expect(find.text('Cambiar foto'), findsOneWidget);
+
+    await tapText(tester, 'Cambiar foto');
+    await tapText(tester, 'Elegir de la galería');
+    expect(product().photo!.storagePath, isNot(first), reason: 'reemplazada');
+
+    // Guardar los datos no borra la foto.
+    await tester.enterText(find.byKey(const Key('product-price')), '5');
+    await save(tester);
+    expect(product().photo, isNotNull);
+    expect(product().draft.priceCents, 500);
+  });
+
+  testWidgets('quitar la foto de un extra', (tester) async {
+    final accounts = FakeAccountServer();
+    accounts.currentUser = accounts.seed(email: 'a@b.pe', password: 'x');
+    final business = FakeBusinessServer(accounts);
+    final lodging = business.seed(accounts.currentUser!.id);
+    await business.saveProduct(
+      lodging.id,
+      const ProductDraft(
+        name: 'Gaseosa',
+        category: ProductCategory.drinks,
+        priceCents: 400,
+      ),
+    );
+    final p = business.productsByLodging[lodging.id]!.single;
+    await business.setProductPhoto(
+      lodging.id,
+      p,
+      const PickedPhoto(bytes: [1], mimeType: 'image/jpeg'),
+    );
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: accounts,
+      business: business,
+      initialLocation: '/negocio/hostal/${lodging.id}/extra/${p.id}',
+    );
+    await tester.ensureVisible(find.byTooltip('Quitar foto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Quitar foto'));
+    await tester.pumpAndSettle();
+    expect(business.productsByLodging[lodging.id]!.single.photo, isNull);
+    expect(find.text('Agregar foto'), findsOneWidget);
+  });
 }

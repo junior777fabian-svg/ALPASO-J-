@@ -3,8 +3,11 @@ library;
 
 import 'package:alpaso/core/time/lima_time.dart';
 import 'package:alpaso/features/booking/data/booking_repository.dart';
+import 'package:alpaso/features/business/data/business_repository.dart';
+import 'package:alpaso/features/business/domain/offer.dart';
 import 'package:alpaso/features/notifications/data/notifications_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -67,6 +70,47 @@ void main() {
         expect(await carlaInbox.unreadCount(), 0);
         expect(await ownerInbox.unreadCount(), 1, reason: 'la dueña no leyó');
       });
+
+      test(
+        'la foto de un extra se sube, se ve en la carta y se quita (8D)',
+        () async {
+          final ids = await publishLodging(
+            owner: owner,
+            admin: admin,
+            name: 'Hostal Fotos $run',
+            spot: const LatLng(-12.32, -76.82),
+          );
+          final business = SupabaseBusinessRepository(owner);
+          await business.saveProduct(
+            ids.lodgingId,
+            const ProductDraft(
+              name: 'Gaseosa',
+              category: ProductCategory.drinks,
+              priceCents: 400,
+            ),
+          );
+          var product = (await business.products(ids.lodgingId)).single;
+          expect(product.photo, isNull);
+
+          await business.setProductPhoto(ids.lodgingId, product, testPng);
+          product = (await business.products(ids.lodgingId)).single;
+          expect(product.photo!.storagePath, startsWith('${ids.lodgingId}/'));
+
+          // El cliente la ve en la carta, y el archivo es público.
+          final menu = await SupabaseBookingRepository(carla)
+              .menu(ids.lodgingId);
+          final url = menu.single.photoUrl!;
+          expect((await http.get(Uri.parse(url))).statusCode, 200);
+
+          await business.removeProductPhoto(product);
+          expect((await business.products(ids.lodgingId)).single.photo, isNull);
+          expect(
+            (await http.get(Uri.parse(url))).statusCode,
+            isNot(200),
+            reason: 'el archivo también se borró',
+          );
+        },
+      );
     },
   );
 }

@@ -176,6 +176,34 @@ void main() {
     expect(server.bookings[b.id]!.status, BookingStatus.pendingPayment);
   });
 
+  testWidgets('la carta muestra la foto de cada extra', (tester) async {
+    final server = FakeBookingServer();
+    server.menus['l1'] = const [
+      MenuItem(
+        productId: 'agua',
+        name: 'Agua',
+        priceCents: 300,
+        category: 'drinks',
+        photoUrl: 'http://fotos.invalid/agua.jpg',
+      ),
+      MenuItem(
+        productId: 'chicle',
+        name: 'Chicle',
+        priceCents: 100,
+        category: 'snacks',
+      ),
+    ];
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      explore: FakeExploreServer()..seedLodging(priceCents: 4500),
+      booking: server,
+      initialLocation: '/reservar/l1/l1-suite',
+    );
+    expect(find.byKey(const Key('extra-photo-agua')), findsOneWidget);
+    expect(find.byKey(const Key('extra-photo-chicle')), findsNothing);
+  });
+
   testWidgets('mis reservas muestra activas e historial', (tester) async {
     final server = FakeBookingServer()
       ..seed(status: BookingStatus.cancelled, lodgingName: 'Hostal Viejo')

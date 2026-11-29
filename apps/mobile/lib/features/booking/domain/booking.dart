@@ -32,12 +32,16 @@ class MenuItem {
     required this.name,
     required this.priceCents,
     required this.category,
+    this.photoUrl,
   });
 
   final String productId;
   final String name;
   final int priceCents;
   final String category;
+
+  /// Foto del extra, si el hostal la puso (parte 8D).
+  final String? photoUrl;
 }
 
 class QuoteLine {

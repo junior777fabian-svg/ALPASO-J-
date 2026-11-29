@@ -46,10 +46,8 @@ void main() {
       config: demoServerConfig,
       initialLocation: '/registro',
     ),
-    'Perfil sin sesión, con documentos': (tester) => tester.pumpAlPaso(
-      config: demoSiteConfig,
-      initialLocation: '/perfil',
-    ),
+    'Perfil sin sesión, con documentos': (tester) =>
+        tester.pumpAlPaso(config: demoSiteConfig, initialLocation: '/perfil'),
     'Perfil con sesión': (tester) => tester.pumpAlPaso(
       config: demoServerConfig,
       server: signedIn(),

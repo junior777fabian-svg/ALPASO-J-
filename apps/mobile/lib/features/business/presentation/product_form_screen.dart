@@ -5,6 +5,7 @@ import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/offer.dart';
 import 'package:alpaso/features/business/presentation/business_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/business/presentation/photo_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -211,6 +212,22 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                   value: _isAvailable,
                   onChanged: (v) => setState(() => _isAvailable = v),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.productPhotoTitle,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                if (_isNew)
+                  Text(
+                    l10n.productPhotoAfterSave,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else
+                  _ProductPhoto(
+                    lodgingId: widget.lodgingId,
+                    productId: widget.productId!,
+                  ),
                 const SizedBox(height: AppSpacing.lg),
                 if (_error != null) ...[
                   FormErrorBox(message: _error!),
@@ -226,6 +243,41 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Foto del extra (parte 8D): una sola; agregar otra la reemplaza.
+class _ProductPhoto extends ConsumerWidget {
+  const _ProductPhoto({required this.lodgingId, required this.productId});
+
+  final String lodgingId;
+  final String productId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final product = ref
+        .watch(productsProvider(lodgingId))
+        .value
+        ?.where((p) => p.id == productId)
+        .firstOrNull;
+    if (product == null) return const SizedBox.shrink();
+    final repository = ref.read(businessRepositoryProvider)!;
+    return PhotoStrip(
+      key: const Key('product-photo'),
+      photos: [?product.photo],
+      addLabel: product.photo == null
+          ? l10n.productPhotoAdd
+          : l10n.productPhotoChange,
+      onAdd: (picked) async {
+        await repository.setProductPhoto(lodgingId, product, picked);
+        ref.invalidate(productsProvider(lodgingId));
+      },
+      onDelete: (_) async {
+        await repository.removeProductPhoto(product);
+        ref.invalidate(productsProvider(lodgingId));
+      },
     );
   }
 }

@@ -46,6 +46,16 @@ abstract interface class BusinessRepository {
 
   Future<void> deleteProduct(String productId);
 
+  /// Pone o cambia la foto de un extra. Borra el archivo anterior.
+  Future<void> setProductPhoto(
+    String lodgingId,
+    Product product,
+    PickedPhoto photo,
+  );
+
+  /// Quita la foto de un extra y borra su archivo.
+  Future<void> removeProductPhoto(Product product);
+
   Future<List<Photo>> lodgingPhotos(String lodgingId);
 
   Future<void> addLodgingPhoto(String lodgingId, PickedPhoto photo);
@@ -206,10 +216,13 @@ class SupabaseBusinessRepository implements BusinessRepository {
   Future<List<Product>> products(String lodgingId) => guardBusiness(() async {
     final rows = await _client
         .from('products')
-        .select('id, name, description, category, price_cents, is_available')
+        .select(
+          'id, name, description, category, price_cents, is_available, '
+          'photo_path',
+        )
         .eq('lodging_id', lodgingId)
         .order('created_at', ascending: true);
-    return rows.map(Product.fromJson).toList();
+    return [for (final r in rows) Product.fromJson(r, photoUrl: _photoUrl)];
   });
 
   @override
@@ -241,6 +254,35 @@ class SupabaseBusinessRepository implements BusinessRepository {
         .eq('id', productId)
         .select('id')
         .single();
+  });
+
+  @override
+  Future<void> setProductPhoto(
+    String lodgingId,
+    Product product,
+    PickedPhoto photo,
+  ) => guardBusiness(() async {
+    final path = await _upload(lodgingId, photo);
+    await _client
+        .from('products')
+        .update({'photo_path': path})
+        .eq('id', product.id)
+        .select('id')
+        .single();
+    final old = product.photo?.storagePath;
+    if (old != null) await _client.storage.from(_bucket).remove([old]);
+  });
+
+  @override
+  Future<void> removeProductPhoto(Product product) => guardBusiness(() async {
+    final old = product.photo?.storagePath;
+    await _client
+        .from('products')
+        .update({'photo_path': null})
+        .eq('id', product.id)
+        .select('id')
+        .single();
+    if (old != null) await _client.storage.from(_bucket).remove([old]);
   });
 
   static const _bucket = 'lodging-photos';

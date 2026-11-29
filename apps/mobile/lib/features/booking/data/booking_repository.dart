@@ -77,7 +77,7 @@ class SupabaseBookingRepository implements BookingRepository {
   Future<List<MenuItem>> menu(String lodgingId) => _guard(() async {
     final rows = await _client
         .from('products')
-        .select('id, name, price_cents, category')
+        .select('id, name, price_cents, category, photo_path')
         .eq('lodging_id', lodgingId)
         .eq('is_available', true)
         .order('name', ascending: true);
@@ -88,6 +88,11 @@ class SupabaseBookingRepository implements BookingRepository {
           name: r['name'] as String,
           priceCents: (r['price_cents'] as num).toInt(),
           category: r['category'] as String,
+          photoUrl: switch (r['photo_path']) {
+            final String path =>
+              _client.storage.from('lodging-photos').getPublicUrl(path),
+            _ => null,
+          },
         ),
     ];
   });

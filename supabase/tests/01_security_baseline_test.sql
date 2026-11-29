@@ -88,7 +88,7 @@ select results_eq(
     ('products.description'), ('products.description'),
     ('products.is_available'), ('products.is_available'),
     ('products.lodging_id'),
-    ('products.name'), ('products.name'),
+    ('products.name'), ('products.name'), ('products.photo_path'),
     ('products.price_cents'), ('products.price_cents'),
     ('profiles.full_name'),
     ('rates.block_hours'), ('rates.lodging_id'),

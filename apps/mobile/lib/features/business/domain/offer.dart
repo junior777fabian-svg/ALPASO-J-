@@ -162,19 +162,36 @@ class ProductDraft {
 }
 
 class Product {
-  const Product({required this.id, required this.draft});
+  const Product({required this.id, required this.draft, this.photo});
 
-  factory Product.fromJson(Map<String, dynamic> json) => Product(
-    id: json['id'] as String,
-    draft: ProductDraft(
-      name: json['name'] as String,
-      description: (json['description'] as String?) ?? '',
-      category: ProductCategory.fromDb(json['category'] as String),
-      priceCents: (json['price_cents'] as num).toInt(),
-      isAvailable: (json['is_available'] as bool?) ?? true,
-    ),
-  );
+  /// [photoUrl] arma la dirección pública de la foto a partir de su ruta.
+  factory Product.fromJson(
+    Map<String, dynamic> json, {
+    String Function(String path)? photoUrl,
+  }) {
+    final path = json['photo_path'] as String?;
+    return Product(
+      id: json['id'] as String,
+      draft: ProductDraft(
+        name: json['name'] as String,
+        description: (json['description'] as String?) ?? '',
+        category: ProductCategory.fromDb(json['category'] as String),
+        priceCents: (json['price_cents'] as num).toInt(),
+        isAvailable: (json['is_available'] as bool?) ?? true,
+      ),
+      photo: path == null || photoUrl == null
+          ? null
+          : Photo(
+              id: json['id'] as String,
+              storagePath: path,
+              url: photoUrl(path),
+            ),
+    );
+  }
 
   final String id;
   final ProductDraft draft;
+
+  /// Foto del extra (parte 8D). Nula si no tiene.
+  final Photo? photo;
 }
