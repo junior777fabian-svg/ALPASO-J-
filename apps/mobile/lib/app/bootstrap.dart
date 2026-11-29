@@ -2,9 +2,11 @@ import 'package:alpaso/app/app.dart';
 import 'package:alpaso/app/config_error_app.dart';
 import 'package:alpaso/app/env/app_config.dart';
 import 'package:alpaso/app/providers.dart';
+import 'package:alpaso/features/welcome/data/age_gate.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Arranca la app. Si la configuración es inválida muestra el motivo en vez
@@ -34,9 +36,15 @@ Future<void> bootstrap() async {
     SemanticsBinding.instance.ensureSemantics();
   }
 
+  // Si en este teléfono ya se confirmó la mayoría de edad (bienvenida).
+  final prefs = await SharedPreferences.getInstance();
+
   runApp(
     ProviderScope(
-      overrides: [appConfigProvider.overrideWithValue(config)],
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        ageGateStoreProvider.overrideWithValue(PrefsAgeGateStore(prefs)),
+      ],
       // Un error se muestra con un botón para reintentar; no se reintenta a
       // escondidas.
       retry: (retryCount, error) => null,

@@ -38,6 +38,7 @@ void main() {
       explore: FakeExploreServer()..seedLodging(),
       initialLocation: '/hostal/l1',
     ),
+    'Bienvenida': (tester) => tester.pumpAlPaso(ageGate: FakeAgeGate()),
     'Ingresar': (tester) => tester.pumpAlPaso(
       config: demoServerConfig,
       initialLocation: '/ingresar',
@@ -149,6 +150,7 @@ void main() {
   const mustSee = {
     'Explorar con resultados': 'Hostal Sol',
     'Ficha del hostal': 'Suite',
+    'Bienvenida': 'Tengo 18 años o más',
     'Ingresar': 'Iniciar sesión',
     'Crear cuenta': 'Crear cuenta',
     'Perfil sin sesión, con documentos': 'Política de privacidad',

@@ -20,6 +20,8 @@ import 'package:alpaso/features/booking/presentation/demo_checkout_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/booking_detail_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/my_bookings_screen.dart';
 import 'package:alpaso/features/profile/presentation/profile_screen.dart';
+import 'package:alpaso/features/welcome/presentation/welcome_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 /// Direcciones de la app. Van en español porque el usuario las verá en
@@ -35,6 +37,7 @@ abstract final class AppRoutes {
   static const verifyPhone = '/verificar-celular';
   static const deleteAccount = '/eliminar-cuenta';
   static const notifications = '/avisos';
+  static const welcome = '/bienvenida';
   static String publicLodging(String id) => '/hostal/$id';
   static String book(String lodgingId, String typeId) =>
       '/reservar/$lodgingId/$typeId';
@@ -57,10 +60,28 @@ abstract final class AppRoutes {
       '/negocio/hostal/$id/extra/$productId';
 }
 
-GoRouter buildRouter({String initialLocation = AppRoutes.explore}) {
+/// [ageAccepted] dice si en este teléfono ya se confirmó la mayoría de
+/// edad; mientras no, toda ruta lleva a la bienvenida (C1, parte 8F).
+/// [refresh] avisa cuando cambia.
+GoRouter buildRouter({
+  String initialLocation = AppRoutes.explore,
+  bool Function()? ageAccepted,
+  Listenable? refresh,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      if (ageAccepted == null) return null;
+      final atWelcome = state.matchedLocation == AppRoutes.welcome;
+      if (!ageAccepted()) return atWelcome ? null : AppRoutes.welcome;
+      return atWelcome ? AppRoutes.explore : null;
+    },
     routes: [
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
       // Modo cliente: tres pestañas que conservan su estado al cambiar.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

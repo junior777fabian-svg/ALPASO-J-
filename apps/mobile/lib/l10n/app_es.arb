@@ -796,5 +796,13 @@
   "productPhotoAdd": "Agregar foto",
   "productPhotoChange": "Cambiar foto",
   "lodgingRulesLabel": "Reglas del hostal",
-  "lodgingRulesHint": "Por ejemplo: solo mayores de 18, se pide DNI al ingresar, no se permiten mascotas."
+  "lodgingRulesHint": "Por ejemplo: solo mayores de 18, se pide DNI al ingresar, no se permiten mascotas.",
+  "welcomeTagline": "Cuartos por horas en hostales de Lima",
+  "welcomePoint1": "Mira qué hostales tienen cuarto libre ahora, cerca de ti.",
+  "welcomePoint2": "Mira el cuarto por dentro antes de ir.",
+  "welcomePoint3": "Paga en la app y entra con tu código.",
+  "welcomeAdultNotice": "Al Paso es solo para personas de 18 años o más.",
+  "welcomeAdultAction": "Tengo 18 años o más",
+  "welcomeMinorAction": "Soy menor de edad",
+  "welcomeMinorBody": "Lo sentimos: Al Paso es solo para mayores de edad."
 }

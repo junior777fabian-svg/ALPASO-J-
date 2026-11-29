@@ -10,6 +10,7 @@
 import 'package:alpaso/app/app.dart';
 import 'package:alpaso/app/env/app_config.dart';
 import 'package:alpaso/app/providers.dart';
+import 'package:alpaso/features/welcome/data/age_gate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -51,7 +52,10 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [appConfigProvider.overrideWithValue(config)],
+          overrides: [
+            appConfigProvider.overrideWithValue(config),
+            ageGateStoreProvider.overrideWithValue(_AcceptedAgeGate()),
+          ],
           retry: (retryCount, error) => null,
           child: const AlPasoApp(),
         ),
@@ -92,4 +96,13 @@ void main() {
       expect(find.text('Teléfono'), findsOneWidget);
     },
   );
+}
+
+/// La bienvenida ya se aceptó: este recorrido prueba las cuentas.
+class _AcceptedAgeGate implements AgeGateStore {
+  @override
+  bool get accepted => true;
+
+  @override
+  Future<void> accept() async {}
 }

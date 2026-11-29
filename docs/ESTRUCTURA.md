@@ -602,12 +602,14 @@ La etapa 8 conecta los servicios reales. Las partes que necesitan una cuenta o u
 | 8C | Documentos legales en la app (C7): Términos, Privacidad y Libro de Reclamaciones en Perfil, con o sin sesión, y el Libro desde Ayuda. Abren las páginas de `apps/site` en el navegador. Nuevo ajuste `SITE_URL`, obligatorio y con https en la versión de tiendas | Pantalla y configuración | Implementada. Verificado en la nube: 7 pruebas nuevas (4 de pantalla, 3 de configuración) y accesibilidad; recorridos 9/9 y 23/23. Falta: el emulador |
 | 8D | Foto de cada extra de la carta (N3): el dueño la pone, la cambia o la quita en el formulario del extra; el cliente la ve al elegir extras en Reservar. Va en la carpeta del hostal, con las mismas reglas que las demás fotos | pgTAP, pantalla y contra el servidor | Implementada. Verificado en la nube: 6 pgTAP nuevas, 4 de pantalla y 1 contra el servidor con una subida real. Falta: el emulador |
 | 8E | Reglas del hostal (C3): el dueño las escribe en el formulario del hostal (hasta 600 caracteres) y el cliente las ve en la ficha. Filtro de Wifi en Explorar (C2: "cochera y otros servicios"), en el servidor | pgTAP, pantalla, contra el servidor y recorrido | Implementada. Verificado en la nube: 6 pgTAP nuevas, 4 de pantalla y 1 contra el servidor; recorrido de negocio 23/23; rendimiento dentro del límite. Falta: el emulador |
+| 8F | Bienvenida (C1): la primera vez que se abre la app en un teléfono, qué es Al Paso en tres líneas y la confirmación de tener 18 años o más. Sin confirmarla no se entra a ninguna pantalla; quien dice ser menor de edad no puede seguir. Se recuerda en el teléfono | Pantalla, recorrido en navegador y en el emulador | Implementada. Verificado en la nube: 5 pruebas de pantalla y accesibilidad; recorridos 10/10 (con la bienvenida) y 23/23. Falta: el emulador |
 
 Decisiones de la parte 8A (implementadas):
 
 - **Los avisos los escribe solo el servidor** (`public.notifications`), a partir del historial de cada reserva y de los reembolsos (`20261129090000_notifications.sql`). La app los lee y los marca como leídos; no puede escribirlos. Cuando exista el push (Firebase), se enviará desde esta misma tabla.
 - **A quién:** en una cancelación se avisa a la otra parte (si cancela el cliente, al hostal; si cancela el hostal, al cliente, con el motivo). Al hostal solo le llegan reservas ya pagadas.
 - **Recordatorio:** 30 minutos antes de la llegada, una sola vez, y solo si se pagó con más de 45 minutos de anticipación (para una reserva "ahora" sería ruido).
+- **Bienvenida (8F):** la confirmación de edad en el teléfono no reemplaza la de la cuenta: para reservar sigue haciendo falta confirmar la mayoría de edad en el perfil, que queda registrada en el servidor.
 - **Sin push todavía:** con la app abierta, la campana revisa cada minuto y al volver a la app. Los avisos de más de 60 días se borran.
 
 ## 16. Lo que depende del dueño

@@ -81,6 +81,13 @@ async function step(name, fn) {
 
   await page.goto(baseUrl);
 
+  await step('la primera vez pide confirmar la mayoría de edad', async () => {
+    await button('Tengo 18 años o más').waitFor({ timeout: 60000 });
+    await shot('00-bienvenida');
+    await button('Tengo 18 años o más').click();
+    await tab('Explorar').waitFor({ timeout: 15000 });
+  });
+
   await step('el perfil sin sesión ofrece entrar o crear cuenta', async () => {
     await tab('Explorar').waitFor({ timeout: 60000 });
     await tab('Perfil').click();

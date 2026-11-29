@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Reglas del hostal y filtro de Wifi (parte 8E)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Bienvenida y confirmación de edad (parte 8F)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -51,6 +51,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte 8C** | **Documentos legales en la app: Términos, Privacidad y Libro de Reclamaciones en Perfil y en Ayuda** | 189 de pantalla; recorridos 9/9 y 23/23 | **Pendiente: tarea 5** |
 | **Parte 8D** | **Foto de cada extra: el dueño la pone, cambia o quita; el cliente la ve al reservar** | 195 de pantalla, 54 contra el servidor, base completa | **Pendiente: tarea 6** |
 | **Parte 8E** | **Reglas del hostal en la ficha y filtro de Wifi en Explorar** | 198 de pantalla, 55 contra el servidor, base completa; recorrido 23/23 | **Pendiente: tarea 7** |
+| **Parte 8F** | **Bienvenida la primera vez, con la confirmación de tener 18 años o más** | 205 de pantalla; recorridos 10/10 y 23/23 | **Pendiente: tarea 8** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -77,7 +78,7 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Reglas del hostal y filtro de Wifi (parte 8E)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Bienvenida y confirmación de edad (parte 8F)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
@@ -99,7 +100,7 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+198 ~55` (incluye las partes siguientes). Contra el servidor: `+55` |
+| `flutter test` | `All tests passed!`, con `+205 ~55` (incluye las partes siguientes). Contra el servidor: `+55` |
 
 ### Tarea 2: parte 7F, capturas para las tiendas
 
@@ -124,6 +125,10 @@ Detalle: `docs/pruebas-locales/etapa-8d.md`. Reporte: `reportes/etapa-8d.md`, ca
 ### Tarea 7: probar la parte 8E
 
 Detalle: `docs/pruebas-locales/etapa-8e.md`. Reporte: `reportes/etapa-8e.md`, capturas en `reportes/etapa-8e/`.
+
+### Tarea 8: probar la parte 8F
+
+Detalle: `docs/pruebas-locales/etapa-8f.md`. Reporte: `reportes/etapa-8f.md`, capturas en `reportes/etapa-8f/`. **Ojo desde esta parte:** al abrir la app por primera vez aparece la bienvenida; acéptala con "Tengo 18 años o más" antes de las pruebas a mano de las otras partes.
 
 ### Parte 1D: en pausa
 

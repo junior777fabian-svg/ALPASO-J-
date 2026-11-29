@@ -56,6 +56,13 @@ function adminReview(args) {
   });
 }
 
+// La bienvenida (parte 8F) ya se aceptó en este navegador: el recorrido de
+// negocio no la prueba (lo hace e2e/accounts.cjs).
+const skipWelcome = (context) =>
+  context.addInitScript(() => {
+    localStorage.setItem('flutter.age_gate_accepted_v1', 'true');
+  });
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const photo = photoFile();
@@ -66,6 +73,7 @@ function adminReview(args) {
     deviceScaleFactor: 2,
     locale: 'es-PE',
   });
+  await skipWelcome(context);
   page = await context.newPage();
 
   const consoleErrors = [];
@@ -248,6 +256,7 @@ function adminReview(args) {
     deviceScaleFactor: 2,
     locale: 'es-PE',
   });
+  await skipWelcome(client);
   const owner = page;
   page = await client.newPage();
   page.on('pageerror', (error) => consoleErrors.push(String(error)));

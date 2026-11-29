@@ -8,6 +8,7 @@ import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/business/data/qr_scanner.dart';
 import 'package:alpaso/features/notifications/data/notifications_providers.dart';
 import 'package:alpaso/core/links/external_links.dart';
+import 'package:alpaso/features/welcome/data/age_gate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,6 +64,7 @@ extension PumpApp on WidgetTester {
     QrScanner? scanner,
     FakeNotificationsServer? notifications,
     List<Uri>? openedLinks,
+    FakeAgeGate? ageGate,
     String? initialLocation,
   }) async {
     if (config.hasServer) server ??= FakeAccountServer();
@@ -72,6 +74,8 @@ extension PumpApp on WidgetTester {
         retry: (retryCount, error) => null,
         overrides: [
           appConfigProvider.overrideWithValue(config),
+          // La bienvenida ya se aceptó, salvo en las pruebas de bienvenida.
+          ageGateStoreProvider.overrideWithValue(ageGate ?? FakeAgeGate(true)),
           if (server != null) ...[
             authRepositoryProvider.overrideWithValue(server.auth),
             profileRepositoryProvider.overrideWithValue(
@@ -132,4 +136,15 @@ class FakeQrScanner implements QrScanner {
 
   @override
   Future<String?> scan(BuildContext context) async => next;
+}
+
+/// Bienvenida en memoria.
+class FakeAgeGate implements AgeGateStore {
+  FakeAgeGate([this.accepted = false]);
+
+  @override
+  bool accepted;
+
+  @override
+  Future<void> accept() async => accepted = true;
 }

@@ -4,6 +4,12 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-020 · 2026-11-29 · Bienvenida (parte 8F)
+**Tipo:** aviso
+**Estado:** abierto
+
+Desde la parte 8F, la primera vez que se abre la app aparece una **bienvenida** que pide confirmar tener 18 años o más. En las pruebas a mano de cualquier parte, si la ves, toca "Tengo 18 años o más" y sigue. `flutter test integration_test` ya la acepta solo. Si borras los datos de la app, vuelve a aparecer.
+
 ## N-019 · 2026-11-29 · Varias partes seguidas
 **Tipo:** aviso
 **Estado:** abierto
