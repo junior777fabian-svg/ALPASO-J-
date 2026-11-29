@@ -598,6 +598,7 @@ La etapa 8 conecta los servicios reales. Las partes que necesitan una cuenta o u
 | Parte | Entrega | Cómo se comprueba | Estado |
 |---|---|---|---|
 | 8A | Avisos dentro de la app: campana con el número de avisos sin leer en Explorar, Reservas y el modo negocio; pantalla de avisos. Cliente: reserva confirmada, cancelada, vencida, "no llegó", reembolso y recordatorio 30 minutos antes. Hostal (dueño y recepcionistas): reserva nueva y cancelada | pgTAP, pantalla, contra el servidor y recorridos | Implementada. Verificado en la nube: 17 pgTAP nuevas, 7 de pantalla, 1 contra el servidor; recorridos 9/9 y 23/23. Falta: el emulador |
+| 8B | El servidor de producción no acepta conectores demo: ajuste `environment` (demo o production); con production, `payments_provider` y `otp_provider` no pueden ser demo, y esos ajustes no se borran. El panel dice en Configuración si el servidor mueve dinero real. Guía del servidor de producción en `docs/PRODUCCION.md` | pgTAP y pantalla del panel | Implementada. Verificado en la nube: 10 pgTAP nuevas y 1 del panel. Falta: el panel en la laptop |
 
 Decisiones de la parte 8A (implementadas):
 

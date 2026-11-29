@@ -151,7 +151,11 @@ class FakeAdmin implements AdminRepository {
   Future<void> answerComplaint(String number, String answer) async {}
 
   @override
-  Future<Json> publicSettings() async => {'payments_provider': 'demo'};
+  Future<Json> publicSettings() async => {
+    'environment': 'demo',
+    'payments_provider': 'demo',
+    'otp_provider': 'demo',
+  };
 }
 
 Future<void> signIn(
@@ -288,5 +292,17 @@ void main() {
     expect(soles(-500), '-S/ 5.00');
     expect(parseSoles('45,5'), 4550);
     expect(parseSoles('abc'), isNull);
+  });
+
+  testWidgets('Configuración dice si el servidor es demo o de producción', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await signIn(tester, FakeAdmin());
+    await go(tester, 'Configuración');
+    expect(find.text('Demo: no se mueve dinero real'), findsOneWidget);
+    expect(find.text('Pagos: demo · Código del celular: demo'), findsOneWidget);
   });
 }

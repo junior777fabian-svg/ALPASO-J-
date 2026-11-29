@@ -289,6 +289,26 @@ class _Settings extends StatelessWidget {
       load: repository.publicSettings,
       builder: (context, data, reload) => ListView(
         children: [
+          // En qué servidor se está: con dinero real o de prueba (parte 8B).
+          Card(
+            key: const Key('settings-environment'),
+            child: ListTile(
+              leading: Icon(
+                data['environment'] == 'production'
+                    ? Icons.verified_outlined
+                    : Icons.science_outlined,
+              ),
+              title: Text(
+                data['environment'] == 'production'
+                    ? 'Producción: dinero real'
+                    : 'Demo: no se mueve dinero real',
+              ),
+              subtitle: Text(
+                'Pagos: ${data['payments_provider'] ?? '?'} · '
+                'Código del celular: ${data['otp_provider'] ?? '?'}',
+              ),
+            ),
+          ),
           const Text(
             'Los valores se cambian con una migración en supabase/migrations, para que quede registro.',
           ),
