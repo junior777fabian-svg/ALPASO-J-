@@ -794,5 +794,7 @@
   "productPhotoTitle": "Foto",
   "productPhotoAfterSave": "Guarda el extra y vuelve a abrirlo para agregarle una foto.",
   "productPhotoAdd": "Agregar foto",
-  "productPhotoChange": "Cambiar foto"
+  "productPhotoChange": "Cambiar foto",
+  "lodgingRulesLabel": "Reglas del hostal",
+  "lodgingRulesHint": "Por ejemplo: solo mayores de 18, se pide DNI al ingresar, no se permiten mascotas."
 }

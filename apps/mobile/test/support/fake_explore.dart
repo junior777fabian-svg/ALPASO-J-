@@ -21,6 +21,7 @@ class FakeExploreServer implements ExploreRepository {
     String name = 'Hostal Sol',
     int priceCents = 3000,
     bool available = true,
+    String houseRules = '',
   }) {
     results.add(
       LodgingResult(
@@ -43,6 +44,7 @@ class FakeExploreServer implements ExploreRepository {
       addressReference: 'Frente al parque',
       location: const LatLng(-12.1211, -77.0297),
       hasParking: true,
+      houseRules: houseRules,
       photoUrls: const ['http://fotos.invalid/fachada.jpg'],
     );
     offers[id] = [

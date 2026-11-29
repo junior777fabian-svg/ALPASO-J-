@@ -14,6 +14,7 @@ class SearchQuery {
     this.maxPriceCents,
     this.needsJacuzzi = false,
     this.needsParking = false,
+    this.needsWifi = false,
   });
 
   final int blockHours;
@@ -26,6 +27,7 @@ class SearchQuery {
   final int? maxPriceCents;
   final bool needsJacuzzi;
   final bool needsParking;
+  final bool needsWifi;
 
   /// 5 km alrededor del cliente; sin su ubicación, toda Lima.
   int get radiusMeters => nearMe ? 5000 : 30000;
@@ -37,7 +39,8 @@ class SearchQuery {
       (districtId != null ? 1 : 0) +
       (maxPriceCents != null ? 1 : 0) +
       (needsJacuzzi ? 1 : 0) +
-      (needsParking ? 1 : 0);
+      (needsParking ? 1 : 0) +
+      (needsWifi ? 1 : 0);
 
   SearchQuery copyWith({
     int? blockHours,
@@ -48,6 +51,7 @@ class SearchQuery {
     int? Function()? maxPriceCents,
     bool? needsJacuzzi,
     bool? needsParking,
+    bool? needsWifi,
   }) => SearchQuery(
     blockHours: blockHours ?? this.blockHours,
     arrival: arrival != null ? arrival() : this.arrival,
@@ -57,6 +61,7 @@ class SearchQuery {
     maxPriceCents: maxPriceCents != null ? maxPriceCents() : this.maxPriceCents,
     needsJacuzzi: needsJacuzzi ?? this.needsJacuzzi,
     needsParking: needsParking ?? this.needsParking,
+    needsWifi: needsWifi ?? this.needsWifi,
   );
 }
 
@@ -130,6 +135,7 @@ class PublicLodging {
     this.description = '',
     this.hasParking = false,
     this.hasWifi = false,
+    this.houseRules = '',
     this.photoUrls = const [],
   });
 
@@ -142,6 +148,9 @@ class PublicLodging {
   final LatLng location;
   final bool hasParking;
   final bool hasWifi;
+
+  /// Reglas del hostal (parte 8E). Vacío si el dueño no escribió ninguna.
+  final String houseRules;
   final List<String> photoUrls;
 }
 

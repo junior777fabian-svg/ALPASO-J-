@@ -83,6 +83,7 @@ select results_eq(
     ('lodgings.address'), ('lodgings.address_reference'),
     ('lodgings.cleaning_minutes'), ('lodgings.description'),
     ('lodgings.district_id'), ('lodgings.has_parking'), ('lodgings.has_wifi'),
+    ('lodgings.house_rules'),
     ('lodgings.latitude'), ('lodgings.longitude'), ('lodgings.name'),
     ('products.category'), ('products.category'),
     ('products.description'), ('products.description'),

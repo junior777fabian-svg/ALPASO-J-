@@ -328,9 +328,17 @@ void main() {
       find.byKey(const Key('lodging-address')),
       'Av. Larco 999',
     );
+    await tester.enterText(
+      find.byKey(const Key('lodging-rules')),
+      'No se permiten mascotas.',
+    );
     await tapText(tester, 'Cochera');
     await tapText(tester, 'Wifi');
     await tapSave(tester);
+    expect(
+      business.lodgings[lodging.id]!.draft.houseRules,
+      'No se permiten mascotas.',
+    );
 
     expect(find.byType(LodgingDetailScreen), findsOneWidget);
     expect(find.text('Av. Larco 999'), findsOneWidget);

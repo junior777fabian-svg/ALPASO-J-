@@ -56,6 +56,7 @@ class SupabaseExploreRepository implements ExploreRepository {
             'p_max_price_cents': query.maxPriceCents,
             'p_needs_jacuzzi': query.needsJacuzzi,
             'p_needs_parking': query.needsParking,
+            'p_needs_wifi': query.needsWifi,
           },
         );
         return [
@@ -70,7 +71,7 @@ class SupabaseExploreRepository implements ExploreRepository {
         .from('lodgings')
         .select(
           'id, name, description, address, address_reference, latitude, '
-          'longitude, has_parking, has_wifi, districts(name), '
+          'longitude, has_parking, has_wifi, house_rules, districts(name), '
           'lodging_photos(storage_path, sort_order)',
         )
         .eq('id', lodgingId)
@@ -103,6 +104,7 @@ class SupabaseExploreRepository implements ExploreRepository {
       ),
       hasParking: (row['has_parking'] as bool?) ?? false,
       hasWifi: (row['has_wifi'] as bool?) ?? false,
+      houseRules: (row['house_rules'] as String?) ?? '',
       photoUrls: [
         for (final p in photos) _photoUrl(p['storage_path'] as String),
       ],

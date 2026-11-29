@@ -79,6 +79,7 @@ class LodgingDraft {
     this.hasParking = false,
     this.hasWifi = false,
     this.cleaningMinutes = 30,
+    this.houseRules = '',
   });
 
   final String name;
@@ -92,6 +93,9 @@ class LodgingDraft {
   final bool hasWifi;
   final int cleaningMinutes;
 
+  /// Reglas del hostal que ve el cliente en la ficha (parte 8E).
+  final String houseRules;
+
   /// Columnas que el dueño puede escribir en `lodgings`.
   Map<String, dynamic> toUpdateJson() => {
     'name': name.trim(),
@@ -104,6 +108,7 @@ class LodgingDraft {
     'has_parking': hasParking,
     'has_wifi': hasWifi,
     'cleaning_minutes': cleaningMinutes,
+    'house_rules': houseRules.trim(),
   };
 }
 
@@ -142,6 +147,7 @@ class Lodging {
       hasParking: (json['has_parking'] as bool?) ?? false,
       hasWifi: (json['has_wifi'] as bool?) ?? false,
       cleaningMinutes: (json['cleaning_minutes'] as int?) ?? 30,
+      houseRules: (json['house_rules'] as String?) ?? '',
     ),
   );
 

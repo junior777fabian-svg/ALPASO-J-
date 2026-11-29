@@ -28,6 +28,7 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
   final _address = TextEditingController();
   final _reference = TextEditingController();
   final _description = TextEditingController();
+  final _rules = TextEditingController();
   int? _districtId;
   LatLng _location = limaCenter;
 
@@ -48,6 +49,7 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
     _address.dispose();
     _reference.dispose();
     _description.dispose();
+    _rules.dispose();
     super.dispose();
   }
 
@@ -59,6 +61,7 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
     _address.text = d.address;
     _reference.text = d.addressReference;
     _description.text = d.description;
+    _rules.text = d.houseRules;
     _districtId = d.districtId;
     _location = LatLng(d.latitude, d.longitude);
     _hasParking = d.hasParking;
@@ -79,6 +82,7 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
       latitude: _location.latitude,
       longitude: _location.longitude,
       description: _description.text,
+      houseRules: _rules.text,
       hasParking: _hasParking,
       hasWifi: _hasWifi,
       cleaningMinutes: _cleaningMinutes,
@@ -266,6 +270,17 @@ class _LodgingFormScreenState extends ConsumerState<LodgingFormScreen> {
                   maxLines: 5,
                   decoration: InputDecoration(
                     labelText: l10n.lodgingDescriptionLabel,
+                  ),
+                ),
+                TextFormField(
+                  key: const Key('lodging-rules'),
+                  controller: _rules,
+                  maxLength: 600,
+                  minLines: 2,
+                  maxLines: 6,
+                  decoration: InputDecoration(
+                    labelText: l10n.lodgingRulesLabel,
+                    hintText: l10n.lodgingRulesHint,
                   ),
                 ),
                 SwitchListTile(

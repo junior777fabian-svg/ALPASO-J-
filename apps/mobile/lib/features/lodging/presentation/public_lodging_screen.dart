@@ -88,6 +88,17 @@ class _Body extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Text(lodging.description),
               ],
+              if (lodging.houseRules.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                Card(
+                  key: const Key('house-rules'),
+                  child: ListTile(
+                    leading: const Icon(Icons.rule_outlined),
+                    title: Text(l10n.lodgingRulesLabel),
+                    subtitle: Text(lodging.houseRules),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.lg),
               Text(l10n.offerTitle, style: theme.textTheme.titleMedium),
               Text(

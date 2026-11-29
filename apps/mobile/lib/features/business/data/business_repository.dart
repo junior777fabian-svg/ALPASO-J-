@@ -79,6 +79,7 @@ class SupabaseBusinessRepository implements BusinessRepository {
   static const _lodgingColumns =
       'id, name, description, district_id, address, address_reference, '
       'latitude, longitude, has_parking, has_wifi, cleaning_minutes, status, '
+      'house_rules, '
       'review_note, districts(name)';
 
   String get _userId {

@@ -149,6 +149,44 @@ void main() {
     }
   });
 
+  testWidgets('el filtro de Wifi llega a la búsqueda (parte 8E)', (
+    tester,
+  ) async {
+    final server = await openExplore(tester);
+    await tester.tap(find.byKey(const Key('explore-filters')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('filter-wifi')));
+    await tester.tap(find.byKey(const Key('filter-wifi')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filters-apply')));
+    await tester.pumpAndSettle();
+
+    expect(server.lastQuery!.needsWifi, isTrue);
+    expect(find.text('Filtros (1)'), findsOneWidget);
+  });
+
+  testWidgets('la ficha muestra las reglas del hostal (parte 8E)', (
+    tester,
+  ) async {
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      explore: FakeExploreServer()
+        ..seedLodging(houseRules: 'Solo mayores de 18. Lleva tu DNI.'),
+      initialLocation: '/hostal/l1',
+    );
+    expect(find.byKey(const Key('house-rules')), findsOneWidget);
+    expect(find.text('Solo mayores de 18. Lleva tu DNI.'), findsOneWidget);
+  });
+
+  testWidgets('sin reglas no hay sección de reglas', (tester) async {
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      explore: FakeExploreServer()..seedLodging(),
+      initialLocation: '/hostal/l1',
+    );
+    expect(find.byKey(const Key('house-rules')), findsNothing);
+  });
+
   testWidgets('un error ofrece reintentar', (tester) async {
     final server = FakeExploreServer()
       ..seedLodging()

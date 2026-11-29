@@ -444,6 +444,14 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
               onChanged: (v) =>
                   setState(() => _draft = _draft.copyWith(needsParking: v)),
             ),
+            SwitchListTile(
+              key: const Key('filter-wifi'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.lodgingWifiLabel),
+              value: _draft.needsWifi,
+              onChanged: (v) =>
+                  setState(() => _draft = _draft.copyWith(needsWifi: v)),
+            ),
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
@@ -458,6 +466,7 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                               maxPriceCents: () => null,
                               needsJacuzzi: false,
                               needsParking: false,
+                              needsWifi: false,
                             ),
                           );
                       Navigator.of(context).pop();
