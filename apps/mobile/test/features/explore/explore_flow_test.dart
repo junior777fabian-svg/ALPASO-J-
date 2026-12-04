@@ -3,6 +3,7 @@ import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/features/lodging/presentation/public_lodging_screen.dart';
 import 'package:alpaso/features/lodging/presentation/public_room_type_screen.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +63,9 @@ void main() {
     tester,
   ) async {
     final server = await openExplore(tester, explore: FakeExploreServer());
+    // Deslizar para buscar de nuevo es de la vista de lista.
+    await tester.tap(find.byTooltip('Ver lista'));
+    await tester.pumpAndSettle();
     expect(find.text('No hay cuartos libres'), findsOneWidget);
 
     // Mientras tanto se publica un hostal (reporte local de la etapa 3).
@@ -187,6 +191,81 @@ void main() {
     expect(find.byKey(const Key('house-rules')), findsNothing);
   });
 
+  group('mapa primero (parte 8G)', () {
+    testWidgets('al abrir, el mapa va a donde está el teléfono', (
+      tester,
+    ) async {
+      final location = FakeLocationService(const LatLng(-12.1211, -77.0297));
+      final server = await openExplore(tester, location: location);
+
+      expect(location.calls, 1, reason: 'se pide al abrir, sin tocar nada');
+      expect(server.lastQuery!.nearMe, isTrue);
+      expect(server.lastQuery!.center, const LatLng(-12.1211, -77.0297));
+      expect(find.byKey(const Key('my-location-dot')), findsOneWidget);
+      expect(find.text('1 hostal con cuarto libre cerca'), findsOneWidget);
+      expect(find.byKey(const Key('pin-l1')), findsOneWidget);
+    });
+
+    testWidgets('sin permiso, el mapa ofrece activar la ubicación sin avisos', (
+      tester,
+    ) async {
+      final location = FakeLocationService();
+      await openExplore(tester, location: location);
+
+      expect(find.byKey(const Key('location-off-chip')), findsOneWidget);
+      expect(
+        find.byType(SnackBar),
+        findsNothing,
+        reason: 'al abrir, sin avisos',
+      );
+      expect(find.text('1 hostal con cuarto libre'), findsOneWidget);
+
+      // Ya dio el permiso: toca el aviso y el mapa va a su ubicación.
+      location.point = const LatLng(-12.1211, -77.0297);
+      await tester.tap(find.byKey(const Key('location-off-chip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('location-off-chip')), findsNothing);
+      expect(find.byKey(const Key('my-location-dot')), findsOneWidget);
+    });
+
+    testWidgets('la ubicación se pide una sola vez al abrir', (tester) async {
+      final location = FakeLocationService(const LatLng(-12.1211, -77.0297));
+      await openExplore(tester, location: location);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Perfil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Explorar'));
+      await tester.pumpAndSettle();
+      expect(location.calls, 1);
+    });
+
+    testWidgets('al mover el mapa se puede buscar en esa zona', (tester) async {
+      final location = FakeLocationService(const LatLng(-12.1211, -77.0297));
+      final server = await openExplore(tester, location: location);
+      expect(find.byKey(const Key('search-this-area')), findsNothing);
+
+      await tester.drag(find.byType(FlutterMap), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('search-this-area')));
+      await tester.pumpAndSettle();
+
+      final center = server.lastQuery!.center;
+      expect(center.longitude, greaterThan(-77.0297), reason: 'más al este');
+      expect(server.lastQuery!.nearMe, isTrue);
+      expect(find.byKey(const Key('search-this-area')), findsNothing);
+    });
+
+    testWidgets('también hay vista de solo lista', (tester) async {
+      await openExplore(tester);
+      await tester.tap(find.byTooltip('Ver lista'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FlutterMap), findsNothing);
+      expect(find.text('Hostal Sol'), findsOneWidget);
+      await tester.tap(find.byTooltip('Ver mapa'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FlutterMap), findsOneWidget);
+    });
+  });
+
   testWidgets('un error ofrece reintentar', (tester) async {
     final server = FakeExploreServer()
       ..seedLodging()
@@ -287,8 +366,7 @@ void main() {
 
   testWidgets('en el mapa, tocar un precio muestra el hostal', (tester) async {
     await openExplore(tester);
-    await tester.tap(find.byTooltip('Ver mapa'));
-    await tester.pumpAndSettle();
+    // Explorar abre en el mapa (parte 8G).
 
     expect(find.byKey(const Key('pin-l1')), findsOneWidget);
     await tester.tap(find.byKey(const Key('pin-l1')));

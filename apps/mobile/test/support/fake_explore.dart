@@ -128,11 +128,15 @@ class FakeLocationService implements LocationService {
   LatLng? point;
   LocationProblem problem;
   int settingsOpened = 0;
+  int calls = 0;
 
   @override
-  Future<LocationResult> current() async => point == null
-      ? LocationResult.failed(problem)
-      : LocationResult.found(point!);
+  Future<LocationResult> current() async {
+    calls++;
+    return point == null
+        ? LocationResult.failed(problem)
+        : LocationResult.found(point!);
+  }
 
   @override
   Future<void> openSettings() async => settingsOpened++;

@@ -66,7 +66,10 @@ class DeviceLocationService implements LocationService {
         );
       }
       return const LocationResult.failed(LocationProblem.unavailable);
-    } on Exception {
+      // Object y no solo Exception: en el navegador algunas funciones del GPS
+      // no existen y lanzan UnsupportedError, que no es una Exception. Sin
+      // esto, "Cerca de mí" se quedaba cargando para siempre (parte 8G).
+    } on Object {
       return const LocationResult.failed(LocationProblem.unavailable);
     }
   }
@@ -91,7 +94,7 @@ class DeviceLocationService implements LocationService {
     if (recent != null) return recent;
     try {
       return await Geolocator.getCurrentPosition(locationSettings: settings);
-    } on Exception {
+    } on Object {
       // Sin posición nueva a tiempo: la última conocida, si es reciente.
       return _lastKnown(_lastKnownMaxAge);
     }
@@ -105,8 +108,8 @@ class DeviceLocationService implements LocationService {
       if (last != null && DateTime.now().difference(last.timestamp) < maxAge) {
         return last;
       }
-    } on Exception {
-      // Sin posición guardada: se pide una nueva.
+    } on Object {
+      // Sin posición guardada (o el navegador no la ofrece): se pide una nueva.
     }
     return null;
   }

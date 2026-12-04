@@ -63,6 +63,18 @@ const skipWelcome = (context) =>
     localStorage.setItem('flutter.age_gate_accepted_v1', 'true');
   });
 
+// Las imágenes del mapa (OpenStreetMap) no se piden en los recorridos: se
+// responden con un cuadro gris. Así no dependen de la red ni cargan al
+// servidor de OpenStreetMap (parte 8G: Explorar abre en el mapa).
+const GREY_TILE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN89+7dfwAJ+gPf8uBvVQAAAABJRU5ErkJggg==',
+  'base64',
+);
+const offlineTiles = (context) =>
+  context.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: GREY_TILE }),
+  );
+
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const photo = photoFile();
@@ -73,6 +85,7 @@ const skipWelcome = (context) =>
     deviceScaleFactor: 2,
     locale: 'es-PE',
   });
+  await offlineTiles(context);
   await skipWelcome(context);
   page = await context.newPage();
 
@@ -256,6 +269,7 @@ const skipWelcome = (context) =>
     deviceScaleFactor: 2,
     locale: 'es-PE',
   });
+  await offlineTiles(client);
   await skipWelcome(client);
   const owner = page;
   page = await client.newPage();

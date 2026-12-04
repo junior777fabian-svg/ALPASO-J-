@@ -5,6 +5,7 @@ import 'package:alpaso/features/explore/data/explore_repository.dart';
 import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 
 /// Nulo cuando la app corre sin servidor.
 final exploreRepositoryProvider = Provider<ExploreRepository?>((ref) {
@@ -15,6 +16,36 @@ final exploreRepositoryProvider = Provider<ExploreRepository?>((ref) {
 final locationServiceProvider = Provider<LocationService>(
   (ref) => DeviceLocationService(),
 );
+
+/// Dónde está el teléfono, si se obtuvo. Es el punto azul del mapa.
+class UserLocationNotifier extends Notifier<LatLng?> {
+  @override
+  LatLng? build() => null;
+
+  void set(LatLng point) => state = point;
+}
+
+final userLocationProvider = NotifierProvider<UserLocationNotifier, LatLng?>(
+  UserLocationNotifier.new,
+);
+
+/// Al abrir la app se busca la ubicación una sola vez (parte 8G). Si no se
+/// pudo, por qué: el mapa lo muestra con un botón para reintentar.
+class AutoLocateNotifier
+    extends Notifier<({bool tried, LocationProblem? problem})> {
+  @override
+  ({bool tried, LocationProblem? problem}) build() =>
+      (tried: false, problem: null);
+
+  void done(LocationProblem? problem) =>
+      state = (tried: true, problem: problem);
+}
+
+final autoLocateProvider =
+    NotifierProvider<
+      AutoLocateNotifier,
+      ({bool tried, LocationProblem? problem})
+    >(AutoLocateNotifier.new);
 
 /// La hora actual. Las pruebas la fijan.
 final clockProvider = Provider<DateTime Function()>((ref) => limaNow);

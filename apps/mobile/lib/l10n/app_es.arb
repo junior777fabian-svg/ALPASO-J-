@@ -804,5 +804,14 @@
   "welcomeAdultNotice": "Al Paso es solo para personas de 18 años o más.",
   "welcomeAdultAction": "Tengo 18 años o más",
   "welcomeMinorAction": "Soy menor de edad",
-  "welcomeMinorBody": "Lo sentimos: Al Paso es solo para mayores de edad."
+  "welcomeMinorBody": "Lo sentimos: Al Paso es solo para mayores de edad.",
+  "exploreYouAreHere": "Estás aquí",
+  "exploreSearchThisArea": "Buscar en esta zona",
+  "exploreLocationChip": "Usar mi ubicación",
+  "exploreNoResultsMapBody": "Prueba otra duración u hora, o mueve el mapa y busca en otra zona.",
+  "exploreNearbyCount": "{count, plural, =1{1 hostal con cuarto libre cerca} other{{count} hostales con cuarto libre cerca}}",
+  "@exploreNearbyCount": {"placeholders": {"count": {"type": "int"}}},
+  "exploreResultsCount": "{count, plural, =1{1 hostal con cuarto libre} other{{count} hostales con cuarto libre}}",
+  "@exploreResultsCount": {"placeholders": {"count": {"type": "int"}}},
+  "exploreMapSemantics": "Mapa de hostales con cuarto libre"
 }

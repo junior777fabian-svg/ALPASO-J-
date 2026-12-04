@@ -12,13 +12,15 @@ import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/notifications/presentation/notification_bell.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'package:alpaso/features/explore/presentation/explore_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// C2. Hostales con cuarto libre para la duración y la llegada elegidas, en
-/// lista o en mapa. Se puede usar sin cuenta.
+/// C2. Hostales con cuarto libre para la duración y la llegada elegidas. Abre
+/// en el mapa de la zona donde está el teléfono (parte 8G), con la lista en un
+/// panel deslizable; también hay vista de solo lista. Se puede usar sin
+/// cuenta.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
@@ -27,7 +29,7 @@ class ExploreScreen extends ConsumerStatefulWidget {
 }
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
-  bool _showMap = false;
+  bool _showMap = true;
   bool _locating = false;
   late final AppLifecycleListener _lifecycle;
 
@@ -38,6 +40,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     _lifecycle = AppLifecycleListener(
       onResume: () => ref.invalidate(searchResultsProvider),
     );
+    // Al abrir la app, una sola vez: el mapa va a donde está el teléfono.
+    // La primera vez Android o iPhone piden permiso.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ref.read(autoLocateProvider).tried) return;
+      if (ref.read(exploreRepositoryProvider) == null) return;
+      _locate(silent: true);
+    });
   }
 
   @override
@@ -48,7 +57,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   SearchQueryNotifier get _query => ref.read(searchQueryProvider.notifier);
 
-  Future<void> _useMyLocation() async {
+  Future<void> _useMyLocation() => _locate(silent: false);
+
+  /// Busca la ubicación del teléfono. [silent]: al abrir la app no se muestra
+  /// un aviso si falla; el mapa ofrece activarla.
+  Future<void> _locate({required bool silent}) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _locating = true);
@@ -57,7 +70,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     if (!mounted) return;
     setState(() => _locating = false);
     final point = result.point;
+    ref.read(autoLocateProvider.notifier).done(result.problem);
     if (point == null) {
+      if (silent) return;
       final problem = result.problem!;
       messenger
         ..hideCurrentSnackBar()
@@ -78,6 +93,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         );
       return;
     }
+    ref.read(userLocationProvider.notifier).set(point);
     _query.update(
       (q) => q.copyWith(center: point, nearMe: true, districtId: () => null),
     );
@@ -107,18 +123,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         title: Text(l10n.exploreTitle),
         actions: [
           const NotificationBell(),
-          IconButton(
-            tooltip: l10n.exploreNearMe,
-            icon: _locating
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(
-                    query.nearMe ? Icons.my_location : Icons.location_searching,
-                  ),
-            onPressed: _locating ? null : _useMyLocation,
-          ),
+          // En el mapa, "Cerca de mí" es el botón redondo sobre el mapa.
+          if (!_showMap)
+            IconButton(
+              tooltip: l10n.exploreNearMe,
+              icon: _locating
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      query.nearMe
+                          ? Icons.my_location
+                          : Icons.location_searching,
+                    ),
+              onPressed: _locating ? null : _useMyLocation,
+            ),
           IconButton(
             tooltip: _showMap ? l10n.exploreShowList : l10n.exploreShowMap,
             icon: Icon(
@@ -132,31 +152,35 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         children: [
           const _SearchBar(),
           Expanded(
-            child: switch (results) {
-              AsyncData(value: final List<LodgingResult> list)
-                  when list.isEmpty =>
-                _PullToRefresh(
-                  child: EmptyState(
-                    icon: Icons.search_off,
-                    title: l10n.exploreNoResultsTitle,
-                    body: l10n.exploreNoResultsBody,
-                  ),
-                ),
-              AsyncData(value: final List<LodgingResult> list) =>
-                _showMap
-                    ? _ResultsMap(results: list)
-                    : _ResultsList(results: list),
-              AsyncError(:final error) => EmptyState(
-                icon: Icons.error_outline,
-                title: l10n.exploreErrorTitle,
-                body: exploreFailureMessage(l10n, error),
-                action: FilledButton(
-                  onPressed: () => ref.invalidate(searchResultsProvider),
-                  child: Text(l10n.profileRetryAction),
-                ),
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
+            child: _showMap
+                ? ExploreMap(
+                    results: results,
+                    locating: _locating,
+                    onLocate: _useMyLocation,
+                  )
+                : switch (results) {
+                    AsyncData(value: final List<LodgingResult> list)
+                        when list.isEmpty =>
+                      _PullToRefresh(
+                        child: EmptyState(
+                          icon: Icons.search_off,
+                          title: l10n.exploreNoResultsTitle,
+                          body: l10n.exploreNoResultsBody,
+                        ),
+                      ),
+                    AsyncData(value: final List<LodgingResult> list) =>
+                      _ResultsList(results: list),
+                    AsyncError(:final error) => EmptyState(
+                      icon: Icons.error_outline,
+                      title: l10n.exploreErrorTitle,
+                      body: exploreFailureMessage(l10n, error),
+                      action: FilledButton(
+                        onPressed: () => ref.invalidate(searchResultsProvider),
+                        child: Text(l10n.profileRetryAction),
+                      ),
+                    ),
+                    _ => const Center(child: CircularProgressIndicator()),
+                  },
           ),
         ],
       ),
@@ -597,92 +621,6 @@ class LodgingResultCard extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ResultsMap extends ConsumerStatefulWidget {
-  const _ResultsMap({required this.results});
-
-  final List<LodgingResult> results;
-
-  @override
-  ConsumerState<_ResultsMap> createState() => _ResultsMapState();
-}
-
-class _ResultsMapState extends ConsumerState<_ResultsMap> {
-  LodgingResult? _selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final query = ref.watch(searchQueryProvider);
-    final tiles = ref.watch(mapTilesEnabledProvider);
-    final theme = Theme.of(context);
-    final center = query.nearMe || widget.results.isEmpty
-        ? query.center
-        : widget.results.first.location;
-
-    return Stack(
-      children: [
-        FlutterMap(
-          options: MapOptions(
-            initialCenter: center,
-            initialZoom: query.nearMe ? 14 : 12,
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-            ),
-            onTap: (_, _) => setState(() => _selected = null),
-          ),
-          children: [
-            if (tiles)
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'pe.alpaso.app',
-              ),
-            MarkerLayer(
-              markers: [
-                for (final r in widget.results)
-                  Marker(
-                    point: r.location,
-                    width: 96,
-                    height: 36,
-                    child: GestureDetector(
-                      key: Key('pin-${r.lodgingId}'),
-                      onTap: () => setState(() => _selected = r),
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: _selected == r
-                              ? theme.colorScheme.onSurface
-                              : theme.colorScheme.primary,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          formatSoles(r.minPriceCents),
-                          style: TextStyle(
-                            color: _selected == r
-                                ? theme.colorScheme.surface
-                                : theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            if (tiles)
-              const SimpleAttributionWidget(source: Text('OpenStreetMap')),
-          ],
-        ),
-        if (_selected != null)
-          Positioned(
-            left: AppSpacing.md,
-            right: AppSpacing.md,
-            bottom: AppSpacing.md,
-            child: LodgingResultCard(result: _selected!),
-          ),
-      ],
     );
   }
 }
