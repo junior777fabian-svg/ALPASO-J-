@@ -1,3 +1,4 @@
+import 'package:alpaso/design/widgets/dark_map.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/data/location_service.dart';
@@ -109,6 +110,7 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
               child: FlutterMap(
                 mapController: _map,
                 options: MapOptions(
+                  backgroundColor: mapBackground,
                   initialCenter: widget.initial,
                   initialZoom: 16,
                   minZoom: 10,
@@ -121,16 +123,8 @@ class _LocationPickerState extends ConsumerState<LocationPicker> {
                   },
                 ),
                 children: [
-                  if (tiles)
-                    TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'pe.alpaso.app',
-                    ),
-                  if (tiles)
-                    const SimpleAttributionWidget(
-                      source: Text('OpenStreetMap'),
-                    ),
+                  if (tiles) const DarkTileLayer(),
+                  if (tiles) const DarkMapAttribution(),
                 ],
               ),
             ),

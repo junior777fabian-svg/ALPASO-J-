@@ -1,3 +1,4 @@
+import 'package:alpaso/design/widgets/dark_map.dart';
 import 'package:alpaso/features/explore/data/explore_repository.dart';
 import 'package:alpaso/features/explore/data/location_service.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
@@ -252,6 +253,45 @@ void main() {
       expect(center.longitude, greaterThan(-77.0297), reason: 'más al este');
       expect(server.lastQuery!.nearMe, isTrue);
       expect(find.byKey(const Key('search-this-area')), findsNothing);
+    });
+
+    testWidgets('el mapa es oscuro y cada hostal tiene su ícono', (
+      tester,
+    ) async {
+      await openExplore(tester);
+      final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      expect(map.options.backgroundColor, mapBackground, reason: 'no blanco');
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('pin-l1')),
+          matching: find.byIcon(Icons.bed),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('pin-l1')),
+          matching: find.text('S/ 30.00'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('las calles del mapa se dibujan en modo oscuro', (
+      tester,
+    ) async {
+      late TileLayer layer;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              layer = const DarkTileLayer().build(context) as TileLayer;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(layer.tileBuilder, darkModeTileBuilder);
     });
 
     testWidgets('también hay vista de solo lista', (tester) async {

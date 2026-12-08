@@ -1,3 +1,7 @@
+import 'dart:ui' as ui;
+
+import 'package:alpaso/app/theme/app_colors.dart';
+import 'package:alpaso/design/widgets/dark_map.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
@@ -129,6 +133,7 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
           child: FlutterMap(
             mapController: _map,
             options: MapOptions(
+              backgroundColor: mapBackground,
               initialCenter: query.nearMe || list.isEmpty
                   ? query.center
                   : list.first.location,
@@ -165,11 +170,7 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
               },
             ),
             children: [
-              if (tiles)
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'pe.alpaso.app',
-                ),
+              if (tiles) const DarkTileLayer(),
               if (me != null)
                 MarkerLayer(
                   markers: [
@@ -200,40 +201,22 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
                     Marker(
                       point: r.location,
                       width: 96,
-                      // 48 de alto para tocarlo cómodo; la píldora mide 36.
-                      height: 48,
+                      height: LodgingPin.height,
+                      // La punta del ícono queda sobre el hostal.
+                      alignment: Alignment.topCenter,
                       child: GestureDetector(
                         key: Key('pin-${r.lodgingId}'),
                         behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => _selected = r),
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 6),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: _selected == r
-                                ? theme.colorScheme.onSurface
-                                : theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(999),
-                            boxShadow: const [
-                              BoxShadow(color: Colors.black38, blurRadius: 4),
-                            ],
-                          ),
-                          child: Text(
-                            formatSoles(r.minPriceCents),
-                            style: TextStyle(
-                              color: _selected == r
-                                  ? theme.colorScheme.surface
-                                  : theme.colorScheme.onPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        child: LodgingPin(
+                          price: formatSoles(r.minPriceCents),
+                          selected: _selected == r,
                         ),
                       ),
                     ),
                 ],
               ),
-              if (tiles)
-                const SimpleAttributionWidget(source: Text('OpenStreetMap')),
+              if (tiles) const DarkMapAttribution(),
             ],
           ),
         ),
@@ -307,7 +290,8 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
             minChildSize: 0.16,
             maxChildSize: 0.92,
             builder: (context, scroll) => Material(
-              color: theme.colorScheme.surface,
+              // Un tono más claro que el mapa oscuro, para que se distinga.
+              color: AppColors.charcoalLight,
               elevation: 8,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(20),
@@ -377,4 +361,86 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
       ],
     );
   }
+}
+
+/// Ícono de un hostal en el mapa (pedido del dueño): una cama en un círculo
+/// dorado con su precio debajo, como los autos en las apps de taxi. El
+/// elegido se ve en perla.
+class LodgingPin extends StatelessWidget {
+  const LodgingPin({required this.price, this.selected = false, super.key});
+
+  /// Alto total: ícono, precio y la punta.
+  static const double height = 72;
+
+  final String price;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final fill = selected ? AppColors.pearl : theme.colorScheme.primary;
+    // Las etiquetas del mapa no crecen con la letra del sistema (como en las
+    // apps de mapas): taparían el mapa. El precio está también en la lista.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topCenter,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: fill,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.charcoal, width: 2),
+              boxShadow: const [
+                BoxShadow(color: Colors.black54, blurRadius: 6),
+              ],
+            ),
+            child: const Icon(Icons.bed, color: AppColors.charcoal, size: 22),
+          ),
+          // La punta, que señala el lugar exacto.
+          CustomPaint(size: const Size(12, 6), painter: _PinTip(fill)),
+          const SizedBox(height: 2),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: AppColors.charcoal.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: fill),
+            ),
+            child: Text(
+              price,
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                color: fill,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PinTip extends CustomPainter {
+  const _PinTip(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = ui.Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PinTip old) => old.color != color;
 }

@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Explorar con el mapa primero (parte 8G)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Mapa oscuro e ícono de cada hostal (parte 8G)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -52,7 +52,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte 8D** | **Foto de cada extra: el dueño la pone, cambia o quita; el cliente la ve al reservar** | 195 de pantalla, 54 contra el servidor, base completa | **Pendiente: tarea 6** |
 | **Parte 8E** | **Reglas del hostal en la ficha y filtro de Wifi en Explorar** | 198 de pantalla, 55 contra el servidor, base completa; recorrido 23/23 | **Pendiente: tarea 7** |
 | **Parte 8F** | **Bienvenida la primera vez, con la confirmación de tener 18 años o más** | 205 de pantalla; recorridos 10/10 y 23/23 | **Pendiente: tarea 8** |
-| **Parte 8G** | **Explorar con el mapa primero: tu zona, punto azul, hostales cercanos con precio, panel deslizable con la lista y "Buscar en esta zona"** | 210 de pantalla, 55 contra el servidor; recorridos 10/10 y 23/23 | **Pendiente: tarea 9** |
+| **Parte 8G** | **Explorar con el mapa primero: tu zona, punto azul, mapa oscuro, hostales cercanos con ícono de cama y precio, panel deslizable con la lista y "Buscar en esta zona"** | 212 de pantalla, 55 contra el servidor; recorridos 10/10 y 23/23 | **Pendiente: tarea 9** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -79,7 +79,7 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Explorar con el mapa primero (parte 8G)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Mapa oscuro e ícono de cada hostal (parte 8G)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
@@ -101,7 +101,7 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+210 ~55` (incluye las partes siguientes). Contra el servidor: `+55` |
+| `flutter test` | `All tests passed!`, con `+212 ~55` (incluye las partes siguientes). Contra el servidor: `+55` |
 
 ### Tarea 2: parte 7F, capturas para las tiendas
 
