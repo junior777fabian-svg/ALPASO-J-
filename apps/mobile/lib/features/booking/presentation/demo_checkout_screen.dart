@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/brand_mark.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
@@ -116,7 +120,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           }
           final session = snapshot.data;
           if (session == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: Skeleton(height: 180, radius: AppTheme.radiusXl),
+              ),
+            );
           }
           // La app de tiendas nunca muestra la pasarela demo, aunque el
           // servidor esté mal configurado (parte 7C).
@@ -156,19 +165,80 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                     ),
                   ),
                 const SizedBox(height: AppSpacing.lg),
-                Text(l10n.paymentAmount, textAlign: TextAlign.center),
-                Text(
-                  formatSoles(session.amountCents),
-                  key: const Key('payment-amount'),
-                  style: theme.textTheme.displaySmall,
-                  textAlign: TextAlign.center,
-                ),
-                if (remaining != null && !remaining.isNegative)
-                  Text(
-                    l10n.paymentHoldRemaining(formatRemaining(remaining)),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall,
+                // El monto en una tarjeta oscura con borde y brillo dorados.
+                Entrance(
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+                      border: Border.all(
+                        color: AppColors.gold.withValues(alpha: 0.5),
+                      ),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF2A2416), AppColors.charcoalLight],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.gold.withValues(alpha: 0.12),
+                          blurRadius: 32,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const BrandMark(size: 34, animate: false),
+                            const Spacer(),
+                            Icon(
+                              Icons.lock_outline,
+                              size: 18,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          l10n.paymentAmount,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        Text(
+                          formatSoles(session.amountCents),
+                          key: const Key('payment-amount'),
+                          style: AppTheme.price(
+                            context,
+                            size: 44,
+                          ).copyWith(color: AppColors.pearl, letterSpacing: -1),
+                        ),
+                        if (remaining != null && !remaining.isNegative) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.timer_outlined,
+                                size: 16,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  l10n.paymentHoldRemaining(
+                                    formatRemaining(remaining),
+                                  ),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 if (_message != null) ...[
                   FormErrorBox(message: _message!),
@@ -176,12 +246,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 ],
                 // Tras un rechazo, el cobro quedó cerrado: se paga con uno nuevo.
                 if (session.isDemo && _message != l10n.paymentRejected) ...[
-                  FilledButton(
-                    key: const Key('demo-approve'),
-                    onPressed: _busy
-                        ? null
-                        : () => _complete(session, approved: true),
-                    child: Text(l10n.paymentDemoApprove),
+                  Pressable(
+                    child: FilledButton(
+                      key: const Key('demo-approve'),
+                      onPressed: _busy
+                          ? null
+                          : () => _complete(session, approved: true),
+                      child: Text(l10n.paymentDemoApprove),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   OutlinedButton(

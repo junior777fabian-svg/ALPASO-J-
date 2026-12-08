@@ -1,5 +1,9 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/brand_mark.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
@@ -150,7 +154,15 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
             children: [
               Card(
                 child: ListTile(
-                  title: Text(lodging?.name ?? ''),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  leading: const BrandMark(size: 40, animate: false),
+                  title: Text(
+                    lodging?.name ?? '',
+                    style: theme.textTheme.titleLarge,
+                  ),
                   subtitle: Text(
                     [
                       offer?.name ?? '',
@@ -166,8 +178,11 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(l10n.bookingExtrasTitle, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                l10n.bookingExtrasTitle,
+                style: theme.textTheme.headlineSmall,
+              ),
               Text(l10n.bookingExtrasHelp, style: theme.textTheme.bodySmall),
               switch (menu) {
                 AsyncData(value: final List<MenuItem> items)
@@ -212,7 +227,13 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                                   ? null
                                   : () => _change(item.productId, -1),
                             ),
-                            Text('${_items[item.productId] ?? 0}'),
+                            SwapText(
+                              '${_items[item.productId] ?? 0}',
+                              style: AppTheme.price(
+                                context,
+                                size: 16,
+                              ).copyWith(color: theme.colorScheme.onSurface),
+                            ),
                             IconButton(
                               tooltip: l10n.bookingMore(item.name),
                               icon: const Icon(Icons.add_circle_outline),
@@ -240,6 +261,12 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   final quote = snapshot.data;
                   if (quote == null) return const LinearProgressIndicator();
                   return Card(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                      side: BorderSide(
+                        color: AppColors.gold.withValues(alpha: 0.45),
+                      ),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Column(
@@ -278,10 +305,12 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 const SizedBox(height: AppSpacing.md),
               ],
               if (ref.watch(myProfileProvider).value?.isPhoneVerified ?? true)
-                SubmitButton(
-                  label: l10n.bookingConfirmAction,
-                  busy: _busy,
-                  onPressed: _confirm,
+                Pressable(
+                  child: SubmitButton(
+                    label: l10n.bookingConfirmAction,
+                    busy: _busy,
+                    onPressed: _confirm,
+                  ),
                 )
               else ...[
                 Text(l10n.bookingPhoneNeeded),
@@ -309,18 +338,27 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final style = bold
-        ? Theme.of(context).textTheme.titleMedium
-        : Theme.of(context).textTheme.bodyMedium;
+        ? theme.textTheme.titleMedium
+        : theme.textTheme.bodyMedium;
+    // El total, grande y en oro; las demás líneas, discretas.
+    final amount = bold
+        ? AppTheme.price(context, size: 22)
+        : AppTheme.price(
+            context,
+            size: 15,
+          ).copyWith(color: theme.colorScheme.onSurface);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: EdgeInsets.symmetric(vertical: bold ? AppSpacing.xs : 2),
       // Con letra grande, el monto baja debajo de la etiqueta.
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: AppSpacing.sm,
         children: [
           Text(label, style: style),
-          Text(formatSoles(cents), style: style),
+          Text(formatSoles(cents), style: amount),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:alpaso/app/app.dart';
 import 'package:alpaso/app/config_error_app.dart';
 import 'package:alpaso/app/env/app_config.dart';
 import 'package:alpaso/app/providers.dart';
+import 'package:alpaso/app/theme/font_licenses.dart';
 import 'package:alpaso/features/welcome/data/age_gate.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -13,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// de abrir a medias.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
 
   final AppConfig config;
   try {

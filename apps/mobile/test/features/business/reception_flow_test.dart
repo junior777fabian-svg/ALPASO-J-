@@ -36,7 +36,9 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
   }
-  await tester.ensureVisible(finder);
+  // Como una persona: lleva el elemento al medio de la pantalla, donde no
+  // lo tapa un aviso.
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pumpAndSettle();
 }
 

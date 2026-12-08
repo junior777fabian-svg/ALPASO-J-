@@ -474,6 +474,9 @@ void main() {
     await openExplore(tester);
     await tester.tap(find.text('Hostal Sol'));
     await tester.pumpAndSettle();
+    // Los cuartos están debajo de las fotos: se baja hasta verlos.
+    await tester.ensureVisible(find.text('Suite'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Suite'));
     await tester.pumpAndSettle();
 

@@ -1,5 +1,6 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
@@ -190,10 +191,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               ],
               FilledButton(
                 key: const Key('delete-submit'),
+                // Rojo liso, sin el degradado dorado de las acciones.
                 style: FilledButton.styleFrom(
                   backgroundColor: theme.colorScheme.error,
                   foregroundColor: theme.colorScheme.onError,
-                ),
+                ).merge(AppTheme.plainFilled),
                 onPressed: _busy ? null : _delete,
                 child: Text(l10n.deleteAccountAction),
               ),

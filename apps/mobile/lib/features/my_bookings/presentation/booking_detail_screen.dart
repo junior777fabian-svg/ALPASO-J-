@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/features/my_bookings/presentation/booking_status_pill.dart';
+import 'package:alpaso/design/widgets/ticket_card.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
@@ -122,7 +127,10 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             child: Text(l10n.profileRetryAction),
           ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: SkeletonList(count: 2),
+        ),
       },
     );
   }
@@ -149,95 +157,154 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        Text(b.lodgingName, style: theme.textTheme.headlineSmall),
-        Text('${b.roomTypeName} · ${b.blockHours} h'),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          bookingStatusLabel(l10n, b.status),
-          key: const Key('booking-status'),
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: theme.colorScheme.primary,
+        // La reserva como un pase: el hostal arriba y, tras el troquel, lo
+        // que se muestra en recepción.
+        Entrance(
+          child: TicketCard(
+            highlight: confirmed,
+            top: GoldGlow(
+              strength: confirmed ? 0.14 : 0.06,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    BookingStatusPill(
+                      status: b.status,
+                      textKey: const Key('booking-status'),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(b.lodgingName, style: theme.textTheme.headlineMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '${b.roomTypeName} · ${b.blockHours} h',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            bottom: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: confirmed
+                  ? Column(
+                      children: [
+                        _QrReveal(
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(
+                                AppTheme.radiusLg,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.gold.withValues(alpha: 0.25),
+                                  blurRadius: 28,
+                                ),
+                              ],
+                            ),
+                            child: QrImageView(
+                              data: 'ALPASO:${b.code}',
+                              size: 196,
+                              semanticsLabel: l10n.bookingQrSemantics,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        _CodeText(code: b.code),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.bookingCodeHelp,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.bookingTotal,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        Text(
+                          formatSoles(b.totalCents),
+                          style: AppTheme.price(context, size: 20),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        if (confirmed) ...[
-          Center(
-            child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: QrImageView(
-                data: 'ALPASO:${b.code}',
-                size: 200,
-                semanticsLabel: l10n.bookingQrSemantics,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            b.code,
-            key: const Key('booking-code'),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.displaySmall?.copyWith(letterSpacing: 6),
-          ),
-          Text(
-            l10n.bookingCodeHelp,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.schedule),
-                title: Text(
-                  l10n.bookingArrival(formatArrival(l10n, b.arrival, now)),
-                ),
-                subtitle: Text(
-                  confirmed && b.arrival.isAfter(now)
-                      ? l10n.bookingStartsIn(
-                          formatRemaining(b.arrival.difference(now)),
-                        )
-                      : l10n.bookingDeparture(
-                          formatArrival(l10n, b.departure, now),
-                        ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.place_outlined),
-                title: Text(b.address),
-                trailing: TextButton(
-                  onPressed: () => launchUrl(
-                    Uri.parse(
-                      'https://www.google.com/maps/dir/?api=1&destination='
-                      '${b.location.latitude},${b.location.longitude}',
-                    ),
-                    mode: LaunchMode.externalApplication,
+        Entrance(
+          index: 1,
+          child: Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.schedule),
+                  title: Text(
+                    l10n.bookingArrival(formatArrival(l10n, b.arrival, now)),
                   ),
-                  child: Text(l10n.bookingDirections),
+                  subtitle: Text(
+                    confirmed && b.arrival.isAfter(now)
+                        ? l10n.bookingStartsIn(
+                            formatRemaining(b.arrival.difference(now)),
+                          )
+                        : l10n.bookingDeparture(
+                            formatArrival(l10n, b.departure, now),
+                          ),
+                  ),
                 ),
-              ),
-              for (final item in b.items)
                 ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.local_drink_outlined),
-                  title: Text('${item.quantity} × ${item.name}'),
-                  trailing: Text(formatSoles(item.subtotalCents)),
+                  leading: const Icon(Icons.place_outlined),
+                  title: Text(b.address),
+                  trailing: TextButton(
+                    onPressed: () => launchUrl(
+                      Uri.parse(
+                        'https://www.google.com/maps/dir/?api=1&destination='
+                        '${b.location.latitude},${b.location.longitude}',
+                      ),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: Text(l10n.bookingDirections),
+                  ),
                 ),
-              ListTile(
-                title: Text(l10n.bookingTotal),
-                trailing: Text(
-                  formatSoles(b.totalCents),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              if (b.refundCents != null)
+                for (final item in b.items)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.local_drink_outlined),
+                    title: Text('${item.quantity} × ${item.name}'),
+                    trailing: Text(formatSoles(item.subtotalCents)),
+                  ),
                 ListTile(
-                  title: Text(l10n.bookingRefunded),
-                  trailing: Text(formatSoles(b.refundCents!)),
+                  title: Text(l10n.bookingTotal),
+                  trailing: Text(
+                    formatSoles(b.totalCents),
+                    style: AppTheme.price(context, size: 18),
+                  ),
                 ),
-            ],
+                if (b.refundCents != null)
+                  ListTile(
+                    title: Text(l10n.bookingRefunded),
+                    trailing: Text(formatSoles(b.refundCents!)),
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -257,6 +324,59 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         else if (confirmed)
           Text(l10n.cancelWindowClosedHelp, style: theme.textTheme.bodySmall),
       ],
+    );
+  }
+}
+
+/// El QR aparece creciendo desde el centro, como un sello.
+class _QrReveal extends StatelessWidget {
+  const _QrReveal({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (reduceMotion(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.85, end: 1),
+      duration: AppTheme.slow,
+      curve: AppTheme.spring,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: child,
+    );
+  }
+}
+
+/// El código de la reserva: las letras llegan separadas y se juntan.
+class _CodeText extends StatelessWidget {
+  const _CodeText({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.displaySmall?.copyWith(
+      color: AppColors.goldLight,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    // Nodo propio para lectores de pantalla: el código se anuncia solo, no
+    // mezclado con el resto del pase.
+    Widget text(double spacing) => Semantics(
+      container: true,
+      child: Text(
+        code,
+        key: const Key('booking-code'),
+        textAlign: TextAlign.center,
+        style: style?.copyWith(letterSpacing: spacing),
+      ),
+    );
+    if (reduceMotion(context)) return text(8);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 22, end: 8),
+      duration: const Duration(milliseconds: 900),
+      curve: AppTheme.easeOut,
+      builder: (context, spacing, _) => text(spacing),
     );
   }
 }

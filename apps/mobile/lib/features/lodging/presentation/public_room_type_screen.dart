@@ -1,5 +1,8 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/business/presentation/business_messages.dart';
@@ -42,7 +45,10 @@ class PublicRoomTypeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(type?.name ?? '')),
       body: type == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const SingleChildScrollView(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: SkeletonList(count: 2),
+            )
           : ListView(
               children: [
                 PhotoGallery(
@@ -58,7 +64,12 @@ class PublicRoomTypeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(type.name, style: theme.textTheme.headlineSmall),
+                      Entrance(
+                        child: Text(
+                          type.name,
+                          style: theme.textTheme.headlineLarge,
+                        ),
+                      ),
                       if (type.description.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xs),
                         Text(type.description),
@@ -77,27 +88,48 @@ class PublicRoomTypeScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      Text(l10n.ratesTitle, style: theme.textTheme.titleMedium),
+                      Text(
+                        l10n.ratesTitle,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      // La tarifa de la búsqueda actual, resaltada en oro.
                       for (final e
                           in (type.rates.entries.toList()
                             ..sort((a, b) => a.key.compareTo(b.key))))
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                          title: Text(l10n.rateFieldLabel(e.key)),
-                          trailing: Text(
-                            formatSoles(e.value),
-                            style: e.key == query.blockHours
-                                ? TextStyle(
-                                    color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w700,
-                                  )
-                                : null,
+                        Container(
+                          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: e.key == query.blockHours
+                                ? AppColors.gold.withValues(alpha: 0.1)
+                                : AppColors.charcoalLight,
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusMd,
+                            ),
+                            border: Border.all(
+                              color: e.key == query.blockHours
+                                  ? AppColors.gold.withValues(alpha: 0.6)
+                                  : AppColors.border,
+                            ),
+                          ),
+                          child: ListTile(
+                            title: Text(l10n.rateFieldLabel(e.key)),
+                            trailing: Text(
+                              formatSoles(e.value),
+                              style: AppTheme.price(context, size: 17).copyWith(
+                                color: e.key == query.blockHours
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurface,
+                              ),
+                            ),
                           ),
                         ),
                       const SizedBox(height: AppSpacing.lg),
                       FilledButton(
                         key: const Key('room-book'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
                         onPressed: type.isBookable
                             ? () => context.push(
                                 AppRoutes.book(lodgingId, roomTypeId),

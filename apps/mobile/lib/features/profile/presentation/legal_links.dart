@@ -19,8 +19,17 @@ class LegalLinks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(appConfigProvider);
-    if (!config.hasSite) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
+    // Las licencias de las fuentes y paquetes viajan en la app: se ven
+    // aunque no haya sitio web.
+    final licenses = ListTile(
+      key: const Key('legal-licenses'),
+      leading: const Icon(Icons.copyright_outlined),
+      title: Text(l10n.legalLicenses),
+      onTap: () =>
+          showLicensePage(context: context, applicationName: l10n.appTitle),
+    );
+    if (!config.hasSite) return licenses;
     final titles = {
       'terminos.html': l10n.legalTerms,
       'privacidad.html': l10n.legalPrivacy,
@@ -38,6 +47,7 @@ class LegalLinks extends ConsumerWidget {
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => ref.read(linkOpenerProvider)(config.sitePage(page)),
           ),
+        licenses,
       ],
     );
   }

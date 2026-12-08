@@ -21,6 +21,8 @@ class HomeShell extends ConsumerWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (index) {
+          // Un aviso es de la pestaña que lo mostró: no sigue en la otra.
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
           // Al entrar a Explorar o a Reservas se busca de nuevo: lo que se
           // vio antes pudo cambiar (reporte local de la etapa 3).
           switch (index) {

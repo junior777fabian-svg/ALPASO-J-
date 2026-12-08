@@ -1,6 +1,9 @@
 import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
@@ -222,6 +225,14 @@ class _SignedInState extends ConsumerState<_SignedIn> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        Entrance(
+          child: _ProfileHeader(
+            name: profile.fullName,
+            email: widget.user.email,
+            onEdit: _busy ? null : () => _editName(profile.fullName),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (profile.isBlocked)
           Card(
             color: theme.colorScheme.errorContainer,
@@ -256,24 +267,6 @@ class _SignedInState extends ConsumerState<_SignedIn> {
               ),
             ),
           ),
-        ListTile(
-          leading: const Icon(Icons.badge_outlined),
-          title: Text(l10n.profileNameLabel),
-          subtitle: Text(
-            profile.fullName.isEmpty ? l10n.profileNameEmpty : profile.fullName,
-            key: const Key('profile-name'),
-          ),
-          trailing: IconButton(
-            tooltip: l10n.profileEditNameAction,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: _busy ? null : () => _editName(profile.fullName),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.mail_outline),
-          title: Text(l10n.profileEmailLabel),
-          subtitle: Text(widget.user.email, key: const Key('profile-email')),
-        ),
         if (profile.isAdultConfirmed)
           ListTile(
             leading: Icon(
@@ -373,6 +366,91 @@ class _EditNameDialogState extends State<_EditNameDialog> {
         ),
         FilledButton(onPressed: _save, child: Text(l10n.profileSaveAction)),
       ],
+    );
+  }
+}
+
+/// Arriba del perfil: las iniciales en un círculo dorado, el nombre y el
+/// correo.
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.name,
+    required this.email,
+    required this.onEdit,
+  });
+
+  final String name;
+  final String email;
+  final VoidCallback? onEdit;
+
+  String get _initials {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final letters = parts.take(2).map((p) => p.characters.first.toUpperCase());
+    return letters.isEmpty ? '' : letters.join();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+        border: Border.all(color: AppColors.border),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF241F14), AppColors.charcoalLight],
+        ),
+      ),
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 60,
+              height: 60,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: AppColors.goldGradient),
+              ),
+              child: _initials.isEmpty
+                  ? const Icon(Icons.person, color: AppColors.charcoal)
+                  : Text(
+                      _initials,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: AppColors.charcoal,
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isEmpty ? l10n.profileNameEmpty : name,
+                  key: const Key('profile-name'),
+                  style: theme.textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  email,
+                  key: const Key('profile-email'),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.profileEditNameAction,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: onEdit,
+          ),
+        ],
+      ),
     );
   }
 }

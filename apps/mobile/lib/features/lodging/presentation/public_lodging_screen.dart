@@ -1,5 +1,7 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
@@ -33,7 +35,10 @@ class PublicLodgingScreen extends ConsumerWidget {
           title: l10n.exploreErrorTitle,
           body: exploreFailureMessage(l10n, error),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: SkeletonList(count: 3),
+        ),
       },
     );
   }
@@ -60,17 +65,41 @@ class _Body extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(lodging.name, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: AppSpacing.xs),
-              Text('${lodging.address} · ${lodging.districtName}'),
-              if (lodging.addressReference.isNotEmpty)
-                Text(
-                  lodging.addressReference,
-                  style: theme.textTheme.bodySmall,
-                ),
+              Entrance(
+                child: Text(lodging.name, style: theme.textTheme.headlineLarge),
+              ),
               const SizedBox(height: AppSpacing.sm),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.place_outlined,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${lodging.address} · ${lodging.districtName}'),
+                        if (lodging.addressReference.isNotEmpty)
+                          Text(
+                            lodging.addressReference,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
               Wrap(
                 spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
                   if (lodging.hasParking)
                     Chip(
@@ -99,8 +128,8 @@ class _Body extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              Text(l10n.offerTitle, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xl),
+              Text(l10n.offerTitle, style: theme.textTheme.headlineSmall),
               Text(
                 l10n.offerFor(
                   query.blockHours,
@@ -112,37 +141,39 @@ class _Body extends ConsumerWidget {
               switch (offer) {
                 AsyncData(value: final List<OfferRoomType> types) => Column(
                   children: [
-                    for (final type in types)
-                      Card(
-                        key: Key('offer-${type.roomTypeId}'),
-                        child: AdaptiveListTile(
-                          title: Text(type.name),
-                          subtitle: Text(
-                            [
-                              l10n.roomGuests(type.maxGuests),
-                              if (type.hasJacuzzi) l10n.roomTypeJacuzzi,
-                              if (type.hasTv) l10n.roomTypeTv,
-                              if (type.hasAirConditioning)
-                                l10n.roomTypeAirConditioning,
-                            ].join(' · '),
-                          ),
-                          trailing: Text(
-                            type.priceCents == null
-                                ? l10n.offerNotSold(query.blockHours)
-                                : type.isAvailable
-                                ? formatSoles(type.priceCents!)
-                                : l10n.offerTaken,
-                            style: TextStyle(
-                              color: type.isBookable
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
+                    for (final (i, type) in types.indexed)
+                      Entrance(
+                        index: i,
+                        child: Card(
+                          key: Key('offer-${type.roomTypeId}'),
+                          child: AdaptiveListTile(
+                            title: Text(type.name),
+                            subtitle: Text(
+                              [
+                                l10n.roomGuests(type.maxGuests),
+                                if (type.hasJacuzzi) l10n.roomTypeJacuzzi,
+                                if (type.hasTv) l10n.roomTypeTv,
+                                if (type.hasAirConditioning)
+                                  l10n.roomTypeAirConditioning,
+                              ].join(' · '),
                             ),
-                          ),
-                          onTap: () => context.push(
-                            AppRoutes.publicRoomType(
-                              lodging.id,
-                              type.roomTypeId,
+                            trailing: Text(
+                              type.priceCents == null
+                                  ? l10n.offerNotSold(query.blockHours)
+                                  : type.isAvailable
+                                  ? formatSoles(type.priceCents!)
+                                  : l10n.offerTaken,
+                              style: AppTheme.price(context, size: 17).copyWith(
+                                color: type.isBookable
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            onTap: () => context.push(
+                              AppRoutes.publicRoomType(
+                                lodging.id,
+                                type.roomTypeId,
+                              ),
                             ),
                           ),
                         ),
@@ -152,7 +183,7 @@ class _Body extends ConsumerWidget {
                 AsyncError(:final error) => Text(
                   exploreFailureMessage(l10n, error),
                 ),
-                _ => const LinearProgressIndicator(),
+                _ => const SkeletonList(count: 2),
               },
             ],
           ),

@@ -4,6 +4,12 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-022 · 2026-12-08 · Diseño nuevo (parte 9A)
+**Tipo:** aviso
+**Estado:** abierto
+
+El dueño pidió un diseño nuevo. Desde la parte 9A cambian las letras, los botones y los movimientos, y las reservas se ven como pases. Los textos y las llaves de las pruebas no cambiaron, así que `flutter test integration_test` y tus pasos de las partes anteriores siguen sirviendo. Si en las capturas de las tareas 1 a 10 ya ves el diseño nuevo, es lo esperado. En la tarea 11 el dueño quiere tu opinión sobre cómo se ve y cómo se siente: escríbela con detalle.
+
 ## N-021 · 2026-12-08 · Revisión completa (parte 8H)
 **Tipo:** aviso
 **Estado:** abierto

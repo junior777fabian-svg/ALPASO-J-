@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:alpaso/app/theme/app_colors.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/design/widgets/dark_map.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
@@ -194,21 +196,36 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
                   markers: [
                     Marker(
                       point: me,
-                      width: 28,
-                      height: 28,
-                      child: Semantics(
-                        key: const Key('my-location-dot'),
-                        label: l10n.exploreYouAreHere,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2F80ED),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: const [
-                              BoxShadow(color: Colors.black45, blurRadius: 6),
-                            ],
+                      width: 64,
+                      height: 64,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const _LocationPulse(),
+                          SizedBox.square(
+                            dimension: 24,
+                            child: Semantics(
+                              key: const Key('my-location-dot'),
+                              label: l10n.exploreYouAreHere,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2F80ED),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 3,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black45,
+                                      blurRadius: 6,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ],
@@ -297,7 +314,10 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
             left: AppSpacing.md,
             right: AppSpacing.md,
             bottom: AppSpacing.md,
-            child: LodgingResultCard(result: _selected!),
+            child: Entrance(
+              key: ValueKey(_selected!.lodgingId),
+              child: LodgingResultCard(result: _selected!),
+            ),
           )
         else
           DraggableScrollableSheet(
@@ -309,7 +329,7 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
             maxChildSize: 0.92,
             builder: (context, scroll) => Material(
               // Un tono más claro que el mapa oscuro, para que se distinga.
-              color: AppColors.charcoalLight,
+              color: const Color(0xFF151515),
               elevation: 8,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(20),
@@ -326,35 +346,47 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
                 children: [
                   Center(
                     child: Container(
-                      width: 40,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      width: 44,
+                      height: 5,
+                      margin: const EdgeInsets.only(
+                        top: AppSpacing.xs,
+                        bottom: AppSpacing.md,
+                      ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(2),
+                        gradient: const LinearGradient(
+                          colors: AppColors.goldGradient,
+                        ),
+                        borderRadius: BorderRadius.circular(3),
                       ),
                     ),
                   ),
                   ...switch (widget.results) {
                     AsyncData(value: final items) when items.isEmpty => [
                       EmptyState(
+                        compact: true,
                         icon: Icons.search_off,
                         title: l10n.exploreNoResultsTitle,
                         body: l10n.exploreNoResultsMapBody,
                       ),
                     ],
                     AsyncData(value: final items) => [
-                      Text(
+                      SwapText(
                         query.nearMe
                             ? l10n.exploreNearbyCount(items.length)
                             : l10n.exploreResultsCount(items.length),
-                        style: theme.textTheme.titleMedium,
+                        style: theme.textTheme.headlineSmall,
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      for (final r in items) LodgingResultCard(result: r),
+                      for (final (i, r) in items.indexed)
+                        Entrance(
+                          key: ValueKey(r.lodgingId),
+                          index: i,
+                          child: LodgingResultCard(result: r),
+                        ),
                     ],
                     AsyncError(:final error) => [
                       EmptyState(
+                        compact: true,
                         icon: Icons.error_outline,
                         title: l10n.exploreErrorTitle,
                         body: exploreFailureMessage(l10n, error),
@@ -365,12 +397,7 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
                         ),
                       ),
                     ],
-                    _ => [
-                      const Padding(
-                        padding: EdgeInsets.all(AppSpacing.lg),
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                    ],
+                    _ => [const SkeletonList(count: 2)],
                   },
                 ],
               ),
@@ -399,7 +426,7 @@ class LodgingPin extends StatelessWidget {
     final fill = selected ? AppColors.pearl : theme.colorScheme.primary;
     // Las etiquetas del mapa no crecen con la letra del sistema (como en las
     // apps de mapas): taparían el mapa. El precio está también en la lista.
-    return FittedBox(
+    final pin = FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.topCenter,
       child: Column(
@@ -410,10 +437,23 @@ class LodgingPin extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: fill,
+              gradient: selected
+                  ? null
+                  : const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: AppColors.goldGradient,
+                    ),
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.charcoal, width: 2),
-              boxShadow: const [
-                BoxShadow(color: Colors.black54, blurRadius: 6),
+              boxShadow: [
+                const BoxShadow(color: Colors.black54, blurRadius: 6),
+                // Un halo del color del pin, como una luz en la noche.
+                BoxShadow(
+                  color: fill.withValues(alpha: 0.35),
+                  blurRadius: 14,
+                  spreadRadius: 1,
+                ),
               ],
             ),
             child: const Icon(Icons.bed, color: AppColors.charcoal, size: 22),
@@ -432,13 +472,91 @@ class LodgingPin extends StatelessWidget {
               price,
               textScaler: TextScaler.noScaling,
               style: TextStyle(
+                fontFamily: AppTheme.displayFont,
+                fontFeatures: const [FontFeature.tabularFigures()],
                 color: fill,
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ],
+      ),
+    );
+    if (reduceMotion(context)) return pin;
+    // Al aparecer, el pin cae y rebota; el elegido crece un poco.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: AppTheme.slow,
+      curve: AppTheme.spring,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, -14 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: AnimatedScale(
+        scale: selected ? 1.14 : 1,
+        duration: AppTheme.medium,
+        curve: AppTheme.spring,
+        alignment: Alignment.topCenter,
+        child: pin,
+      ),
+    );
+  }
+}
+
+/// Ondas que salen del punto azul al encontrarte. Se repite tres veces y se
+/// detiene: un mapa que se mueve siempre cansa y gasta batería.
+class _LocationPulse extends StatefulWidget {
+  const _LocationPulse();
+
+  @override
+  State<_LocationPulse> createState() => _LocationPulseState();
+}
+
+class _LocationPulseState extends State<_LocationPulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started && !reduceMotion(context)) {
+      _started = true;
+      _controller.repeat(count: 3);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = Curves.easeOut.transform(_controller.value);
+          final done = !_controller.isAnimating;
+          return Container(
+            width: done ? 40 : 24 + 40 * t,
+            height: done ? 40 : 24 + 40 * t,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF2F80ED)
+                  .withValues(alpha: done ? 0.18 : 0.35 * (1 - t)),
+            ),
+          );
+        },
       ),
     );
   }

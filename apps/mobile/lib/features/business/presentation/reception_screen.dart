@@ -145,7 +145,14 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
         onRefresh: () =>
             ref.refresh(todayBoardProvider(widget.lodgingId).future),
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          // Abajo queda espacio para que el aviso flotante no tape el
+          // último cuarto.
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            96,
+          ),
           children: [
             Card(
               child: Padding(

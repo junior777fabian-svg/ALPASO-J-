@@ -1,5 +1,6 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/notifications/data/notifications_providers.dart';
@@ -70,8 +71,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             itemCount: items.length,
             separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) =>
-                _Tile(notification: items[i], onTap: () => _open(items[i])),
+            itemBuilder: (context, i) => Entrance(
+              key: ValueKey(items[i].id),
+              index: i,
+              child: _Tile(
+                notification: items[i],
+                onTap: () => _open(items[i]),
+              ),
+            ),
           ),
         ),
         AsyncError() => EmptyState(
@@ -83,7 +90,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             child: Text(l10n.profileRetryAction),
           ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: SkeletonList(),
+        ),
       },
     );
   }
@@ -104,15 +114,35 @@ class _Tile extends ConsumerWidget {
     return ListTile(
       key: Key('notification-${n.id}'),
       onTap: onTap,
-      leading: Icon(
-        _icon(n.kind),
-        color: n.isUnread
-            ? theme.colorScheme.primary
-            : theme.colorScheme.onSurfaceVariant,
+      leading: Badge(
+        // Un punto dorado en los avisos sin leer.
+        isLabelVisible: n.isUnread,
+        smallSize: 10,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color:
+                (n.isUnread
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant)
+                    .withValues(alpha: 0.12),
+          ),
+          child: Icon(
+            _icon(n.kind),
+            color: n.isUnread
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ),
       title: Text(
         n.title,
-        style: n.isUnread ? const TextStyle(fontWeight: FontWeight.w700) : null,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontSize: 15,
+          fontWeight: n.isUnread ? FontWeight.w700 : FontWeight.w500,
+        ),
       ),
       subtitle: Text('${n.body}\n${formatWhen(l10n, n.createdAt, now)}'),
       isThreeLine: true,

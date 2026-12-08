@@ -813,5 +813,8 @@
   "@exploreNearbyCount": {"placeholders": {"count": {"type": "int"}}},
   "exploreResultsCount": "{count, plural, =1{1 hostal con cuarto libre} other{{count} hostales con cuarto libre}}",
   "@exploreResultsCount": {"placeholders": {"count": {"type": "int"}}},
-  "exploreMapSemantics": "Mapa de hostales con cuarto libre"
+  "exploreMapSemantics": "Mapa de hostales con cuarto libre",
+  "loadingLabel": "Cargando",
+  "@loadingLabel": {"description": "Lectores de pantalla: mientras llega una lista."},
+  "legalLicenses": "Licencias de código abierto"
 }

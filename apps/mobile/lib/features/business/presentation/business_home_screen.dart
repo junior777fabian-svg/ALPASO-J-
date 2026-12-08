@@ -1,5 +1,9 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/brand_mark.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/text_prompt_dialog.dart';
@@ -118,24 +122,46 @@ class _LodgingList extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            for (final lodging in list)
-              Card(
-                child: AdaptiveListTile(
-                  title: Text(lodging.name),
-                  subtitle: Text(
-                    [
-                      lodging.districtName,
-                      lodging.draft.address,
-                    ].where((s) => s.isNotEmpty).join(' · '),
-                  ),
-                  trailing: lodging.isOwner
-                      ? LodgingStatusChip(status: lodging.status)
-                      : Text(l10n.staffReceptionist),
-                  // El recepcionista va directo a recepción.
-                  onTap: () => context.push(
-                    lodging.isOwner
-                        ? AppRoutes.lodging(lodging.id)
-                        : AppRoutes.reception(lodging.id),
+            for (final (i, lodging) in list.indexed)
+              Entrance(
+                key: ValueKey(lodging.id),
+                index: i,
+                child: Pressable(
+                  child: Card(
+                    child: AdaptiveListTile(
+                      leading: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.gold.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(
+                            AppTheme.radiusSm,
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        child: const BrandMark(animate: false),
+                      ),
+                      title: Text(
+                        lodging.name,
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontSize: 18),
+                      ),
+                      subtitle: Text(
+                        [
+                          lodging.districtName,
+                          lodging.draft.address,
+                        ].where((s) => s.isNotEmpty).join(' · '),
+                      ),
+                      trailing: lodging.isOwner
+                          ? LodgingStatusChip(status: lodging.status)
+                          : Text(l10n.staffReceptionist),
+                      // El recepcionista va directo a recepción.
+                      onTap: () => context.push(
+                        lodging.isOwner
+                            ? AppRoutes.lodging(lodging.id)
+                            : AppRoutes.reception(lodging.id),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -157,7 +183,10 @@ class _LodgingList extends ConsumerWidget {
           child: Text(l10n.profileRetryAction),
         ),
       ),
-      _ => const Center(child: CircularProgressIndicator()),
+      _ => const SingleChildScrollView(
+        padding: EdgeInsets.all(AppSpacing.md),
+        child: SkeletonList(count: 2),
+      ),
     };
   }
 }

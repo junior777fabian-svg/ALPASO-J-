@@ -1,5 +1,9 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/design/widgets/brand_mark.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
@@ -179,7 +183,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         child: Text(l10n.profileRetryAction),
                       ),
                     ),
-                    _ => const Center(child: CircularProgressIndicator()),
+                    _ => const SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      child: SkeletonList(),
+                    ),
                   },
           ),
         ],
@@ -541,7 +548,11 @@ class _ResultsList extends ConsumerWidget {
           AppSpacing.md,
         ),
         itemCount: results.length,
-        itemBuilder: (context, i) => LodgingResultCard(result: results[i]),
+        itemBuilder: (context, i) => Entrance(
+          key: ValueKey(results[i].lodgingId),
+          index: i,
+          child: LodgingResultCard(result: results[i]),
+        ),
       ),
     );
   }
@@ -560,72 +571,141 @@ class LodgingResultCard extends ConsumerWidget {
     final hours = ref.watch(searchQueryProvider).blockHours;
     final query = ref.watch(searchQueryProvider);
 
-    return Card(
-      key: Key('result-${result.lodgingId}'),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(AppRoutes.publicLodging(result.lodgingId)),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 110,
-              height: 110,
-              child: result.coverPhotoUrl == null
-                  ? ColoredBox(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      child: const Icon(Icons.hotel_outlined, size: 40),
-                    )
-                  : Image.network(
-                      result.coverPhotoUrl!,
-                      fit: BoxFit.cover,
-                      cacheWidth: decodeWidth(context, 110),
-                      errorBuilder: (context, error, stack) => ColoredBox(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        child: const Icon(Icons.hotel_outlined, size: 40),
-                      ),
-                    ),
+    final photo = SizedBox.square(
+      dimension: 92,
+      child: result.coverPhotoUrl == null
+          ? const _PhotoPlaceholder()
+          : Image.network(
+              result.coverPhotoUrl!,
+              fit: BoxFit.cover,
+              cacheWidth: decodeWidth(context, 92),
+              errorBuilder: (context, error, stack) =>
+                  const _PhotoPlaceholder(),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(result.name, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      // Sin la ubicación del cliente, la distancia sería
-                      // desde el centro de Lima: no le dice nada.
-                      query.nearMe && query.districtId == null
-                          ? '${result.districtName} · ${formatDistance(result.distanceMeters)}'
-                          : result.districtName,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      l10n.priceFrom(formatSoles(result.minPriceCents), hours),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    if (result.hasJacuzzi ||
-                        result.hasParking ||
-                        result.hasWifi)
+    );
+    final amenities = [
+      if (result.hasJacuzzi) (Icons.hot_tub_outlined, l10n.roomTypeJacuzzi),
+      if (result.hasParking)
+        (Icons.local_parking_outlined, l10n.lodgingParkingLabel),
+      if (result.hasWifi) (Icons.wifi, l10n.lodgingWifiLabel),
+    ];
+
+    return Pressable(
+      child: Card(
+        key: Key('result-${result.lodgingId}'),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(AppRoutes.publicLodging(result.lodgingId)),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm + 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  child: photo,
+                ),
+                const SizedBox(width: AppSpacing.md - 2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        [
-                          if (result.hasJacuzzi) l10n.roomTypeJacuzzi,
-                          if (result.hasParking) l10n.lodgingParkingLabel,
-                          if (result.hasWifi) l10n.lodgingWifiLabel,
-                        ].join(' · '),
+                        result.name,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 18,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        // Sin la ubicación del cliente, la distancia sería
+                        // desde el centro de Lima: no le dice nada.
+                        query.nearMe && query.districtId == null
+                            ? '${result.districtName} · ${formatDistance(result.distanceMeters)}'
+                            : result.districtName,
                         style: theme.textTheme.bodySmall,
                       ),
-                  ],
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        l10n.priceFrom(
+                          formatSoles(result.minPriceCents),
+                          hours,
+                        ),
+                        style: AppTheme.price(context, size: 16),
+                      ),
+                      if (amenities.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final (icon, label) in amenities)
+                              _AmenityTag(icon: icon, label: label),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Un servicio del hostal en una etiqueta chica.
+class _AmenityTag extends StatelessWidget {
+  const _AmenityTag({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.charcoalMid,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: theme.colorScheme.primary),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sin foto: la cama de la marca sobre un fondo un escalón más claro.
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.charcoalMid, Color(0xFF1E1B14)],
+        ),
+      ),
+      child: Center(child: BrandMark(size: 46, animate: false)),
     );
   }
 }

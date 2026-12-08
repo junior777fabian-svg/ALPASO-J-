@@ -1,6 +1,6 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo) implementada en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
 **Última actualización:** 18 de noviembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
@@ -360,7 +360,7 @@ Decisiones tomadas al crear el proyecto (parte 1A, implementadas):
 
 - **Flutter 3.50 estable.** Desde esta versión Material se importa de `package:material_ui/material_ui.dart`; el import anterior está obsoleto.
 - **Identificador `pe.alpaso.app`** en Android y iOS. Es la propuesta de la sección 17 y se puede cambiar hasta el día de publicar.
-- **Marca:** se conservan los colores de la versión anterior (oro, carbón y perla), en tema oscuro. La tipografía Inter viaja dentro de la app y no se descarga al abrirla.
+- **Marca:** se conservan los colores de la versión anterior (oro, carbón y perla), en tema oscuro. Desde la parte 9A, dos letras viajan dentro de la app y no se descargan al abrirla: **Bricolage Grotesque** para títulos, precios y códigos, y **Plus Jakarta Sans** para el resto (las dos con licencia libre SIL OFL 1.1, visible en Perfil → Licencias de código abierto). El sistema de diseño está en `lib/app/theme/` (colores, letras, componentes) y `lib/design/` (movimiento, pase, ícono animado).
 - **Textos** centralizados en `lib/l10n/app_es.arb`.
 
 La app tiene dos entornos, elegidos al compilar con un archivo de `apps/mobile/config/`:
@@ -613,6 +613,14 @@ Decisiones de la parte 8A (implementadas):
 - **Recordatorio:** 30 minutos antes de la llegada, una sola vez, y solo si se pagó con más de 45 minutos de anticipación (para una reserva "ahora" sería ruido).
 - **Bienvenida (8F):** la confirmación de edad en el teléfono no reemplaza la de la cuenta: para reservar sigue haciendo falta confirmar la mayoría de edad en el perfil, que queda registrada en el servidor.
 - **Sin push todavía:** con la app abierta, la campana revisa cada minuto y al volver a la app. Los avisos de más de 60 días se borran.
+
+### Partes de la etapa 9
+
+La etapa 9 prepara la publicación. Mientras no haya hostales piloto ni cuentas de tienda, se pule lo que verán los clientes.
+
+| Parte | Entrega | Cómo se comprueba | Estado |
+|---|---|---|---|
+| 9A | Diseño visual nuevo (pedido del dueño: "mejora el aspecto visual, tipo de letra, diseño y movimientos, que se vea novedoso"). Letras Bricolage Grotesque y Plus Jakarta Sans. Tema completo: botones con degradado dorado, tarjetas con borde fino, campos, chips, hojas, diálogos y barra inferior. Movimiento: transición entre páginas, tarjetas que entran escalonadas, efecto al presionar, esqueletos de carga en vez de círculos girando, pines que caen con rebote, punto azul con ondas (3 veces), contador del panel que se desliza. Novedades: el ícono de la cama se dibuja solo en la bienvenida; la reserva es un pase con troquel, QR que aparece como un sello y código cuyas letras se juntan; tarjeta de pago; cabecera del perfil con iniciales; estados con color (dorado, verde, gris, rojo). Todo se apaga con "reducir movimiento" del teléfono | Pantalla, accesibilidad (contraste y letra al 200 %) y recorridos | Implementada. Verificado en la nube: 9 pruebas nuevas del sistema de diseño; 223 de pantalla, 55 contra el servidor; recorridos y recorrido completo 26/26. Falta: verlo en el emulador |
 
 ## 16. Lo que depende del dueño
 

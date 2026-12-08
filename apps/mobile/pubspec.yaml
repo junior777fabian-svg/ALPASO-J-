@@ -14,6 +14,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   material_ui: ^1.1.0
+  # Transición de páginas de iPhone (con el gesto para volver).
+  cupertino_ui: ^1.1.6
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.4
   intl: ^0.20.3
@@ -41,15 +43,30 @@ flutter:
   # Genera las clases de textos a partir de lib/l10n/*.arb.
   generate: true
 
+  # Las licencias de las fuentes, que la app muestra en "Licencias".
+  assets:
+    - assets/fonts/OFL-BricolageGrotesque.txt
+    - assets/fonts/OFL-PlusJakartaSans.txt
+
   # La tipografía viaja dentro de la app: no se descarga al abrirla.
+  # Bricolage Grotesque para títulos, precios y códigos; Plus Jakarta Sans
+  # para el resto. Las dos con licencia libre SIL OFL 1.1.
   fonts:
-    - family: Inter
+    - family: Bricolage Grotesque
       fonts:
-        - asset: assets/fonts/Inter-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Inter-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Inter-SemiBold.ttf
+        - asset: assets/fonts/BricolageGrotesque-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.ttf
+        - asset: assets/fonts/BricolageGrotesque-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/BricolageGrotesque-ExtraBold.ttf
+          weight: 800
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700

@@ -12,6 +12,11 @@ const dir = path.join(root, 'docs/tiendas/capturas');
 const { capturas } = JSON.parse(fs.readFileSync(path.join(dir, 'capturas.json'), 'utf8'));
 const draft = process.argv.includes('--borrador');
 
+// La letra de títulos de la app (parte 9A), embebida en la página.
+const titleFont = fs
+  .readFileSync(path.join(root, 'apps/mobile/assets/fonts/BricolageGrotesque-ExtraBold.ttf'))
+  .toString('base64');
+
 const sizes = {
   'google-play': { width: 1080, height: 1920 },
   'app-store': { width: 1290, height: 2796 },
@@ -20,9 +25,10 @@ const sizes = {
 function page(title, image, { width, height }) {
   const k = width / 1080;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    body{margin:0;width:${width}px;height:${height}px;background:#111;font-family:Inter,sans-serif;
+    @font-face{font-family:Titulos;font-weight:800;src:url(data:font/ttf;base64,${titleFont}) format('truetype')}
+    body{margin:0;width:${width}px;height:${height}px;background:#111;font-family:Titulos,sans-serif;
       display:flex;flex-direction:column;align-items:center;overflow:hidden;position:relative}
-    h1{color:#E8C96B;font-weight:700;font-size:${64 * k}px;line-height:1.15;text-align:center;
+    h1{color:#E8C96B;font-weight:800;font-size:${68 * k}px;line-height:1.1;letter-spacing:-${1.5 * k}px;text-align:center;
       margin:${110 * k}px ${80 * k}px ${60 * k}px;min-height:2.3em;
       display:flex;align-items:center;justify-content:center}
     .shot{flex:1;min-height:0;display:flex;align-items:flex-start;padding-bottom:${70 * k}px}

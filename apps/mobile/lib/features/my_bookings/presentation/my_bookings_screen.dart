@@ -1,8 +1,12 @@
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
+import 'package:alpaso/features/my_bookings/presentation/booking_status_pill.dart';
+import 'package:alpaso/design/widgets/ticket_card.dart';
+import 'package:alpaso/design/motion/motion.dart';
+import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
-import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
@@ -26,6 +30,7 @@ class MyBookingsScreen extends ConsumerWidget {
     final hasServer = ref.watch(bookingRepositoryProvider) != null;
     final bookings = ref.watch(myBookingsProvider);
     final now = ref.read(clockProvider)();
+    final theme = Theme.of(context);
 
     Widget body;
     if (!hasServer || user == null) {
@@ -68,34 +73,77 @@ class MyBookingsScreen extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.sm,
                     ),
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    child: Text(title, style: theme.textTheme.headlineSmall),
                   ),
-                  for (final b in items)
-                    Card(
-                      key: Key('booking-${b.id}'),
-                      child: AdaptiveListTile(
-                        title: Text(b.lodgingName),
-                        subtitle: Text(
-                          '${b.roomTypeName} · ${formatArrival(l10n, b.arrival, now)} · ${b.blockHours} h\n'
-                          '${bookingStatusLabel(l10n, b.status)} · ${formatSoles(b.totalCents)}',
-                        ),
-                        trailing: b.status == BookingStatus.confirmed
-                            ? Text(
-                                b.code,
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
-                                      letterSpacing: 2,
+                  for (final (i, b) in items.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Entrance(
+                        key: ValueKey(b.id),
+                        index: i,
+                        child: Pressable(
+                          child: TicketCard(
+                            key: Key('booking-${b.id}'),
+                            highlight: b.status == BookingStatus.confirmed,
+                            onTap: () =>
+                                context.push(AppRoutes.bookingDetail(b.id)),
+                            top: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.md + 2,
+                                AppSpacing.md,
+                                AppSpacing.md + 2,
+                                0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  BookingStatusPill(status: b.status),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Text(
+                                    b.lodgingName,
+                                    style: theme.textTheme.titleLarge,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${b.roomTypeName} · ${formatArrival(l10n, b.arrival, now)} · ${b.blockHours} h',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            bottom: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.md + 2,
+                                0,
+                                AppSpacing.md + 2,
+                                AppSpacing.md,
+                              ),
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: AppSpacing.md,
+                                runSpacing: AppSpacing.xs,
+                                children: [
+                                  Text(
+                                    formatSoles(b.totalCents),
+                                    style: AppTheme.price(
+                                      context,
+                                      size: 17,
+                                    ).copyWith(color: AppColors.pearl),
+                                  ),
+                                  if (b.status == BookingStatus.confirmed)
+                                    Text(
+                                      b.code,
+                                      style: AppTheme.price(
+                                        context,
+                                        size: 17,
+                                      ).copyWith(letterSpacing: 3),
                                     ),
-                              )
-                            : null,
-                        onTap: () =>
-                            context.push(AppRoutes.bookingDetail(b.id)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -111,7 +159,10 @@ class MyBookingsScreen extends ConsumerWidget {
             child: Text(l10n.profileRetryAction),
           ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: SkeletonList(),
+        ),
       };
     }
 
