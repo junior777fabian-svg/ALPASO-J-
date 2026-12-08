@@ -39,7 +39,11 @@ void main() {
     final server = await openExplore(tester);
 
     expect(find.text('Hostal Sol'), findsOneWidget);
-    expect(find.text('Miraflores · 850 m'), findsOneWidget);
+    expect(
+      find.text('Miraflores'),
+      findsOneWidget,
+      reason: 'sin su ubicación, una distancia desde el centro de Lima engaña',
+    );
     expect(find.text('Desde S/ 30.00 · 4 h'), findsOneWidget);
     expect(server.lastQuery!.blockHours, 4);
     expect(server.lastQuery!.arrival, isNull, reason: 'llegada: ahora');
@@ -205,6 +209,7 @@ void main() {
       expect(find.byKey(const Key('my-location-dot')), findsOneWidget);
       expect(find.text('1 hostal con cuarto libre cerca'), findsOneWidget);
       expect(find.byKey(const Key('pin-l1')), findsOneWidget);
+      expect(find.text('Miraflores · 850 m'), findsOneWidget);
     });
 
     testWidgets('sin permiso, el mapa ofrece activar la ubicación sin avisos', (
@@ -253,6 +258,40 @@ void main() {
       expect(center.longitude, greaterThan(-77.0297), reason: 'más al este');
       expect(server.lastQuery!.nearMe, isTrue);
       expect(find.byKey(const Key('search-this-area')), findsNothing);
+    });
+
+    testWidgets('con tu ubicación, el mapa muestra los hostales cercanos', (
+      tester,
+    ) async {
+      // Uno a 300 m y otro a unos 2.5 km: a zoom de calle solo se vería uno.
+      final server = FakeExploreServer()
+        ..seedLodging(location: const LatLng(-12.1190, -77.0290))
+        ..seedLodging(
+          id: 'l2',
+          name: 'Hostal Luna',
+          location: const LatLng(-12.1430, -77.0200),
+          distanceMeters: 2600,
+        );
+      await openExplore(
+        tester,
+        explore: server,
+        location: FakeLocationService(const LatLng(-12.1211, -77.0297)),
+      );
+
+      final map = tester.getRect(find.byType(FlutterMap));
+      final visible = Rect.fromLTRB(
+        map.left,
+        map.top,
+        map.right,
+        map.top + map.height * 0.58,
+      );
+      for (final key in ['pin-l1', 'pin-l2', 'my-location-dot']) {
+        expect(
+          visible.contains(tester.getCenter(find.byKey(Key(key)))),
+          isTrue,
+          reason: '$key debe verse arriba del panel',
+        );
+      }
     });
 
     testWidgets('el mapa es oscuro y cada hostal tiene su ícono', (

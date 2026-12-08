@@ -17,6 +17,9 @@ class FakeBookingServer implements BookingRepository {
   int roomPriceCents = 4500;
   int forgotOfflineCopy = 0;
   BookingFailureReason? nextFailure;
+
+  /// Lo que hace el servidor al cobrar, como dejar el aviso de la reserva.
+  void Function()? onPaid;
   int _ids = 0;
 
   void _maybeFail() {
@@ -169,6 +172,7 @@ class FakeBookingServer implements BookingRepository {
     if (!approved) return 'failed';
     final id = payments[paymentId]!;
     bookings[id] = _with(bookings[id]!, BookingStatus.confirmed);
+    onPaid?.call();
     return 'paid';
   }
 

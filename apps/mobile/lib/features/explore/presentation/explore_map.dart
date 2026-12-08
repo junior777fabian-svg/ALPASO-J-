@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:alpaso/app/theme/app_colors.dart';
@@ -76,17 +77,38 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
     _map.fitCamera(
       CameraFit.coordinates(
         coordinates: points,
-        padding: EdgeInsets.fromLTRB(48, 72, 48, height * _sheetShare + 24),
+        // Arriba: el aviso de ubicación más el alto del pin, que se dibuja
+        // por encima de su punto. En un teléfono chico se achica para que
+        // quede mapa libre entre el aviso y el panel.
+        padding: EdgeInsets.fromLTRB(
+          48,
+          math.min(136, height * 0.25),
+          48,
+          height * _sheetShare + 24,
+        ),
         maxZoom: 15,
       ),
     );
   }
 
-  /// Sin la ubicación del teléfono, el mapa se encuadra para mostrar todos
-  /// los hostales encontrados.
+  /// Cuántos hostales cercanos entran en el encuadre junto a tu ubicación.
+  static const _nearestFramed = 3;
+
+  /// Con la ubicación del teléfono, el mapa muestra dónde estás y los
+  /// hostales más cercanos, para que el panel y el mapa digan lo mismo. Sin
+  /// ella, todos los hostales encontrados.
   void _frameResults(List<LodgingResult> list) {
-    if (ref.read(searchQueryProvider).nearMe) return;
-    _focus([for (final r in list) r.location]);
+    final query = ref.read(searchQueryProvider);
+    if (!query.nearMe) {
+      _focus([for (final r in list) r.location]);
+      return;
+    }
+    final nearest = [...list]
+      ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+    _focus([
+      query.center,
+      for (final r in nearest.take(_nearestFramed)) r.location,
+    ]);
   }
 
   void _searchHere() {
@@ -144,12 +166,8 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
               ),
               onMapReady: () {
                 _ready = true;
-                // Tu ubicación o los hostales, arriba del panel.
-                if (query.nearMe) {
-                  _focus([query.center]);
-                } else {
-                  _frameResults(list);
-                }
+                // Tu ubicación y los hostales, arriba del panel.
+                _frameResults(list);
               },
               onTap: (_, _) => setState(() => _selected = null),
               onPositionChanged: (camera, hasGesture) {

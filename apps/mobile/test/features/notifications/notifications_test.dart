@@ -1,11 +1,16 @@
+import 'dart:async';
+
+import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/features/business/presentation/reception_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/booking_detail_screen.dart';
 import 'package:alpaso/features/notifications/presentation/notifications_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_account.dart';
 import '../../support/fake_booking.dart';
+import '../../support/fake_explore.dart';
 import '../../support/fake_notifications.dart';
 import '../../support/fake_reception.dart';
 import '../../support/pump_app.dart';
@@ -17,6 +22,40 @@ FakeAccountServer signedIn() {
 }
 
 void main() {
+  testWidgets('al pagar, la campana muestra el aviso nuevo sin esperar', (
+    tester,
+  ) async {
+    final notifications = FakeNotificationsServer();
+    final booking = FakeBookingServer()..onPaid = () => notifications.seed();
+    await tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      explore: FakeExploreServer()..seedLodging(),
+      booking: booking,
+      notifications: notifications,
+      initialLocation: AppRoutes.bookings,
+    );
+    expect(find.byKey(const Key('notifications-bell')), findsOneWidget);
+    expect(find.byTooltip('1 aviso sin leer'), findsNothing);
+
+    unawaited(
+      GoRouter.of(tester.element(find.byType(Scaffold).first))
+          .push(AppRoutes.book('l1', 'l1-suite')),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('auth-submit')));
+    await tester.tap(find.byKey(const Key('auth-submit')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('demo-approve')));
+    await tester.tap(find.byKey(const Key('demo-approve')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingDetailScreen), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Reservas'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('1 aviso sin leer'), findsOneWidget);
+  });
+
   testWidgets('sin sesión no hay campana', (tester) async {
     await tester.pumpAlPaso(config: demoServerConfig);
     expect(find.byKey(const Key('notifications-bell')), findsNothing);

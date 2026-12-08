@@ -2,8 +2,8 @@
 
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
-**Actualizado:** 28 de noviembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Mapa oscuro e ícono de cada hostal (parte 8G)").
+**Actualizado:** 8 de diciembre de 2026.
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Correcciones de la revisión completa (parte 8H)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -53,6 +53,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte 8E** | **Reglas del hostal en la ficha y filtro de Wifi en Explorar** | 198 de pantalla, 55 contra el servidor, base completa; recorrido 23/23 | **Pendiente: tarea 7** |
 | **Parte 8F** | **Bienvenida la primera vez, con la confirmación de tener 18 años o más** | 205 de pantalla; recorridos 10/10 y 23/23 | **Pendiente: tarea 8** |
 | **Parte 8G** | **Explorar con el mapa primero: tu zona, punto azul, mapa oscuro, hostales cercanos con ícono de cama y precio, panel deslizable con la lista y "Buscar en esta zona"** | 212 de pantalla, 55 contra el servidor; recorridos 10/10 y 23/23 | **Pendiente: tarea 9** |
+| **Parte 8H** | **Correcciones de la revisión completa de la app: la campana se actualiza al pagar o cancelar, el mapa encuadra tu ubicación y los hostales cercanos, sin ubicación no se muestra una distancia inventada, Wifi en la tarjeta** | 214 de pantalla, 55 contra el servidor, 366 de la base; recorridos 10/10, 23/23, 10/10, 7/7 y recorrido completo 26/26 | **Pendiente: tarea 10** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -79,13 +80,13 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Mapa oscuro e ícono de cada hostal (parte 8G)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Correcciones de la revisión completa (parte 8H)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
 ## 5. Qué tienes que hacer
 
-Lee primero N-019 y N-018 en `MENSAJES-NUBE.md`. **Hay varias partes pendientes: hazlas en orden (tarea 1, 2, 3…) y sube un reporte por parte apenas termines cada una**, así la nube puede ir corrigiendo.
+Lee primero N-021, N-020, N-019 y N-018 en `MENSAJES-NUBE.md`. **Hay varias partes pendientes: hazlas en orden (tarea 1, 2, 3…) y sube un reporte por parte apenas termines cada una**, así la nube puede ir corrigiendo.
 
 ### Tarea 1: probar la parte 7E
 
@@ -101,7 +102,7 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+212 ~55` (incluye las partes siguientes). Contra el servidor: `+55` |
+| `flutter test` | `All tests passed!`, con `+214 ~55` (incluye las partes siguientes). Contra el servidor: `+55` |
 
 ### Tarea 2: parte 7F, capturas para las tiendas
 
@@ -134,6 +135,10 @@ Detalle: `docs/pruebas-locales/etapa-8f.md`. Reporte: `reportes/etapa-8f.md`, ca
 ### Tarea 9: probar la parte 8G (pedido del dueño)
 
 Detalle: `docs/pruebas-locales/etapa-8g.md`. Reporte: `reportes/etapa-8g.md`, capturas en `reportes/etapa-8g/`. **Desde esta parte, Explorar abre en el mapa**: en las pruebas de otras partes, la lista está en el panel de abajo o con el ícono de lista.
+
+### Tarea 10: probar la parte 8H
+
+Detalle: `docs/pruebas-locales/etapa-8h.md`. Reporte: `reportes/etapa-8h.md`, capturas en `reportes/etapa-8h/`. Puede ir en la misma sesión que la 8G: usa los mismos hostales.
 
 ### Parte 1D: en pausa
 

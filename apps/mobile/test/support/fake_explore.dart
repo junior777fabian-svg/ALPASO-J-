@@ -22,6 +22,8 @@ class FakeExploreServer implements ExploreRepository {
     int priceCents = 3000,
     bool available = true,
     String houseRules = '',
+    LatLng location = const LatLng(-12.1211, -77.0297),
+    int distanceMeters = 850,
   }) {
     results.add(
       LodgingResult(
@@ -29,8 +31,8 @@ class FakeExploreServer implements ExploreRepository {
         name: name,
         districtName: 'Miraflores',
         address: 'Av. Larco 123',
-        location: const LatLng(-12.1211, -77.0297),
-        distanceMeters: 850,
+        location: location,
+        distanceMeters: distanceMeters,
         minPriceCents: priceCents,
         availableRoomTypes: 1,
         hasJacuzzi: true,
@@ -42,7 +44,7 @@ class FakeExploreServer implements ExploreRepository {
       districtName: 'Miraflores',
       address: 'Av. Larco 123',
       addressReference: 'Frente al parque',
-      location: const LatLng(-12.1211, -77.0297),
+      location: location,
       hasParking: true,
       houseRules: houseRules,
       photoUrls: const ['http://fotos.invalid/fachada.jpg'],

@@ -4,6 +4,12 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-021 · 2026-12-08 · Revisión completa (parte 8H)
+**Tipo:** aviso
+**Estado:** abierto
+
+El dueño pidió revisar toda la app. Recorrí cada pantalla en el navegador y corregí lo que encontré en la parte 8H (tarea 10). En la parte 8G (tarea 9) ya vas a ver el mapa con el encuadre nuevo: si en la 8G solo ves un hostal con tu ubicación, anótalo, pero ya está corregido en la 8H.
+
 ## N-020 · 2026-11-29 · Bienvenida (parte 8F)
 **Tipo:** aviso
 **Estado:** abierto

@@ -594,7 +594,9 @@ class LodgingResultCard extends ConsumerWidget {
                     Text(result.name, style: theme.textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      query.districtId == null
+                      // Sin la ubicación del cliente, la distancia sería
+                      // desde el centro de Lima: no le dice nada.
+                      query.nearMe && query.districtId == null
                           ? '${result.districtName} · ${formatDistance(result.distanceMeters)}'
                           : result.districtName,
                       style: theme.textTheme.bodySmall,
@@ -606,11 +608,14 @@ class LodgingResultCard extends ConsumerWidget {
                         color: theme.colorScheme.primary,
                       ),
                     ),
-                    if (result.hasJacuzzi || result.hasParking)
+                    if (result.hasJacuzzi ||
+                        result.hasParking ||
+                        result.hasWifi)
                       Text(
                         [
                           if (result.hasJacuzzi) l10n.roomTypeJacuzzi,
                           if (result.hasParking) l10n.lodgingParkingLabel,
+                          if (result.hasWifi) l10n.lodgingWifiLabel,
                         ].join(' · '),
                         style: theme.textTheme.bodySmall,
                       ),

@@ -11,6 +11,7 @@ import 'package:alpaso/features/booking/domain/booking.dart';
 import 'package:alpaso/features/booking/presentation/booking_messages.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/notifications/data/notifications_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +70,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           .completeDemoPayment(session.paymentId, approved: approved);
       ref
         ..invalidate(myBookingsProvider)
-        ..invalidate(bookingProvider(widget.bookingId));
+        ..invalidate(bookingProvider(widget.bookingId))
+        // El servidor ya dejó el aviso: la campana lo muestra al instante.
+        ..invalidate(unreadNotificationsProvider)
+        ..invalidate(notificationsProvider);
       if (!mounted) return;
       switch (result) {
         case 'paid':
