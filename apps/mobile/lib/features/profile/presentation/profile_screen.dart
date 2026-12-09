@@ -6,6 +6,7 @@ import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
+import 'package:alpaso/features/app_status/data/app_version.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/domain/app_user.dart';
 import 'package:alpaso/features/auth/domain/auth_validators.dart';
@@ -29,6 +30,10 @@ class ProfileScreen extends ConsumerWidget {
     final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
     final user = ref.watch(authUserProvider);
+    final version = ref.watch(appVersionProvider).value;
+    final footnoteStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     final Widget content;
     if (!config.hasServer) {
@@ -59,21 +64,33 @@ class ProfileScreen extends ConsumerWidget {
           Expanded(child: content),
           // Dato de diagnóstico para quien prueba la demo. Un cliente real no
           // tiene por qué verlo, así que en producción no se muestra.
-          if (config.isDemo)
+          if (config.isDemo || version != null)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: Text(
-                [
-                  l10n.profileEnvironmentDemo,
-                  if (config.hasServer)
-                    l10n.profileServerConfigured
-                  else
-                    l10n.profileServerNotConfigured,
-                ].join(' · '),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
+              child: Column(
+                children: [
+                  if (config.isDemo)
+                    Text(
+                      [
+                        l10n.profileEnvironmentDemo,
+                        if (config.hasServer)
+                          l10n.profileServerConfigured
+                        else
+                          l10n.profileServerNotConfigured,
+                      ].join(' · '),
+                      style: footnoteStyle,
+                      textAlign: TextAlign.center,
+                    ),
+                  // La versión sí se ve en todas: es lo primero que se
+                  // pregunta cuando alguien reporta un problema.
+                  if (version != null)
+                    Text(
+                      l10n.profileVersion(version),
+                      key: const Key('profile-version'),
+                      style: footnoteStyle,
+                      textAlign: TextAlign.center,
+                    ),
+                ],
               ),
             ),
         ],

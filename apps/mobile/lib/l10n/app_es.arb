@@ -493,6 +493,11 @@
   "profileServerNotConfigured": "Sin servidor configurado",
   "profileServerConfigured": "Servidor configurado",
   "profileEnvironmentDemo": "Entorno: demo",
+  "profileVersion": "Versión {version}",
+  "@profileVersion": {
+    "description": "Pie del perfil: nombre y número de compilación instalados, por ejemplo 0.1.0 (154).",
+    "placeholders": {"version": {"type": "String"}}
+  },
   "businessTitle": "Modo negocio",
   "businessEmptyTitle": "Panel del hostal",
   "businessNoServerBody": "Esta versión de la app no está conectada a un servidor. El modo negocio funciona en el APK demo con servidor.",

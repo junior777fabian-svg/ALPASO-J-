@@ -3,6 +3,7 @@ import 'package:alpaso/features/explore/presentation/explore_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/my_bookings_screen.dart';
 import 'package:alpaso/features/profile/presentation/profile_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_app.dart';
@@ -81,6 +82,36 @@ void main() {
         findsOneWidget,
       );
     });
+
+    for (final (name, config) in [
+      ('demo', demoConfig),
+      ('tiendas', prodConfig),
+    ]) {
+      testWidgets('dice la versión instalada ($name)', (tester) async {
+        PackageInfo.setMockInitialValues(
+          appName: 'Al Paso',
+          packageName: 'pe.alpaso.app',
+          version: '0.1.0',
+          buildNumber: '154',
+          buildSignature: '',
+        );
+        addTearDown(
+          () => PackageInfo.setMockInitialValues(
+            appName: '',
+            packageName: '',
+            version: '',
+            buildNumber: '',
+            buildSignature: '',
+          ),
+        );
+
+        await tester.pumpAlPaso(config: config);
+        await tester.tap(tab('Perfil'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Versión 0.1.0 (154)'), findsOneWidget);
+      });
+    }
 
     testWidgets('en producción no muestra datos de diagnóstico', (
       tester,

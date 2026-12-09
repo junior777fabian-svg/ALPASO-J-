@@ -6,10 +6,12 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- Sin respaldo automático: la sesión y los códigos de ingreso no se
          copian a la nube ni a otro teléfono (parte 7C). -->
+    <!-- Nombre e ícono según la versión (parte 9H, app/build.gradle.kts):
+         "Al Paso" en la de tiendas y "Al Paso DEMO" en las demás. -->
     <application
-        android:label="Al Paso"
+        android:label="${appLabel}"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="${appIcon}"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules">
         <activity

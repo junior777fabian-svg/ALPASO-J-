@@ -9,6 +9,12 @@ name: Entorno demo
 #   Variables: SUPABASE_DEMO_PROJECT_REF, SUPABASE_DEMO_URL,
 #              SUPABASE_DEMO_PUBLISHABLE_KEY
 # Cómo conseguirlos: docs/ENTORNO-DEMO.md.
+#
+# Firma propia del APK (parte 9H, opcional hasta que el dueño cree la llave):
+#   Secretos:  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#              ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Cómo crearlos: docs/FIRMA-ANDROID.md. Sin ellos, el APK se firma con la
+# llave de depuración y se avisa.
 
 on:
   push:
@@ -130,6 +136,9 @@ jobs:
         working-directory: apps/mobile
     steps:
       - uses: actions/checkout@v7
+        with:
+          # El número de compilación es la cantidad de commits de main.
+          fetch-depth: 0
 
       - uses: actions/setup-java@v6
         with:
@@ -148,13 +157,49 @@ jobs:
           DEMO_KEY: ${{ vars.SUPABASE_DEMO_PUBLISHABLE_KEY }}
         run: node ../../tools/demo-app-config.cjs
 
+      - name: Firma propia
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || \
+             [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::warning::APK demo firmado con la llave de depuración: falta la firma propia. Ver docs/FIRMA-ANDROID.md."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/alpaso.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/alpaso.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
+            > android/key.properties
+          echo "SIGNED=1" >> "$GITHUB_ENV"
+
+      # Un solo APK para cualquier teléfono (procesadores de 32 y 64 bits),
+      # con el código ofuscado. Los símbolos quedan aparte: sirven para
+      # traducir los errores que llegan al panel (docs/FIRMA-ANDROID.md).
       - name: Compilar el APK demo
         run: |
+          build=$(git rev-list --count HEAD)
+          echo "BUILD=$build" >> "$GITHUB_ENV"
           flutter pub get
           flutter build apk --release \
+            --target-platform android-arm,android-arm64 \
+            --obfuscate --split-debug-info=build/symbols \
             --dart-define-from-file=config/demo-cloud.json \
-            --build-number=${{ github.run_number }}
+            --build-number="$build"
           cp build/app/outputs/flutter-apk/app-release.apk ../../al-paso-demo.apk
+
+      - name: Revisar el APK
+        run: |
+          bash ../../tools/apk-check.sh ../../al-paso-demo.apk \
+            pe.alpaso.app.demo "Al Paso DEMO" "$BUILD" | tee apk-check.log
+          {
+            echo "### APK demo, compilación $BUILD"
+            echo '```'
+            cat apk-check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -163,6 +208,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: al-paso-demo-simbolos-${{ env.BUILD }}
+          path: apps/mobile/build/symbols
+          if-no-files-found: error
+          retention-days: 90
+
       # Siempre el mismo enlace de descarga: la versión "demo" se reemplaza
       # con cada compilación.
       - name: Publicar en la página de descargas
@@ -170,8 +222,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="APK de demostración, compilado del commit ${GITHUB_SHA::7}.
+          firma="Firmado con la llave del proyecto: se instala encima de la versión anterior."
+          [ "${SIGNED:-}" = "1" ] || firma="Firmado con la llave de depuración: si el teléfono no deja instalarlo encima, desinstala primero Al Paso DEMO."
+          notes="APK de demostración, compilación $BUILD (commit ${GITHUB_SHA::7}). Se instala como Al Paso DEMO.
           Conectado al servidor demo. Los pagos y verificaciones son de prueba: no se cobra dinero real.
+          $firma
           Instrucciones: docs/ENTORNO-DEMO.md."
           if gh release view demo >/dev/null 2>&1; then
             gh release upload demo al-paso-demo.apk --clobber

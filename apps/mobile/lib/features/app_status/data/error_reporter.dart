@@ -23,7 +23,7 @@ class ServerErrorReporter implements ErrorReporter {
   void report(Object error, StackTrace? stack) {
     if (_sent.length >= maxPerSession) return;
     final message = scrubPersonalData(_describe(error));
-    final trace = scrubPersonalData(shortStack(stack));
+    final trace = scrubStack(shortStack(stack));
     if (message.isEmpty || !_sent.add('$message\n$trace')) return;
     unawaited(_safeSend(message, trace));
   }
@@ -45,13 +45,57 @@ class ServerErrorReporter implements ErrorReporter {
 /// Las primeras líneas de la pila, que dicen dónde pasó.
 String shortStack(StackTrace? stack, {int lines = 12}) {
   if (stack == null) return '';
-  return '$stack'
+  return stableStack('$stack')
       .split('\n')
       .map((line) => line.trimRight())
       .where((line) => line.isNotEmpty)
       .take(lines)
       .join('\n');
 }
+
+/// Línea de una pila de la app ofuscada: `#00 abs <dirección>` y, después,
+/// lo que no cambia entre aperturas (`virt` y el desplazamiento).
+final _addressFrame = RegExp(
+  r'^#(\d+) abs [0-9a-f]+((?: virt [0-9a-f]+)?(?: [A-Za-z_]\w*\+0x[0-9a-f]+)?)$',
+);
+
+/// Lo que sirve para traducir la pila: sistema, procesador, compilación y
+/// dónde la app esperaba una tarea.
+final _addressHeader = RegExp(
+  r"^(os: \w+ arch: \w+ comp: \w+ sim: \w+|build_id: '[0-9a-f]+'|<asynchronous suspension>)$",
+);
+
+/// El APK ofuscado (parte 9H) no tiene nombres en la pila sino direcciones,
+/// y algunas cambian cada vez que se abre la app (proceso, hilo y dónde se
+/// cargó). Se dejan solo las que no cambian, para que el mismo error se
+/// junte en una fila y se pueda traducir con `flutter symbolize` y los
+/// símbolos de esa compilación (docs/FIRMA-ANDROID.md).
+String stableStack(String stack) {
+  if (!stack.contains('build_id:')) return stack;
+  final kept = <String>[];
+  for (final raw in stack.split('\n')) {
+    final line = raw.trim();
+    final frame = _addressFrame.firstMatch(line);
+    if (frame != null) {
+      kept.add('#${frame[1]} abs 0${frame[2]}');
+    } else if (_addressHeader.hasMatch(line)) {
+      kept.add(line);
+    }
+  }
+  return kept.join('\n');
+}
+
+/// Limpia la pila como [scrubPersonalData], sin tocar las direcciones de una
+/// pila ofuscada: son solo números en hexadecimal y, cambiadas, ya no se
+/// podrían traducir.
+String scrubStack(String stack) => stack
+    .split('\n')
+    .map(
+      (line) => _addressFrame.hasMatch(line) || _addressHeader.hasMatch(line)
+          ? line
+          : scrubPersonalData(line),
+    )
+    .join('\n');
 
 /// Reemplaza lo que podría identificar a una persona o dar acceso:
 /// sesiones, correos, identificadores, teléfonos y códigos de reserva.
