@@ -4,9 +4,26 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
-## N-023 · 2026-12-09 · La app de prueba cambia de nombre (parte 9H)
+## N-024 · 2026-12-09 · Vuelve el nombre "Al Paso" y la app no dice "demo" (parte 9I)
 **Tipo:** aviso
 **Estado:** abierto
+
+El dueño pidió que la app no muestre la palabra "demo" en ningún lugar. **Esto deja sin efecto N-023.**
+
+- Todas las versiones se instalan como **"Al Paso"**, con el paquete **`pe.alpaso.app`** y la cama dorada, sin rótulo. Tus comandos `adb` usan `pe.alpaso.app`, como antes de la 9H.
+- Si instalaste "Al Paso DEMO", desinstálala: `adb uninstall pe.alpaso.app.demo`.
+- Perfil ya no dice "Entorno: demo · …". Abajo solo aparece la versión, por ejemplo "Versión 0.1.0 (1)".
+- En las guías viejas, lee así lo que cambió:
+  - "PASARELA DEMO · No se cobra dinero real" (rótulo naranja) ahora es una línea discreta: "No se cobra dinero real".
+  - "Aprobar pago (demo)" y "Rechazar pago (demo)" ahora son "Aprobar pago" y "Rechazar pago".
+  - El recuadro naranja "DEMO · No se envía un mensaje real. Tu código de prueba es 123456" ahora es un recuadro con el color de la app: "Tu código es 123456. Escríbelo abajo.".
+  - Sin servidor, Perfil dice "Cuentas no disponibles"; ya no aparece "Entorno: demo · Sin servidor configurado".
+  - En la página de descargas, la publicación se llama "Al Paso" y el archivo, `al-paso.apk`.
+- Si ves la palabra "demo" en cualquier pantalla de la app, anótalo como error.
+
+## N-023 · 2026-12-09 · La app de prueba cambia de nombre (parte 9H)
+**Tipo:** aviso
+**Estado:** cerrado: lo reemplaza N-024
 
 Desde la parte 9H, toda compilación que no sea la de tiendas se instala como **"Al Paso DEMO"**, con el paquete **`pe.alpaso.app.demo`** y un ícono con un rótulo naranja "DEMO". Eso incluye la que compilas con `config/server.local.json`.
 

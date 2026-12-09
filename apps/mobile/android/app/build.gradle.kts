@@ -20,9 +20,9 @@ val dartDefines: Map<String, String> =
         .filter { it.contains("=") }
         .associate { it.substringBefore("=") to it.substringAfter("=") }
 
-// La versión de tiendas (APP_ENV=prod) es "Al Paso", pe.alpaso.app. Todas las
-// demás son "Al Paso DEMO", pe.alpaso.app.demo, con su propio ícono: así las
-// dos conviven en el mismo teléfono y nadie confunde la demo con la real.
+// Todas las versiones se instalan igual: "Al Paso", pe.alpaso.app, con el
+// mismo ícono (pedido del dueño el 9 de diciembre de 2026). El entorno solo
+// cambia la firma exigida y cómo se empaquetan las librerías.
 val isProd = dartDefines["APP_ENV"] == "prod"
 
 // Firma propia (docs/FIRMA-ANDROID.md). android/key.properties y la llave
@@ -59,10 +59,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = if (isProd) "pe.alpaso.app" else "pe.alpaso.app.demo"
-        manifestPlaceholders["appLabel"] = if (isProd) "Al Paso" else "Al Paso DEMO"
-        manifestPlaceholders["appIcon"] =
-            if (isProd) "@mipmap/ic_launcher" else "@mipmap/ic_launcher_demo"
+        applicationId = "pe.alpaso.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

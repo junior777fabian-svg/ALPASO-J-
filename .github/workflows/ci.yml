@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   app:
-    name: App (análisis, pruebas y APK demo)
+    name: App (análisis, pruebas y APK de depuración)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -57,12 +57,12 @@ jobs:
       - name: Pruebas
         run: flutter test
 
-      - name: APK demo
+      - name: APK de depuración
         run: flutter build apk --debug --dart-define-from-file=config/demo.json
 
       - uses: actions/upload-artifact@v7
         with:
-          name: alpaso-demo-apk
+          name: alpaso-apk-depuracion
           path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -71,7 +71,7 @@ jobs:
   # crea y se descarta aquí mismo; la llave real del dueño solo la usa
   # demo.yml.
   apk:
-    name: APK firmado (variante, firma, permisos y tamaño)
+    name: APK firmado (nombre, firma, permisos y tamaño)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -105,7 +105,7 @@ jobs:
           printf 'storeFile=%s\nstorePassword=ci-solo-prueba\nkeyAlias=ci\nkeyPassword=ci-solo-prueba\n' \
             "$RUNNER_TEMP/ci.jks" > android/key.properties
 
-      - name: APK demo firmado y ofuscado
+      - name: APK firmado y ofuscado
         run: |
           build=$(git rev-list --count HEAD)
           echo "BUILD=$build" >> "$GITHUB_ENV"
@@ -119,9 +119,9 @@ jobs:
         run: |
           set -o pipefail
           bash ../../tools/apk-check.sh build/app/outputs/flutter-apk/app-release.apk \
-            pe.alpaso.app.demo "Al Paso DEMO" "$BUILD" "CN=Al Paso CI" | tee apk-check.log
+            pe.alpaso.app "Al Paso" "$BUILD" "CN=Al Paso CI" | tee apk-check.log
           {
-            echo "### APK demo, compilación $BUILD"
+            echo "### APK, compilación $BUILD"
             echo '```'
             cat apk-check.log
             echo '```'

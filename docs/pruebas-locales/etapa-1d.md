@@ -5,7 +5,7 @@
 
 ## Qué trae esta parte
 
-- La automatización `.github/workflows/demo.yml`. Aplica las migraciones al proyecto demo de Supabase, compila el APK demo conectado a ese servidor y lo publica como **"Al Paso DEMO"** en la página de descargas (Releases) del repositorio. También comprueba que la app compila para iPhone.
+- La automatización `.github/workflows/demo.yml`. Aplica las migraciones al proyecto demo de Supabase, compila el APK conectado a ese servidor y lo publica como **"Al Paso"** (`al-paso.apk`) en la página de descargas (Releases) del repositorio. Desde la parte 9I la app no muestra la palabra "demo" en ningún lugar. También comprueba que la app compila para iPhone.
 - `e2e/demo-check.cjs`, que revisa el servidor demo desde fuera sin crear datos.
 - La guía `docs/ENTORNO-DEMO.md`: cómo configura el dueño el proyecto demo y cómo se instala el APK.
 
@@ -13,7 +13,7 @@
 
 Esta parte depende de que el dueño haya hecho la "Configuración inicial" de `docs/ENTORNO-DEMO.md`.
 
-Revisa la página de descargas del repositorio en GitHub, en **Releases**. Si no existe **"Al Paso DEMO"**:
+Revisa la página de descargas del repositorio en GitHub, en **Releases**. Si no existe **"Al Paso"** con el archivo `al-paso.apk`:
 
 - No sigas con esta parte. Anota en `reportes/etapa-1d.md` "Entorno demo sin configurar".
 - Recuérdale al dueño, en tu resumen, que siga `docs/ENTORNO-DEMO.md`.
@@ -36,28 +36,29 @@ Si puedes abrir GitHub en el navegador: **Actions** → **Entorno demo** → la 
 
 - ¿Está configurado el entorno demo?
 - Servidor demo
-- APK demo
+- APK para descargar
 - iPhone
 
 Si alguno está en rojo, abre el trabajo y copia en el reporte el nombre del paso que falló y sus últimas 30 líneas, **sin datos personales ni llaves**.
 
-### 2. Instala el APK demo en el emulador o el teléfono
+### 2. Instala el APK en el emulador o el teléfono
 
-Descarga `al-paso-demo.apk` desde **Releases** → **Al Paso DEMO** en el navegador de la laptop. Luego:
+Descarga `al-paso.apk` desde **Releases** → **Al Paso** en el navegador de la laptop. Luego:
 
 ```
 adb uninstall pe.alpaso.app
-adb install <ruta-de-descargas>\al-paso-demo.apk
+adb uninstall pe.alpaso.app.demo
+adb install <ruta-de-descargas>\al-paso.apk
 adb shell monkey -p pe.alpaso.app -c android.intent.category.LAUNCHER 1
 ```
 
-El primer comando puede decir `Unknown package` si no estaba instalada; no es un error. Anota el tamaño del APK.
+Los dos primeros comandos pueden decir `Unknown package` si no estaba instalada; no es un error. Anota el tamaño del APK.
 
 ### 3. Registro real contra el servidor demo
 
 En la app:
 
-1. Perfil. Abajo debe decir "Entorno: demo · Servidor configurado".
+1. Perfil. Debe ofrecer **Iniciar sesión** y **Crear cuenta**, y abajo la versión, por ejemplo "Versión 0.1.0 (154)". No debe aparecer la palabra "demo".
 2. **Crear cuenta** con un nombre, un correo inventado `@example.test` y una contraseña de 8 caracteres o más. Marca la casilla de mayoría de edad.
 3. Debe abrir el perfil con el nombre, el correo y "Mayoría de edad confirmada". Guarda la captura en `reportes/etapa-1d/01-perfil-demo.png`, con el mismo método `screencap` de la parte 1C.
 4. Cierra la app del todo y ábrela: la sesión debe seguir.
@@ -83,7 +84,7 @@ Crea `reportes/etapa-1d.md`:
 |---|---|---|
 | ¿Está configurado? | | |
 | Servidor demo | | |
-| APK demo | | |
+| APK para descargar | | |
 | iPhone | | |
 
 ## App contra el servidor demo

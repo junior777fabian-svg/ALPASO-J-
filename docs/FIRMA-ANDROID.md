@@ -1,6 +1,6 @@
 # Al Paso — Firma del APK y versiones para Android
 
-**Estado:** implementado en la parte 9H. Falta que el dueño cree la llave (pasos 1 a 3).
+**Estado:** implementado en la parte 9H y ajustado en la 9I (un solo nombre, "Al Paso"). Falta que el dueño cree la llave (pasos 1 a 3).
 
 Esta guía explica tres cosas:
 - Cómo crear la llave que firma la app.
@@ -13,7 +13,7 @@ Esta guía explica tres cosas:
 
 Android solo instala una versión nueva encima de la anterior si las dos están firmadas con la **misma llave**.
 
-Hasta la parte 9G, el APK demo se firmaba con la llave de depuración, que cambia en cada computadora. Por eso cada APK nuevo obligaba a desinstalar el anterior, y los probadores perdían su sesión. Además, Google Play no acepta esa llave.
+Hasta la parte 9G, el APK de prueba se firmaba con la llave de depuración, que cambia en cada computadora. Por eso cada APK nuevo obligaba a desinstalar el anterior, y los probadores perdían su sesión. Además, Google Play no acepta esa llave.
 
 Con una llave propia:
 - Cada APK nuevo se instala encima del anterior y se conservan la sesión y los datos.
@@ -23,17 +23,19 @@ Con una llave propia:
 
 ## Qué cambió en la app
 
-| | Versión de tiendas | Versión demo |
+| | Versión de tiendas | Versión de prueba |
 |---|---|---|
 | Se compila con | `config/prod.json` (`APP_ENV=prod`) | `config/demo.json`, `config/server.local.json` o el entorno demo |
-| Nombre en el teléfono | Al Paso | **Al Paso DEMO** |
-| Paquete | `pe.alpaso.app` | `pe.alpaso.app.demo` |
-| Ícono | La cama dorada | La cama dorada con un rótulo naranja "DEMO" |
+| Nombre en el teléfono | Al Paso | Al Paso |
+| Paquete | `pe.alpaso.app` | `pe.alpaso.app` |
+| Ícono | La cama dorada | La cama dorada |
 | Sin llave propia | **No compila**: se detiene con "necesita la firma propia" | Se firma con la llave de depuración, como antes, y la automatización lo avisa |
 
-Las dos versiones conviven en el mismo teléfono.
+Las dos se instalan con el mismo nombre, ícono y paquete (pedido del dueño, 9 de diciembre de 2026). Por eso no pueden estar las dos a la vez en un mismo teléfono: la de tiendas reemplaza a la de prueba.
 
-En Android se elige sola, según `APP_ENV` (`apps/mobile/android/app/build.gradle.kts`). En iPhone falta hacer lo mismo, y eso necesita una Mac.
+La parte 9H había creado una versión "Al Paso DEMO" (`pe.alpaso.app.demo`) con ícono propio. Desde la 9I ya no existe. Si un teléfono la tiene instalada, desinstálala.
+
+Gradle lee `APP_ENV` (`apps/mobile/android/app/build.gradle.kts`) solo para exigir la firma propia en la versión de tiendas.
 
 ---
 
@@ -82,10 +84,10 @@ Para convertir el archivo a texto y copiarlo al portapapeles:
 Pégalo como valor de `ANDROID_KEYSTORE_BASE64`.
 
 Para comprobar, corre **Actions → Entorno demo → Run workflow**. Al terminar:
-- El trabajo "APK demo para descargar" ya no avisa "firmado con la llave de depuración".
+- El trabajo "APK para descargar" ya no avisa "firmado con la llave de depuración".
 - La página de descargas dice "Firmado con la llave del proyecto".
 
-Si en un teléfono ya había un Al Paso DEMO firmado con la llave de depuración, la primera versión con la llave nueva pide desinstalarlo una vez. Las siguientes se instalan encima.
+Si en un teléfono ya había un Al Paso firmado con la llave de depuración, la primera versión con la llave nueva pide desinstalarlo una vez. Las siguientes se instalan encima.
 
 ## 4. Usarla en la laptop (opcional)
 
@@ -115,7 +117,7 @@ update private.app_settings set value = '154' where key = 'min_app_build';
 
 ## El APK que se reparte
 
-`.github/workflows/demo.yml` compila un solo APK, `al-paso-demo.apk`:
+`.github/workflows/demo.yml` compila un solo APK, `al-paso.apk`:
 
 - **Pesa unos 25 MB** y **sirve en cualquier teléfono Android**, con procesador de 32 o de 64 bits. Se dejó fuera el tipo de procesador que solo usan los emuladores y algunas Chromebook.
 - **Un solo archivo** para que nadie tenga que elegir. Google Play arma después un paquete por teléfono.
@@ -143,7 +145,7 @@ build_id: '…'
 
 Para traducirla:
 
-1. En **Actions**, abre la corrida de "Entorno demo" de esa compilación y descarga `al-paso-demo-simbolos-<número>`. Se guarda 90 días.
+1. En **Actions**, abre la corrida de "Entorno demo" de esa compilación y descarga `al-paso-simbolos-<número>`. Se guarda 90 días.
 2. Copia la pila del panel a un archivo `error.txt`.
 3. Usa el archivo del mismo procesador que dice la línea `arch:` (`arm64` o `arm`):
 

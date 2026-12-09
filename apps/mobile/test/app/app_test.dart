@@ -70,16 +70,17 @@ void main() {
   });
 
   group('perfil', () {
-    testWidgets('en demo dice con qué entorno y servidor corre la app', (
-      tester,
-    ) async {
+    // Pedido del dueño (9 de diciembre de 2026): ninguna versión dice en qué
+    // entorno corre ni muestra la palabra "demo".
+    testWidgets('no dice en qué entorno corre la app', (tester) async {
       await tester.pumpAlPaso(config: demoConfig);
       await tester.tap(tab('Perfil'));
       await tester.pumpAndSettle();
 
+      expect(find.textContaining('Entorno'), findsNothing);
       expect(
-        find.text('Entorno: demo · Sin servidor configurado'),
-        findsOneWidget,
+        find.textContaining(RegExp(r'\bdemo\b', caseSensitive: false)),
+        findsNothing,
       );
     });
 

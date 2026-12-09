@@ -33,9 +33,6 @@ abstract final class AppColors {
   /// Estado "listo" o "en curso" (verde menta, legible sobre carbón).
   static const success = Color(0xFF5FD4A4);
 
-  /// Fondo del rótulo DEMO. No se usa para nada más.
-  static const demo = Color(0xFFD9480F);
-
   /// Degradado de las acciones principales y del ícono.
   static const goldGradient = [goldLight, gold];
 }

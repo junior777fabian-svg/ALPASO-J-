@@ -335,17 +335,32 @@ void main() {
     expect(parseSoles('abc'), isNull);
   });
 
-  testWidgets('Configuración dice si el servidor es demo o de producción', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await signIn(tester, FakeAdmin());
-    await go(tester, 'Configuración');
-    expect(find.text('Demo: no se mueve dinero real'), findsOneWidget);
-    expect(find.text('Pagos: demo · Código del celular: demo'), findsOneWidget);
-  });
+  testWidgets(
+    'Configuración dice si el servidor es de pruebas o de producción',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await signIn(tester, FakeAdmin());
+      await go(tester, 'Configuración');
+      expect(find.text('Pruebas: no se mueve dinero real'), findsOneWidget);
+      expect(
+        find.text('Pagos: simulados · Código del celular: en pantalla'),
+        findsOneWidget,
+      );
+      // La tabla de abajo muestra los valores tal como están guardados; el
+      // resumen de arriba no dice "demo".
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('settings-environment')),
+          matching: find.textContaining(
+            RegExp(r'\bdemo\b', caseSensitive: false),
+          ),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('Calificaciones: oculta un comentario con motivo', (
     tester,

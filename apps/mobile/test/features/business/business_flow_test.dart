@@ -72,7 +72,7 @@ void main() {
   testWidgets('sin servidor el modo negocio lo explica', (tester) async {
     await tester.pumpAlPaso(initialLocation: '/negocio');
     expect(find.byType(BusinessHomeScreen), findsOneWidget);
-    expect(find.textContaining('no está conectada a un servidor'), findsOne);
+    expect(find.textContaining('no está conectada al servidor'), findsOne);
     expect(find.text('Volver al modo cliente'), findsOneWidget);
   });
 

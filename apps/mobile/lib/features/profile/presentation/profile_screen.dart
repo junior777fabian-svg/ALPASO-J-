@@ -62,35 +62,17 @@ class ProfileScreen extends ConsumerWidget {
       body: Column(
         children: [
           Expanded(child: content),
-          // Dato de diagnóstico para quien prueba la demo. Un cliente real no
-          // tiene por qué verlo, así que en producción no se muestra.
-          if (config.isDemo || version != null)
+          // La versión instalada: es lo primero que se pregunta cuando alguien
+          // reporta un problema. El entorno no se muestra (pedido del dueño,
+          // 9 de diciembre de 2026).
+          if (version != null)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                children: [
-                  if (config.isDemo)
-                    Text(
-                      [
-                        l10n.profileEnvironmentDemo,
-                        if (config.hasServer)
-                          l10n.profileServerConfigured
-                        else
-                          l10n.profileServerNotConfigured,
-                      ].join(' · '),
-                      style: footnoteStyle,
-                      textAlign: TextAlign.center,
-                    ),
-                  // La versión sí se ve en todas: es lo primero que se
-                  // pregunta cuando alguien reporta un problema.
-                  if (version != null)
-                    Text(
-                      l10n.profileVersion(version),
-                      key: const Key('profile-version'),
-                      style: footnoteStyle,
-                      textAlign: TextAlign.center,
-                    ),
-                ],
+              child: Text(
+                l10n.profileVersion(version),
+                key: const Key('profile-version'),
+                style: footnoteStyle,
+                textAlign: TextAlign.center,
               ),
             ),
         ],

@@ -6,7 +6,7 @@
   "tabProfile": "Perfil",
   "exploreTitle": "Explorar",
   "exploreEmptyTitle": "Aquí verás los hostales cercanos",
-  "exploreNoServerBody": "Esta versión de la app no está conectada a un servidor. La búsqueda funciona en el APK demo con servidor.",
+  "exploreNoServerBody": "Esta versión de la app todavía no está conectada al servidor, así que no puede buscar hostales.",
   "exploreNearMe": "Cerca de mí",
   "exploreNoLocation": "Tu teléfono no nos dio tu ubicación a tiempo. Inténtalo otra vez o elige un distrito en Filtros.",
   "exploreLocationOff": "La ubicación de tu teléfono está apagada. Actívala o elige un distrito en Filtros.",
@@ -178,7 +178,7 @@
   "paymentTitle": "Pago",
   "paymentErrorTitle": "No se pudo abrir el pago",
   "paymentGoToBookings": "Ir a Mis reservas",
-  "paymentDemoLabel": "PASARELA DEMO · No se cobra dinero real",
+  "paymentDemoLabel": "No se cobra dinero real",
   "paymentAmount": "Monto a pagar",
   "paymentHoldRemaining": "El cuarto sigue separado {time} más",
   "@paymentHoldRemaining": {
@@ -188,8 +188,8 @@
       }
     }
   },
-  "paymentDemoApprove": "Aprobar pago (demo)",
-  "paymentDemoReject": "Rechazar pago (demo)",
+  "paymentDemoApprove": "Aprobar pago",
+  "paymentDemoReject": "Rechazar pago",
   "paymentRejected": "El pago fue rechazado. Puedes intentarlo otra vez mientras el cuarto siga separado.",
   "paymentRetry": "Intentar otra vez",
   "paymentLateRefunded": "El pago llegó cuando la reserva ya había vencido. Te devolvimos el monto completo.",
@@ -428,7 +428,7 @@
   "profileEmptyTitle": "Tu cuenta",
   "profileSignedOutBody": "Inicia sesión o crea tu cuenta para reservar y ver tus reservas.",
   "profileNoServerTitle": "Cuentas no disponibles",
-  "profileNoServerBody": "Esta versión de la app no está conectada a un servidor. Las cuentas funcionan en el APK demo con servidor.",
+  "profileNoServerBody": "Esta versión de la app todavía no está conectada al servidor, así que no puedes entrar a tu cuenta.",
   "profileSignInAction": "Iniciar sesión",
   "profileSignUpAction": "Crear cuenta",
   "profileSignOutAction": "Cerrar sesión",
@@ -490,9 +490,6 @@
   "authErrorBlocked": "Esta cuenta está bloqueada.",
   "authErrorUnknown": "Algo salió mal. Vuelve a intentarlo.",
   "profileBusinessModeAction": "Ir al modo negocio",
-  "profileServerNotConfigured": "Sin servidor configurado",
-  "profileServerConfigured": "Servidor configurado",
-  "profileEnvironmentDemo": "Entorno: demo",
   "profileVersion": "Versión {version}",
   "@profileVersion": {
     "description": "Pie del perfil: nombre y número de compilación instalados, por ejemplo 0.1.0 (154).",
@@ -500,7 +497,7 @@
   },
   "businessTitle": "Modo negocio",
   "businessEmptyTitle": "Panel del hostal",
-  "businessNoServerBody": "Esta versión de la app no está conectada a un servidor. El modo negocio funciona en el APK demo con servidor.",
+  "businessNoServerBody": "Esta versión de la app todavía no está conectada al servidor, así que el modo negocio no está disponible.",
   "businessSignInBody": "Inicia sesión para registrar tu hostal o administrar el que ya tienes.",
   "businessNoLodgingsBody": "Registra tu hostal: datos, ubicación, cuartos y precios. Lo revisamos antes de publicarlo.",
   "businessRegisterAction": "Registrar mi hostal",
@@ -764,7 +761,7 @@
   "phoneHelp": "Te enviamos un código por mensaje. Solo se pide antes de tu primera reserva.",
   "phoneLabel": "Celular",
   "phoneSendCode": "Enviar código",
-  "phoneDemoCode": "DEMO · No se envía un mensaje real. Tu código de prueba es {code}",
+  "phoneDemoCode": "Tu código es {code}. Escríbelo abajo.",
   "@phoneDemoCode": {
     "placeholders": {
       "code": {

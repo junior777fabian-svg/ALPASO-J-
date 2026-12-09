@@ -70,7 +70,7 @@ Ordenadas por importancia para un piloto con hostales reales.
 | # | Qué | Parte propuesta |
 |---|---|---|
 | T1 | Registro de errores. Sin él, un error en el teléfono de un probador no llega a nadie. Se hizo un registro propio en el servidor, sin cuenta externa: los errores llegan sin datos personales al panel ("Errores de la app"). Sentry queda como opción si hace falta más detalle | 9E (implementada) |
-| T2 | Variante "Al Paso DEMO" con nombre e ícono propios, para que conviva en el teléfono con la versión de tiendas: `pe.alpaso.app.demo`, con rótulo naranja "DEMO" en el ícono. En Android se elige sola según `APP_ENV`; en iPhone falta, y necesita una Mac | 9H (implementada en Android) |
+| T2 | Variante "Al Paso DEMO" con nombre e ícono propios (`pe.alpaso.app.demo`). Se hizo en la 9H y se quitó en la 9I por pedido del dueño: todas las versiones se instalan como "Al Paso", `pe.alpaso.app`, sin la palabra "demo" en ningún lugar | 9H, retirada en la 9I |
 | T3 | APK más liviano y código ofuscado. Se decidió **un solo APK** para 32 y 64 bits, sin la variante de emuladores, con librerías comprimidas y código ofuscado. Así nadie tiene que elegir qué archivo bajar. Google Play arma después un paquete por teléfono. El registro de errores (9E) quita de la pila lo que cambia en cada apertura, para que se pueda traducir con los símbolos de esa compilación | 9H (implementada) |
 | T4 | Revisar los permisos y la ficha de "Seguridad de los datos" de Google Play. La automatización falla si el APK pide un permiso fuera de la lista (internet, ubicación, cámara y estado de la red). La ficha incluye el registro de errores, las calificaciones, las consultas de Ayuda y las métricas que el lector de QR de Google envía a Google | 9H (implementada) |
 | T5 | Probar en un teléfono chico y uno grande de verdad, con datos móviles lentos | Agente local |
@@ -84,7 +84,7 @@ Ordenadas por importancia para un piloto con hostales reales.
 | Configurar el servidor demo (`docs/ENTORNO-DEMO.md`) | B1: que el APK funcione fuera de la laptop | Ninguno |
 | Ponerse al día con el agente local: enviarle `TRASPASO.md` y "trae los cambios" | B2 | Ninguno |
 | Crear la llave de firma con `docs/FIRMA-ANDROID.md` (unos 10 minutos) | B3 | Ninguno |
-| Crear el proyecto de Firebase, con dos apps de Android: `pe.alpaso.app` (tiendas) y `pe.alpaso.app.demo` (demo, desde la parte 9H) | F4 (push) y F11 (Google) | Ninguno |
+| Crear el proyecto de Firebase, con la app de Android `pe.alpaso.app` | F4 (push) y F11 (Google) | Ninguno |
 | Cuenta gratuita de Sentry (opcional: la 9E ya trae un registro propio) | T1 | Ninguno |
 | De 3 a 5 hostales piloto con fotos reales | Probar con clientes reales | Ninguno |
 | Revisión legal de los borradores de términos, privacidad y reclamaciones | Antes de cualquier cliente real | Por definir |

@@ -64,7 +64,7 @@ Si trabajas desde `P:`, agrega `--android-project-arg=kotlin.incremental=false`.
 Instala el APK de depuración contra `10.0.2.2`, como siempre.
 
 1. **Explorar con fotos:** si tu hostal de prueba tiene fotos, abre Explorar y la ficha del hostal, desliza la galería varias veces y anota si se siente fluido o se traba.
-2. **Uso de memoria (opcional):** con la app abierta en la ficha del hostal, `adb shell dumpsys meminfo pe.alpaso.app.demo | findstr /i "TOTAL"`. Anota el número.
+2. **Uso de memoria (opcional):** con la app abierta en la ficha del hostal, `adb shell dumpsys meminfo pe.alpaso.app | findstr /i "TOTAL"`. Anota el número.
 
 ### 5. Reporte
 

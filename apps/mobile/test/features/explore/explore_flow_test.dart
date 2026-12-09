@@ -30,7 +30,7 @@ void main() {
   testWidgets('sin servidor, Explorar lo explica', (tester) async {
     await tester.pumpAlPaso();
     expect(find.text('Aquí verás los hostales cercanos'), findsOneWidget);
-    expect(find.textContaining('no está conectada a un servidor'), findsOne);
+    expect(find.textContaining('no está conectada al servidor'), findsOne);
   });
 
   testWidgets('sin cuenta, busca y muestra el hostal con su precio', (

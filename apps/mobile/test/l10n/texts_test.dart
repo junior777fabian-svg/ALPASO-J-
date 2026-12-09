@@ -14,26 +14,16 @@ void main() {
         e.key: e.value! as String,
   };
 
-  test('solo los textos de la versión de prueba hablan de "demo"', () {
-    // Se ven solo en el entorno demo o sin servidor; la app de tiendas exige
-    // servidor y no muestra conectores demo.
-    const demoOnly = {
-      'paymentDemoLabel',
-      'paymentDemoApprove',
-      'paymentDemoReject',
-      'phoneDemoCode',
-      'profileEnvironmentDemo',
-      'exploreNoServerBody',
-      'profileNoServerBody',
-      'businessNoServerBody',
-    };
+  test('ningún texto dice "demo"', () {
+    // Pedido del dueño (9 de diciembre de 2026): la app no muestra la palabra
+    // "demo" en ninguna versión. Lo simulado se aclara sin ella ("No se cobra
+    // dinero real").
     final mentions = texts.entries
         .where(
           (e) => RegExp(r'\bdemo\b', caseSensitive: false).hasMatch(e.value),
         )
-        .map((e) => e.key)
-        .toSet();
-    expect(mentions.difference(demoOnly), isEmpty);
+        .map((e) => e.key);
+    expect(mentions, isEmpty);
   });
 
   test('sin espacios dobles ni espacios al borde', () {

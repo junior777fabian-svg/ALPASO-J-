@@ -8,8 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// C1. Verificar el celular antes de la primera reserva. Con el conector
-/// demo, el código se muestra en pantalla con el rótulo DEMO.
+/// C1. Verificar el celular antes de la primera reserva. Mientras no haya
+/// servicio de mensajes, el servidor devuelve el código y se muestra aquí, sin
+/// la palabra "demo" (pedido del dueño, 9 de diciembre de 2026).
 class PhoneVerificationScreen extends ConsumerStatefulWidget {
   const PhoneVerificationScreen({super.key});
 
@@ -82,6 +83,7 @@ class _PhoneVerificationScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.phoneTitle)),
       body: SafeArea(
@@ -116,15 +118,28 @@ class _PhoneVerificationScreenState
                     key: const Key('phone-demo-code'),
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: Colors.deepOrange.shade700,
+                      color: theme.colorScheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      l10n.phoneDemoCode(_demoCode!),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.4),
                       ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.sms_outlined,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            l10n.phoneDemoCode(_demoCode!),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 const SizedBox(height: AppSpacing.md),

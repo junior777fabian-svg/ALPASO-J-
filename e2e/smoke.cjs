@@ -66,11 +66,9 @@ async function step(name, fn) {
     await shot('02-reservas');
   });
 
-  await step('pestaña Perfil muestra el entorno', async () => {
+  await step('pestaña Perfil sin servidor avisa que no hay cuentas', async () => {
     await tab('Perfil').click();
-    await text('Entorno: demo · Sin servidor configurado').waitFor({
-      timeout: 15000,
-    });
+    await text('Cuentas no disponibles').waitFor({ timeout: 15000 });
     await shot('03-perfil');
   });
 

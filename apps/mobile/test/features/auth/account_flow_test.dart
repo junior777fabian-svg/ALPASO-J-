@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Iniciar sesión'), findsOneWidget);
     expect(find.text('Crear cuenta'), findsOneWidget);
     expect(find.text('Ir al modo negocio'), findsOneWidget);
-    expect(find.text('Entorno: demo · Servidor configurado'), findsOneWidget);
+    expect(find.textContaining('Entorno'), findsNothing);
   });
 
   group('registro', () {

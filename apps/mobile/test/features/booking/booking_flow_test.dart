@@ -109,9 +109,10 @@ void main() {
     await tapKey(tester, 'auth-submit');
     expect(find.byType(PaymentScreen), findsOneWidget);
     expect(find.byKey(const Key('demo-gateway-label')), findsOneWidget);
+    expect(find.text('No se cobra dinero real'), findsOneWidget);
     expect(
-      find.text('PASARELA DEMO · No se cobra dinero real'),
-      findsOneWidget,
+      find.textContaining(RegExp(r'\bdemo\b', caseSensitive: false)),
+      findsNothing,
     );
     expect(find.text('S/ 53.00'), findsOneWidget);
 

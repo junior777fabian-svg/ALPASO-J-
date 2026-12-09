@@ -284,6 +284,14 @@ class _Overview extends StatelessWidget {
   }
 }
 
+/// Nombre del conector para el panel: el simulado se describe sin la palabra
+/// "demo", que es solo su nombre interno.
+String _providerLabel(Object? provider, String simulated) => switch (provider) {
+  null => '?',
+  'demo' => simulated,
+  _ => '$provider',
+};
+
 /// A6. Configuración pública, de solo lectura. Cambiarla se hace con una
 /// migración, para que quede en el historial del repositorio.
 class _Settings extends StatelessWidget {
@@ -306,14 +314,17 @@ class _Settings extends StatelessWidget {
                     ? Icons.verified_outlined
                     : Icons.science_outlined,
               ),
+              // Sin la palabra "demo" (pedido del dueño, 9 de diciembre de
+              // 2026).
               title: Text(
                 data['environment'] == 'production'
                     ? 'Producción: dinero real'
-                    : 'Demo: no se mueve dinero real',
+                    : 'Pruebas: no se mueve dinero real',
               ),
               subtitle: Text(
-                'Pagos: ${data['payments_provider'] ?? '?'} · '
-                'Código del celular: ${data['otp_provider'] ?? '?'}',
+                'Pagos: ${_providerLabel(data['payments_provider'], 'simulados')} · '
+                'Código del celular: '
+                '${_providerLabel(data['otp_provider'], 'en pantalla')}',
               ),
             ),
           ),

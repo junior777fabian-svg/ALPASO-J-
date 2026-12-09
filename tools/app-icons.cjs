@@ -15,8 +15,8 @@ const CHAR = '#111111';
 // colchón con dos franjas y patas. Es el estilo de la imagen que eligió el
 // dueño (la cama rellena dentro de un marco parecía un auto). Centrada en
 // (512, 515) a escala 1.
-function bed(scale, centerY = 512) {
-  return `<g transform="translate(512 ${centerY}) scale(${scale}) translate(-512 -515)"
+function bed(scale) {
+  return `<g transform="translate(512 512) scale(${scale}) translate(-512 -515)"
       fill="none" stroke="url(#oro)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
     <path d="M285 500 V385 Q285 340 330 340 H700 Q745 340 745 385 V500"/>
     <path d="M335 505 V448 Q335 420 363 420 H462 Q490 420 490 448 V505"/>
@@ -42,35 +42,12 @@ const full = bed(1.12);
 // (66 de 108 dp), porque cada teléfono lo recorta con otra forma.
 const foreground = bed(0.86);
 
-// Variante "Al Paso DEMO" (parte 9H): la misma cama, un poco más arriba, y un
-// rótulo naranja "DEMO" como el de la pasarela demo. Todo dentro de la zona
-// segura del ícono adaptable (círculo de 66 de 108 dp).
-const DEMO = '#D9480F';
-const PEARL = '#F5F0E8';
-const demoBadge = `<g>
-    <rect x="347" y="600" width="330" height="104" rx="52" fill="${DEMO}"/>
-    <text x="512" y="653" text-anchor="middle" dominant-baseline="central"
-      font-family="Bricolage Grotesque" font-weight="800" font-size="80"
-      letter-spacing="6" fill="${PEARL}">DEMO</text>
-  </g>`;
-const demoForeground = `${bed(0.7, 442)}${demoBadge}`;
-const demoFull = `<g transform="translate(512 512) scale(1.3) translate(-512 -512)">${demoForeground}</g>`;
-
 const designs = {
   'icono-completo': svg(full, true),
   'icono-adaptable-primer-plano': svg(foreground, false),
   'icono-adaptable-mascara': svg(foreground, true),
   'arranque': svg(full, false),
-  'icono-demo-completo': svg(demoFull, true),
-  'icono-demo-adaptable-primer-plano': svg(demoForeground, false),
 };
-
-// La letra de los títulos de la app viaja dentro del dibujo al generarlo, así
-// "DEMO" se ve igual en cualquier computadora.
-const fontFace = `@font-face{font-family:'Bricolage Grotesque';font-weight:800;src:url(data:font/ttf;base64,${fs
-  .readFileSync(path.resolve(__dirname, '../apps/mobile/assets/fonts/BricolageGrotesque-ExtraBold.ttf'))
-  .toString('base64')}) format('truetype');}`;
-const withFont = (design) => design.replace('<defs>', `<defs><style>${fontFace}</style>`);
 
 const root = path.resolve(__dirname, '..');
 const app = path.join(root, 'apps/mobile');
@@ -83,8 +60,6 @@ for (const [d, k] of Object.entries(android)) {
   targets.push(['icono-completo', 48 * k, `android/app/src/main/res/mipmap-${d}/ic_launcher.png`, false]);
   targets.push(['icono-adaptable-primer-plano', 108 * k, `android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png`, true]);
   targets.push(['arranque', 160 * k, `android/app/src/main/res/drawable-${d}/splash_logo.png`, true]);
-  targets.push(['icono-demo-completo', 48 * k, `android/app/src/main/res/mipmap-${d}/ic_launcher_demo.png`, false]);
-  targets.push(['icono-demo-adaptable-primer-plano', 108 * k, `android/app/src/main/res/mipmap-${d}/ic_launcher_demo_foreground.png`, true]);
 }
 const iosDir = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
 const contents = JSON.parse(fs.readFileSync(out(`${iosDir}/Contents.json`), 'utf8'));
@@ -115,7 +90,7 @@ targets.push(['icono-completo', 32, 'web/favicon.png', false]);
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   for (const [name, size, file, transparent] of targets) {
     await page.setViewportSize({ width: size, height: size });
-    const data = Buffer.from(withFont(designs[name])).toString('base64');
+    const data = Buffer.from(designs[name]).toString('base64');
     await page.setContent(
       `<html><body style="margin:0;background:${transparent ? 'transparent' : CHAR}">` +
         `<img src="data:image/svg+xml;base64,${data}" style="display:block;width:${size}px;height:${size}px"></body></html>`,

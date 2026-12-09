@@ -143,14 +143,14 @@ Las 6 propuestas y su texto (`docs/tiendas/capturas/`):
 **Falta para las capturas finales:**
 - **Fotos reales de un hostal del piloto, con su permiso [dueño].** Las capturas no pueden usar fotos de internet ni presentar como real un hostal inventado.
 - Tomarlas en el emulador, que muestra el mapa. Desde la nube el mapa no carga.
-- La pasarela demo no sale en ninguna captura: lleva el rótulo "PASARELA DEMO".
+- La pasarela de pago simulada no sale en ninguna captura: dice "No se cobra dinero real".
 
 ## 6. Lista antes de enviar (etapa 9)
 
 - [ ] Cuenta de Google Play (US$ 25) y de Apple Developer (US$ 99 al año) **[dueño]**
 - [ ] Dominio con las páginas legales publicadas y revisadas por un abogado **[dueño]**
 - [ ] Correo de soporte de la empresa **[dueño]**
-- [ ] Conectores reales de pago y SMS (etapa 8). La versión de tiendas no muestra la pasarela demo
+- [ ] Conectores reales de pago y SMS (etapa 8). La versión de tiendas no muestra la pasarela simulada
 - [ ] Fotos reales del piloto para las capturas **[dueño]**
 - [ ] Prueba cerrada de Google Play: 12 o más personas durante 14 días, si la cuenta es personal y nueva (verificar la regla vigente)
 - [ ] Ícono de 512 (Google Play) y de 1024 (App Store): ya están en `docs/marca/`

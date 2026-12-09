@@ -74,7 +74,7 @@ En la nube el navegador no muestra la velocidad real de las animaciones. **Lo im
 
 Compila e instala la app contra `10.0.2.2`, con un hostal publicado con cuartos libres.
 
-1. **Bienvenida:** borra los datos de la app (`adb shell pm clear pe.alpaso.app.demo`) y ábrela. Esperado: la cama dorada se dibuja sola, aparecen el título "Al Paso" y los 3 puntos uno tras otro. Captura `reportes/etapa-9a/01-bienvenida.png`. Anota si la animación se ve fluida.
+1. **Bienvenida:** borra los datos de la app (`adb shell pm clear pe.alpaso.app`) y ábrela. Esperado: la cama dorada se dibuja sola, aparecen el título "Al Paso" y los 3 puntos uno tras otro. Captura `reportes/etapa-9a/01-bienvenida.png`. Anota si la animación se ve fluida.
 2. **Letras:** en Explorar y en la ficha de un hostal, anota si los títulos, precios y textos se leen bien, y si alguno se corta.
 3. **Mapa:** al abrir, los pines caen con un rebote y el punto azul suelta ondas 3 veces. Toca un pin: crece y sube la tarjeta del hostal. Captura `02-mapa.png`.
 4. **Lista:** con el ícono de lista, las tarjetas entran una tras otra. Cada una tiene foto o cama, nombre, precio en oro y etiquetas (Jacuzzi, Cochera, Wifi). Captura `03-lista.png`.

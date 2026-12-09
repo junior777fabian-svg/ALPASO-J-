@@ -318,23 +318,30 @@ const offlineTiles = (context) =>
     await shot('11-reservar');
   });
 
-  await step('la primera vez verifica su celular con el código demo', async () => {
+  await step('la primera vez verifica su celular con el código en pantalla', async () => {
     await tap(button('Verificar celular'));
     const number = `9${String(run).slice(-8)}`;
     await fill('Celular', number);
     await tap(button('Enviar código'));
-    await shows('DEMO · No se envía un mensaje real').waitFor({ timeout: 20000 });
-    await shot('11b-celular-demo');
+    await shows('Tu código es 123456. Escríbelo abajo.').waitFor({ timeout: 20000 });
+    await shot('11b-celular-codigo');
     await fill('Código de 6 dígitos', '123456');
     await tap(button('Verificar'));
     await button('Confirmar y pagar').waitFor({ timeout: 20000 });
     await tap(button('Confirmar y pagar'));
   });
 
-  await step('paga en la pasarela demo, rotulada', async () => {
-    await shows('PASARELA DEMO').waitFor({ timeout: 20000 });
-    await shot('12-pasarela-demo');
-    await tap(button('Aprobar pago (demo)'));
+  await step('paga en la pasarela simulada, que avisa que no cobra', async () => {
+    await shows('No se cobra dinero real').waitFor({ timeout: 20000 });
+    // Pedido del dueño (9 de diciembre de 2026): la palabra "demo" no se ve.
+    const words = await page.evaluate(() =>
+      [...document.querySelectorAll('flt-semantics')]
+        .map((e) => `${e.getAttribute('aria-label') ?? ''} ${e.textContent ?? ''}`)
+        .join(' '),
+    );
+    if (/\bdemo\b/i.test(words)) throw new Error('la pantalla dice "demo"');
+    await shot('12-pasarela');
+    await tap(button('Aprobar pago'));
     await shows('Confirmada').waitFor({ timeout: 20000 });
     await shows('Muestra este código o el QR en recepción.').waitFor({ timeout: 5000 });
     await shot('13-codigo');
@@ -358,7 +365,7 @@ const offlineTiles = (context) =>
     await tap(button('Reservar'));
     await shows('Total').waitFor({ timeout: 20000 });
     await tap(button('Confirmar y pagar'));
-    await tap(button('Aprobar pago (demo)'));
+    await tap(button('Aprobar pago'));
     await shows('Confirmada').waitFor({ timeout: 20000 });
     const code = page.getByText(/^[ACDEFGHJKMNPQRTUVWXY34679]{6}$/).first();
     await code.waitFor({ timeout: 10000 });

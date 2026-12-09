@@ -43,7 +43,7 @@ void main() {
 
   group('APK ofuscado', () {
     // Pila real de una app compilada con --obfuscate --split-debug-info,
-    // como el APK demo desde la parte 9H.
+    // como el APK que se reparte desde la parte 9H.
     String trace({required int pid, required String base}) => [
       '*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***',
       'pid: $pid, tid: ${pid + 1}, name 1.ui',

@@ -5,7 +5,7 @@ El entorno demo es un servidor de Supabase en la nube, gratuito, para probar la 
 | Trabajo | Qué hace |
 |---|---|
 | Servidor demo | Aplica las migraciones de `supabase/migrations/`, deja las cuentas sin correo de confirmación y comprueba el servidor desde fuera (`e2e/demo-check.cjs`) |
-| APK demo | Compila el APK conectado al servidor demo, lo revisa (`tools/apk-check.sh`) y lo publica en la página de descargas del repositorio, versión **"Al Paso DEMO"**. Si existe la llave del proyecto (`docs/FIRMA-ANDROID.md`), lo firma con ella |
+| APK para descargar | Compila el APK conectado al servidor demo, lo revisa (`tools/apk-check.sh`) y lo publica en la página de descargas del repositorio, publicación **"Al Paso"** (`al-paso.apk`). Si existe la llave del proyecto (`docs/FIRMA-ANDROID.md`), lo firma con ella |
 | iPhone | Comprueba que la app compila para iPhone, sin firmar, y deja la versión para el simulador de una Mac |
 
 Corre sola cuando cambian la app o las migraciones en `main`, y también a mano desde la pestaña **Actions** → **Entorno demo** → **Run workflow**.
@@ -68,14 +68,14 @@ Tarda unos 15 minutos. Al terminar deben quedar en verde los cuatro trabajos. Av
 
 ---
 
-## Descargar e instalar el APK demo en Android
+## Descargar e instalar el APK en Android
 
-1. En el teléfono, abre la página del repositorio en GitHub → **Releases** → **Al Paso DEMO** → `al-paso-demo.apk`. Si el repositorio es privado, tienes que haber iniciado sesión en GitHub en el navegador del teléfono.
+1. En el teléfono, abre la página del repositorio en GitHub → **Releases** → **Al Paso** → `al-paso.apk`. Si el repositorio es privado, tienes que haber iniciado sesión en GitHub en el navegador del teléfono.
 2. Android pedirá permiso para instalar apps de esta fuente: acéptalo solo para el navegador.
-3. Se instala como **"Al Paso DEMO"**, con el ícono de la cama y un rótulo naranja "DEMO". Sirve en cualquier teléfono Android, de 32 o de 64 bits.
-4. Abre la app. En Perfil debe decir "Entorno: demo · Servidor configurado" y la versión, por ejemplo "Versión 0.1.0 (154)".
+3. Se instala como **"Al Paso"**, con el ícono de la cama dorada. Sirve en cualquier teléfono Android, de 32 o de 64 bits.
+4. Abre la app. Al pie de Perfil debe aparecer la versión, por ejemplo "Versión 0.1.0 (154)". La app no muestra la palabra "demo" en ningún lugar (pedido del dueño); lo simulado se nota en el pago, que dice "No se cobra dinero real", y en el código del celular, que aparece en pantalla.
 
-Si tienes una app "Al Paso" de antes de la parte 9H, desinstálala. Desde esa parte, la demo se instala con otro nombre y otro paquete (`pe.alpaso.app.demo`).
+Si tienes instalada "Al Paso DEMO" (de la parte 9H), desinstálala: esa versión ya no existe.
 
 **Firma:** mientras el dueño no cree la llave del proyecto (`docs/FIRMA-ANDROID.md`), el APK se firma con la llave de depuración. Así, cada versión nueva puede pedir desinstalar la anterior. Con la llave del proyecto, cada versión se instala encima y conserva la sesión. La página de descargas dice cuál de las dos firmas tiene cada versión.
 
