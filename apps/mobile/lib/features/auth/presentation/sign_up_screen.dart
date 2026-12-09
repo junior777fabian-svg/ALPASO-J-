@@ -127,6 +127,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   PasswordField(
                     controller: _password,
                     showHelp: true,
+                    isNewPassword: true,
                     validator: (value) =>
                         AuthValidators.isValidPassword(value ?? '')
                         ? null

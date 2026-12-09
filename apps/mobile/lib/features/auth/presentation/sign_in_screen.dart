@@ -93,7 +93,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         ? l10n.authErrorPasswordRequired
                         : null,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      key: const Key('auth-forgot'),
+                      onPressed: _busy
+                          ? null
+                          : () => context.push(
+                              AppRoutes.resetPassword,
+                              extra: _email.text.trim(),
+                            ),
+                      child: Text(l10n.authForgotPassword),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   if (_error != null) ...[
                     FormErrorBox(message: _error!),
                     const SizedBox(height: AppSpacing.md),

@@ -21,6 +21,8 @@ String authFailureMessage(AppLocalizations l10n, Object error) {
     AuthFailureReason.invalidPhone => l10n.phoneErrorInvalid,
     AuthFailureReason.phoneInUse => l10n.phoneErrorInUse,
     AuthFailureReason.wrongCode => l10n.phoneErrorWrongCode,
+    AuthFailureReason.wrongCurrentPassword => l10n.passwordErrorWrongCurrent,
+    AuthFailureReason.samePassword => l10n.passwordErrorSame,
     AuthFailureReason.unknown => l10n.authErrorUnknown,
   };
 }

@@ -29,6 +29,34 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Envía al correo un código de 6 dígitos para crear una contraseña nueva
+  /// (parte 9B). El servidor responde igual aunque no exista la cuenta, para
+  /// no revelar qué correos están registrados.
+  Future<void> sendPasswordResetCode(String email);
+
+  /// Comprueba el código del correo y abre la sesión de esa cuenta. Después
+  /// se llama a [setNewPassword], sin pedir la contraseña anterior.
+  ///
+  /// Lanza [AuthFailure] con `wrongCode` si el código no es el correcto o
+  /// venció.
+  Future<AppUser> verifyPasswordResetCode({
+    required String email,
+    required String code,
+  });
+
+  /// Pone la contraseña nueva a la cuenta que entró con el código.
+  Future<void> setNewPassword(String newPassword);
+
+  /// Cambia la contraseña de la cuenta con sesión. El servidor exige la
+  /// actual (`require_current_password` en `supabase/config.toml`).
+  ///
+  /// Lanza [AuthFailure] con `wrongCurrentPassword` si la actual no es la
+  /// correcta y con `samePassword` si la nueva es igual.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+
   /// Cierra la sesión solo en este teléfono, sin avisar al servidor. Se usa
   /// cuando la cuenta ya no existe allá.
   Future<void> signOutLocally();
@@ -92,6 +120,42 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> signOutLocally() =>
       _guard(() => _auth.signOut(scope: sb.SignOutScope.local));
 
+  @override
+  Future<void> sendPasswordResetCode(String email) =>
+      _guard(() => _auth.resetPasswordForEmail(email.trim()));
+
+  @override
+  Future<AppUser> verifyPasswordResetCode({
+    required String email,
+    required String code,
+  }) => _guard(() async {
+    final response = await _auth.verifyOTP(
+      type: sb.OtpType.recovery,
+      email: email.trim(),
+      token: code.trim(),
+    );
+    final user = _toUser(response.session?.user);
+    if (user == null) throw const AuthFailure(AuthFailureReason.wrongCode);
+    return user;
+  });
+
+  @override
+  Future<void> setNewPassword(String newPassword) =>
+      _guard(() => _auth.updateUser(sb.UserAttributes(password: newPassword)));
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _guard(
+    () => _auth.updateUser(
+      sb.UserAttributes(
+        password: newPassword,
+        currentPassword: currentPassword,
+      ),
+    ),
+  );
+
   static AppUser? _toUser(sb.User? user) =>
       user == null ? null : AppUser(id: user.id, email: user.email ?? '');
 
@@ -128,6 +192,10 @@ AuthFailure mapAuthException(sb.AuthException error) {
     'signup_disabled' ||
     'email_provider_disabled' => AuthFailureReason.signupDisabled,
     'user_banned' => AuthFailureReason.blocked,
+    'otp_expired' => AuthFailureReason.wrongCode,
+    'current_password_invalid' ||
+    'current_password_required' => AuthFailureReason.wrongCurrentPassword,
+    'same_password' => AuthFailureReason.samePassword,
     _ => AuthFailureReason.unknown,
   };
   return AuthFailure(reason, '${error.code}: ${error.message}');

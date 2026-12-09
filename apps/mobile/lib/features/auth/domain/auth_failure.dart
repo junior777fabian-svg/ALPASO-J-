@@ -45,6 +45,12 @@ enum AuthFailureReason {
   /// El código no es el correcto o venció.
   wrongCode,
 
+  /// Al cambiar la contraseña, la actual no es la correcta.
+  wrongCurrentPassword,
+
+  /// La contraseña nueva es igual a la que ya tenía.
+  samePassword,
+
   /// Cualquier otro error.
   unknown,
 }

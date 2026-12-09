@@ -10,6 +10,10 @@ class PasswordField extends StatefulWidget {
     this.validator,
     this.showHelp = false,
     this.onSubmitted,
+    this.fieldKey = const Key('auth-password'),
+    this.label,
+    this.isNewPassword = false,
+    this.textInputAction = TextInputAction.done,
     super.key,
   });
 
@@ -17,6 +21,17 @@ class PasswordField extends StatefulWidget {
   final FormFieldValidator<String>? validator;
   final bool showHelp;
   final VoidCallback? onSubmitted;
+
+  /// La llave del campo, para las pruebas.
+  final Key fieldKey;
+
+  /// Texto del campo. Sin él, "Contraseña".
+  final String? label;
+
+  /// Para que el teléfono ofrezca crear y guardar una contraseña nueva.
+  final bool isNewPassword;
+
+  final TextInputAction textInputAction;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -29,17 +44,21 @@ class _PasswordFieldState extends State<PasswordField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return TextFormField(
-      key: const Key('auth-password'),
+      key: widget.fieldKey,
       controller: widget.controller,
       obscureText: _obscure,
       autocorrect: false,
       enableSuggestions: false,
-      autofillHints: const [AutofillHints.password],
-      textInputAction: TextInputAction.done,
+      autofillHints: [
+        widget.isNewPassword
+            ? AutofillHints.newPassword
+            : AutofillHints.password,
+      ],
+      textInputAction: widget.textInputAction,
       onFieldSubmitted: (_) => widget.onSubmitted?.call(),
       validator: widget.validator,
       decoration: InputDecoration(
-        labelText: l10n.authPasswordLabel,
+        labelText: widget.label ?? l10n.authPasswordLabel,
         helperText: widget.showHelp
             ? l10n.authPasswordHelp(AuthValidators.minPasswordLength)
             : null,

@@ -166,9 +166,69 @@ const offlineTiles = (context) =>
     await text('Mayoría de edad confirmada').waitFor({ timeout: 5000 });
   });
 
+  // Parte 9B. El código llega al buzón del servidor local (mailpit, o
+  // tools/mail-sink.sh donde no se puede descargar).
+  const mailbox = process.env.MAILBOX_URL || 'http://127.0.0.1:54324';
+  const latestCode = async (address, previous) => {
+    for (let i = 0; i < 25; i++) {
+      const query = encodeURIComponent(`to:"${address}"`);
+      const found = await (await fetch(`${mailbox}/api/v1/search?query=${query}`)).json();
+      if (found.messages.length > previous) {
+        const mail = await (await fetch(`${mailbox}/api/v1/message/${found.messages[0].ID}`)).json();
+        return /\b\d{6}\b/.exec(mail.Text)[0];
+      }
+      await page.waitForTimeout(200);
+    }
+    throw new Error(`no llegó el correo a ${address}`);
+  };
+  const mailCount = async (address) => {
+    const query = encodeURIComponent(`to:"${address}"`);
+    return (await (await fetch(`${mailbox}/api/v1/search?query=${query}`)).json()).messages.length;
+  };
+
+  await step('cambia la contraseña: el servidor pide la actual', async () => {
+    await button('Cambiar contraseña').click();
+    await fill('Contraseña actual', 'otra-cosa-1');
+    await fill('Contraseña nueva', 'Clave-del-recorrido-2');
+    await button('Cambiar contraseña').click();
+    await text('La contraseña actual no es correcta.').waitFor({ timeout: 15000 });
+    await shot('05-cambiar-contrasena');
+    await fill('Contraseña actual', password);
+    await button('Cambiar contraseña').click();
+    await text('Tu contraseña cambió.').waitFor({ timeout: 15000 });
+  });
+
+  await step('olvidó la contraseña: entra con el código del correo', async () => {
+    await button('Cerrar sesión').click();
+    await button('Iniciar sesión').click();
+    await fill('Correo', email);
+    await button('¿Olvidaste tu contraseña?').click();
+    const before = await mailCount(email);
+    await button('Enviar código').click();
+    await shows('carpeta de spam').waitFor({ timeout: 15000 });
+    const code = await latestCode(email, before);
+    await fill('Código del correo', code);
+    await fill('Contraseña nueva', 'Clave-del-recorrido-3');
+    await shot('06-codigo-del-correo');
+    await button('Guardar contraseña').click();
+    await text('Listo. Tu contraseña cambió y ya entraste a tu cuenta.').waitFor({
+      timeout: 20000,
+    });
+    await shows('Ana María Recorrido').waitFor({ timeout: 15000 });
+  });
+
+  await step('entra con la contraseña nueva', async () => {
+    await button('Cerrar sesión').click();
+    await button('Iniciar sesión').click();
+    await fill('Correo', email);
+    await fill('Contraseña', 'Clave-del-recorrido-3');
+    await button('Entrar').click();
+    await shows('Ana María Recorrido').waitFor({ timeout: 20000 });
+  });
+
   await step('sin errores en la consola del navegador', async () => {
-    // La clave equivocada produce un 400 del servidor que el navegador anota
-    // como error de red: es lo esperado.
+    // La clave equivocada (al entrar y al cambiarla) produce un 400 del
+    // servidor que el navegador anota como error de red: es lo esperado.
     const unexpected = consoleErrors.filter(
       (e) => !/status of 400/.test(e),
     );

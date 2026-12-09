@@ -20,6 +20,15 @@ class FakeAccountServer {
   bool failConfirmAdult = false;
 
   final supportCases = <String>[];
+
+  /// Correos a los que se pidió un código para crear contraseña (9B).
+  final resetRequests = <String>[];
+
+  /// El código que "llega" al correo en las pruebas.
+  static const resetCode = '246810';
+
+  /// La contraseña guardada de una cuenta, para comprobar cambios.
+  String? passwordOf(String email) => _users[email]?.password;
   final deleted = <String>{};
 
   /// Si no es nulo, eliminar la cuenta falla con este motivo.
@@ -119,6 +128,54 @@ class _FakeAuth implements AuthRepository {
 
   @override
   Future<void> signOutLocally() => _signOut();
+
+  @override
+  Future<void> sendPasswordResetCode(String email) async {
+    server._maybeFail();
+    server.resetRequests.add(email.trim());
+  }
+
+  @override
+  Future<AppUser> verifyPasswordResetCode({
+    required String email,
+    required String code,
+  }) async {
+    server._maybeFail();
+    final entry = server._users[email.trim()];
+    if (entry == null ||
+        !server.resetRequests.contains(email.trim()) ||
+        code.trim() != FakeAccountServer.resetCode) {
+      throw const AuthFailure(AuthFailureReason.wrongCode);
+    }
+    server._setUser(entry.user);
+    return entry.user;
+  }
+
+  @override
+  Future<void> setNewPassword(String newPassword) async {
+    server._maybeFail();
+    final user = server.currentUser!;
+    if (server._users[user.email]!.password == newPassword) {
+      throw const AuthFailure(AuthFailureReason.samePassword);
+    }
+    server._users[user.email] = (user: user, password: newPassword);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    server._maybeFail();
+    final user = server.currentUser!;
+    if (server._users[user.email]!.password != currentPassword) {
+      throw const AuthFailure(AuthFailureReason.wrongCurrentPassword);
+    }
+    if (newPassword == currentPassword) {
+      throw const AuthFailure(AuthFailureReason.samePassword);
+    }
+    server._users[user.email] = (user: user, password: newPassword);
+  }
 
   /// Como el servidor real: avisa que no hay sesión y todavía tarda un poco
   /// en terminar. Mientras tanto la pantalla ya se redibujó sin sesión

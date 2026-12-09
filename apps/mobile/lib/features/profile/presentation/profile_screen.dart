@@ -290,6 +290,12 @@ class _SignedInState extends ConsumerState<_SignedIn> {
                 ),
         ),
         ListTile(
+          key: const Key('profile-change-password'),
+          leading: const Icon(Icons.lock_outline),
+          title: Text(l10n.changePasswordTitle),
+          onTap: () => context.push(AppRoutes.changePassword),
+        ),
+        ListTile(
           leading: const Icon(Icons.help_outline),
           title: Text(l10n.supportTitle),
           onTap: () => context.push(AppRoutes.support),

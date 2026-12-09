@@ -19,7 +19,9 @@ Desde la raíz del repositorio. Hace falta Node 22 y Docker.
 | Correr las pruebas de reglas y permisos | `npm run db:test` |
 | Revisar las funciones | `npm run db:lint` |
 | Rehacer la base desde cero | `npm run db:reset` |
-| Levantar base, cuentas y API (lo que usa la app) | `npm run server:start` |
+| Levantar base, cuentas, API y buzón de prueba (lo que usa la app) | `npm run server:start` |
+| Ver los correos que envía el servidor local (código de contraseña) | Abrir `http://127.0.0.1:54324` |
+| Buzón mínimo si no se puede descargar mailpit | `tools/mail-sink.sh` |
 | Recorrer la API con cuentas reales | `npm run api:smoke` |
 | Aprobar o rechazar hostales en revisión | `npm run admin:review` |
 | Correr las pruebas sin la imagen `pg_prove` | `tools/pgtap.sh` |

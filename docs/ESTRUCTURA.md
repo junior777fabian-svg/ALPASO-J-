@@ -1,7 +1,7 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo) implementada en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
-**Última actualización:** 18 de noviembre de 2026.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo) y 9B (recuperar y cambiar la contraseña) implementadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Última actualización:** 9 de diciembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
 
@@ -106,13 +106,13 @@ Una cuenta puede ser cliente y además dueño o recepcionista. El modo Negocio a
 
 | Código | Módulo | Pantallas y funciones |
 |---|---|---|
-| C1 | Acceso | Bienvenida, confirmación de mayoría de edad, registro e inicio de sesión (correo y Google; Apple cuando se conecte), verificación de celular antes de la primera reserva |
+| C1 | Acceso | Bienvenida, confirmación de mayoría de edad, registro e inicio de sesión (correo y Google; Apple cuando se conecte), verificación de celular antes de la primera reserva. "¿Olvidaste tu contraseña?" con un código por correo (parte 9B) |
 | C2 | Explorar | Abre en el mapa de la zona donde está el cliente, con pines de precio y la lista en un panel deslizable (parte 8G). Selector de duración (4, 6, 8, 12, 24 h) y de llegada (ahora, más tarde, otra fecha). Filtros: precio, jacuzzi, cochera y otros servicios. Búsqueda por distrito. Se puede explorar sin cuenta |
 | C3 | Hostal | Fotos, servicios, dirección y referencia, reglas, y los tipos de cuarto disponibles con su precio para la duración elegida |
 | C4 | Cuarto | Galería etiquetada (habitación, baño, jacuzzi), características y tarifas por bloque |
 | C5 | Reservar | Duración y hora de llegada, extras, resumen con el total, pago y confirmación con código |
 | C6 | Mis reservas | Reserva activa con código y QR, cómo llegar, tiempo restante y cancelación. Historial |
-| C7 | Perfil | Datos personales, ayuda, documentos legales, eliminar cuenta, cambio a modo Negocio |
+| C7 | Perfil | Datos personales, cambiar la contraseña (pide la actual; parte 9B), ayuda, documentos legales, eliminar cuenta, cambio a modo Negocio |
 
 ### Modo Negocio
 
@@ -276,7 +276,7 @@ Cada servicio externo que cuesta dinero o exige un trámite queda detrás de un 
 | Push en Android | Firebase, gratuito | No cambia | Proyecto de Firebase |
 | Push en iPhone | Avisos dentro de la app | Push real | Cuenta de desarrollador de Apple |
 | Inicio de sesión con Apple | Oculto | Activo | Cuenta de desarrollador de Apple |
-| Correo de la app (confirmar cuenta, recuperar contraseña) | Registro sin correo de confirmación; captura local en pruebas | Servicio de correo | Dominio propio |
+| Correo de la app (confirmar cuenta, recuperar contraseña) | Registro sin correo de confirmación. El código para crear contraseña (9B) llega al buzón de prueba en local; en el servidor demo, Supabase solo lo entrega a los correos del equipo del proyecto | Servicio de correo | Dominio propio |
 | Teselas del mapa | OpenStreetMap | Proveedor con garantía de servicio | Se decide al lanzar |
 | Monitoreo de errores | Apagado | Sentry, plan gratuito | Cuenta gratuita |
 | Servidor | Supabase gratuito | Supabase Pro | Unos US$ 25 al mes |
@@ -623,6 +623,7 @@ Lo que falta para un APK útil y el orden propuesto de las partes 9B a 9H están
 | Parte | Entrega | Cómo se comprueba | Estado |
 |---|---|---|---|
 | 9A | Diseño visual nuevo (pedido del dueño: "mejora el aspecto visual, tipo de letra, diseño y movimientos, que se vea novedoso"). Letras Bricolage Grotesque y Plus Jakarta Sans. Tema completo: botones con degradado dorado, tarjetas con borde fino, campos, chips, hojas, diálogos y barra inferior. Movimiento: transición entre páginas, tarjetas que entran escalonadas, efecto al presionar, esqueletos de carga en vez de círculos girando, pines que caen con rebote, punto azul con ondas (3 veces), contador del panel que se desliza. Novedades: el ícono de la cama se dibuja solo en la bienvenida; la reserva es un pase con troquel, QR que aparece como un sello y código cuyas letras se juntan; tarjeta de pago; cabecera del perfil con iniciales; estados con color (dorado, verde, gris, rojo). Todo se apaga con "reducir movimiento" del teléfono | Pantalla, accesibilidad (contraste y letra al 200 %) y recorridos | Implementada. Verificado en la nube: 9 pruebas nuevas del sistema de diseño; 223 de pantalla, 55 contra el servidor; recorridos y recorrido completo 26/26. Falta: verlo en el emulador |
+| 9B | Recuperar y cambiar la contraseña (C1 y C7; `docs/ANTES-DEL-APK.md`, F1). "¿Olvidaste tu contraseña?": el servidor envía al correo un código de 6 dígitos, sin enlaces y con texto neutro (`supabase/templates/recovery.html`); con el código y la contraseña nueva la persona entra a su cuenta. El servidor responde igual si el correo no tiene cuenta. "Cambiar contraseña" en el perfil: el servidor exige la actual (`require_current_password`). El servidor local incluye el buzón de prueba (mailpit) | Pantalla, accesibilidad, contra el servidor (con el correo real del buzón) y recorrido | Implementada. Verificado en la nube: 7 de pantalla, 4 de accesibilidad, 4 contra el servidor; recorrido de cuentas 13/13. Falta: el emulador |
 
 ## 16. Lo que depende del dueño
 

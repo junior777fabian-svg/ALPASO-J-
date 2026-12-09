@@ -18,6 +18,7 @@ on:
     paths:
       - 'supabase/migrations/**'
       - 'apps/mobile/**'
+      - 'supabase/templates/**'
       - 'e2e/demo-check.cjs'
       - '.github/workflows/demo.yml'
   workflow_dispatch:
@@ -89,13 +90,27 @@ jobs:
       # Mientras no haya servicio de correo, el registro entrega la sesión sin
       # pedir confirmar el correo (docs/ESTRUCTURA.md, sección 9). Se fija
       # aquí para que no dependa de que alguien lo cambie a mano en el panel.
+      # Parte 9B: cambiar la contraseña exige la actual, y el correo de
+      # "Olvidé mi contraseña" lleva el código de supabase/templates. Sin
+      # servicio de correo propio, Supabase solo lo entrega a los correos del
+      # equipo del proyecto.
       - name: Cuentas sin correo de confirmación, contraseña de 8 o más
         run: |
+          body=$(jq -n --rawfile recovery supabase/templates/recovery.html '{
+            disable_signup: false,
+            external_email_enabled: true,
+            mailer_autoconfirm: true,
+            password_min_length: 8,
+            external_anonymous_users_enabled: false,
+            security_update_password_require_current_password: true,
+            mailer_subjects_recovery: "Tu código de Al Paso",
+            mailer_templates_recovery_content: $recovery
+          }')
           curl --fail-with-body -sS -X PATCH \
             "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             -H "Content-Type: application/json" \
-            -d '{"disable_signup": false, "external_email_enabled": true, "mailer_autoconfirm": true, "password_min_length": 8, "external_anonymous_users_enabled": false}' \
+            -d "$body" \
             -o /dev/null
           echo "Configuración de cuentas aplicada."
 

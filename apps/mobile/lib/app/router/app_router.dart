@@ -1,4 +1,5 @@
 import 'package:alpaso/features/notifications/presentation/notifications_screen.dart';
+import 'package:alpaso/features/auth/presentation/password_screens.dart';
 import 'package:alpaso/features/auth/presentation/sign_in_screen.dart';
 import 'package:alpaso/features/auth/presentation/sign_up_screen.dart';
 import 'package:alpaso/features/business/presentation/business_home_screen.dart';
@@ -33,6 +34,8 @@ abstract final class AppRoutes {
   static const business = '/negocio';
   static const signIn = '/ingresar';
   static const signUp = '/registro';
+  static const resetPassword = '/recuperar-contrasena';
+  static const changePassword = '/cambiar-contrasena';
   static const support = '/ayuda';
   static const verifyPhone = '/verificar-celular';
   static const deleteAccount = '/eliminar-cuenta';
@@ -173,6 +176,16 @@ GoRouter buildRouter({
       GoRoute(
         path: AppRoutes.signUp,
         builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => PasswordResetScreen(
+          initialEmail: state.extra is String ? state.extra! as String : '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
       // Modo negocio: tendrá su propia navegación a partir de la etapa 2.
       GoRoute(

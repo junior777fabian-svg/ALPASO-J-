@@ -47,6 +47,15 @@ void main() {
       config: demoServerConfig,
       initialLocation: '/registro',
     ),
+    'Crear contraseña nueva': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      initialLocation: '/recuperar-contrasena',
+    ),
+    'Cambiar contraseña': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      server: signedIn(),
+      initialLocation: '/cambiar-contrasena',
+    ),
     'Perfil sin sesión, con documentos': (tester) =>
         tester.pumpAlPaso(config: demoSiteConfig, initialLocation: '/perfil'),
     'Perfil con sesión': (tester) => tester.pumpAlPaso(
@@ -153,6 +162,8 @@ void main() {
     'Bienvenida': 'Tengo 18 años o más',
     'Ingresar': 'Iniciar sesión',
     'Crear cuenta': 'Crear cuenta',
+    'Crear contraseña nueva': 'Enviar código',
+    'Cambiar contraseña': 'Contraseña actual',
     'Perfil sin sesión, con documentos': 'Política de privacidad',
     'Perfil con sesión': 'Ir al modo negocio',
     'Mis reservas': 'K7X9QA',
