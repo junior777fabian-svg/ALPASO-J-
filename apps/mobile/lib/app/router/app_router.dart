@@ -21,6 +21,7 @@ import 'package:alpaso/features/booking/presentation/demo_checkout_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/booking_detail_screen.dart';
 import 'package:alpaso/features/my_bookings/presentation/my_bookings_screen.dart';
 import 'package:alpaso/features/profile/presentation/profile_screen.dart';
+import 'package:alpaso/features/profile/presentation/support_cases_screen.dart';
 import 'package:alpaso/features/welcome/presentation/welcome_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +38,9 @@ abstract final class AppRoutes {
   static const resetPassword = '/recuperar-contrasena';
   static const changePassword = '/cambiar-contrasena';
   static const support = '/ayuda';
+
+  /// Mis consultas a Ayuda y sus respuestas (parte 9G).
+  static const supportCases = '/ayuda/consultas';
   static const verifyPhone = '/verificar-celular';
   static const deleteAccount = '/eliminar-cuenta';
   static const notifications = '/avisos';
@@ -174,6 +178,10 @@ GoRouter buildRouter({
       GoRoute(
         path: AppRoutes.support,
         builder: (context, state) => const SupportScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportCases,
+        builder: (context, state) => const SupportCasesScreen(),
       ),
       GoRoute(
         path: AppRoutes.deleteAccount,

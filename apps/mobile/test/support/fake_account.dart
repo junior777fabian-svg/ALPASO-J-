@@ -5,6 +5,7 @@ import 'package:alpaso/features/auth/domain/app_user.dart';
 import 'package:alpaso/features/auth/domain/auth_failure.dart';
 import 'package:alpaso/features/profile/data/profile_repository.dart';
 import 'package:alpaso/features/profile/domain/profile.dart';
+import 'package:alpaso/features/profile/domain/support_case.dart';
 
 /// Servidor de cuentas en memoria, para pruebas de pantalla.
 class FakeAccountServer {
@@ -20,6 +21,10 @@ class FakeAccountServer {
   bool failConfirmAdult = false;
 
   final supportCases = <String>[];
+
+  /// Parte 9G: las consultas como las devuelve el servidor, con respuesta
+  /// o sin ella.
+  final cases = <SupportCase>[];
 
   /// Correos a los que se pidió un código para crear contraseña (9B).
   final resetRequests = <String>[];
@@ -235,6 +240,20 @@ class _FakeProfiles implements ProfileRepository {
   Future<void> createSupportCase(String subject, String message) async {
     server._maybeFail();
     server.supportCases.add('$subject: $message');
+    server.cases.add(
+      SupportCase(
+        id: 'case${server.cases.length}',
+        subject: subject.trim(),
+        message: message.trim(),
+        createdAt: DateTime(2026, 11, 19, 20),
+      ),
+    );
+  }
+
+  @override
+  Future<List<SupportCase>> mySupportCases() async {
+    server._maybeFail();
+    return server.cases.reversed.toList();
   }
 
   @override

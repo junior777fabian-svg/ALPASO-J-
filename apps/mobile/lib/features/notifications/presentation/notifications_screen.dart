@@ -42,6 +42,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   void _open(AppNotification n) {
+    // Parte 9G: la respuesta de Ayuda se lee en "Mis consultas".
+    if (n.kind == 'support_resolved') {
+      context.push(AppRoutes.supportCases);
+      return;
+    }
     switch (n.audience) {
       case NotificationAudience.customer when n.bookingId != null:
         context.push(AppRoutes.bookingDetail(n.bookingId!));
@@ -154,6 +159,8 @@ class _Tile extends ConsumerWidget {
     'refund' => Icons.payments_outlined,
     'booking_expired' => Icons.timer_off_outlined,
     'booking_extended' || 'host_booking_extended' => Icons.more_time,
+    'review_request' => Icons.star_outline_rounded,
+    'support_resolved' => Icons.mark_chat_read_outlined,
     _ => Icons.notifications_outlined,
   };
 }

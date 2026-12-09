@@ -1,5 +1,6 @@
 import 'package:alpaso/features/auth/domain/auth_failure.dart';
 import 'package:alpaso/features/profile/domain/profile.dart';
+import 'package:alpaso/features/profile/domain/support_case.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 /// Lectura y cambios del perfil de la cuenta en sesión.
@@ -23,6 +24,9 @@ abstract interface class ProfileRepository {
 
   /// Abre una incidencia de soporte.
   Future<void> createSupportCase(String subject, String message);
+
+  /// Las consultas de la cuenta, con la respuesta si ya la hay (parte 9G).
+  Future<List<SupportCase>> mySupportCases();
 
   /// Elimina la cuenta y sus datos personales. Después hay que cerrar la
   /// sesión local.
@@ -100,6 +104,18 @@ class SupabaseProfileRepository implements ProfileRepository {
           params: {'p_subject': subject.trim(), 'p_message': message.trim()},
         );
       });
+
+  @override
+  Future<List<SupportCase>> mySupportCases() => _guard(() async {
+    // El administrador ve todas: se filtra por la cuenta.
+    final rows = await _client
+        .from('support_cases')
+        .select(SupportCase.columns)
+        .eq('user_id', _userId)
+        .order('created_at', ascending: false)
+        .limit(30);
+    return rows.map(SupportCase.fromJson).toList();
+  });
 
   @override
   Future<void> deleteMyAccount() => _guard(() async {

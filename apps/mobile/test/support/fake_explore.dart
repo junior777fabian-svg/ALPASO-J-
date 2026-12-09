@@ -11,6 +11,9 @@ class FakeExploreServer implements ExploreRepository {
   final lodgings = <String, PublicLodging>{};
   final offers = <String, List<OfferRoomType>>{};
   final photos = <String, List<Photo>>{};
+
+  /// Parte 9G: comentarios por hostal.
+  final reviewsByLodging = <String, List<LodgingReview>>{};
   final queries = <SearchQuery>[];
   ExploreFailureReason? nextFailure;
 
@@ -26,6 +29,8 @@ class FakeExploreServer implements ExploreRepository {
     BookingPause pause = BookingPause.open,
     LatLng location = const LatLng(-12.1211, -77.0297),
     int distanceMeters = 850,
+    double? ratingAvg,
+    int ratingCount = 0,
   }) {
     results.add(
       LodgingResult(
@@ -38,6 +43,8 @@ class FakeExploreServer implements ExploreRepository {
         minPriceCents: priceCents,
         availableRoomTypes: 1,
         hasJacuzzi: true,
+        ratingAvg: ratingAvg,
+        ratingCount: ratingCount,
       ),
     );
     lodgings[id] = PublicLodging(
@@ -51,6 +58,8 @@ class FakeExploreServer implements ExploreRepository {
       houseRules: houseRules,
       pause: pause,
       photoUrls: const ['http://fotos.invalid/fachada.jpg'],
+      ratingAvg: ratingAvg,
+      ratingCount: ratingCount,
     );
     offers[id] = [
       OfferRoomType(
@@ -125,6 +134,12 @@ class FakeExploreServer implements ExploreRepository {
   @override
   Future<List<Photo>> roomTypePhotos(String roomTypeId) async =>
       photos[roomTypeId] ?? const [];
+
+  @override
+  Future<List<LodgingReview>> reviews(String lodgingId) async {
+    _maybeFail();
+    return reviewsByLodging[lodgingId] ?? const [];
+  }
 }
 
 class FakeLocationService implements LocationService {

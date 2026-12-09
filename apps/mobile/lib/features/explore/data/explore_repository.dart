@@ -32,6 +32,10 @@ abstract interface class ExploreRepository {
 
   /// Fotos de un tipo de cuarto de un hostal publicado.
   Future<List<Photo>> roomTypePhotos(String roomTypeId);
+
+  /// Comentarios visibles del hostal, del más reciente al más antiguo
+  /// (parte 9G). Vacío con menos de 3 calificaciones.
+  Future<List<LodgingReview>> reviews(String lodgingId);
 }
 
 class SupabaseExploreRepository implements ExploreRepository {
@@ -73,7 +77,8 @@ class SupabaseExploreRepository implements ExploreRepository {
         .select(
           'id, name, description, address, address_reference, latitude, '
           'longitude, has_parking, has_wifi, house_rules, '
-          'bookings_paused_at, bookings_paused_until, districts(name), '
+          'bookings_paused_at, bookings_paused_until, rating_avg, '
+          'rating_count, districts(name), '
           'lodging_photos(storage_path, sort_order)',
         )
         .eq('id', lodgingId)
@@ -108,6 +113,8 @@ class SupabaseExploreRepository implements ExploreRepository {
       hasWifi: (row['has_wifi'] as bool?) ?? false,
       houseRules: (row['house_rules'] as String?) ?? '',
       pause: BookingPause.fromJson(row),
+      ratingAvg: (row['rating_avg'] as num?)?.toDouble(),
+      ratingCount: (row['rating_count'] as num?)?.toInt() ?? 0,
       photoUrls: [
         for (final p in photos) _photoUrl(p['storage_path'] as String),
       ],
@@ -131,6 +138,18 @@ class SupabaseExploreRepository implements ExploreRepository {
     return [
       for (final row in rows.cast<Map<String, dynamic>>())
         OfferRoomType.fromJson(row),
+    ];
+  });
+
+  @override
+  Future<List<LodgingReview>> reviews(String lodgingId) => _guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'get_lodging_reviews',
+      params: {'p_lodging_id': lodgingId},
+    );
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        LodgingReview.fromJson(row),
     ];
   });
 

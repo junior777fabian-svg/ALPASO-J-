@@ -110,6 +110,14 @@ final lodgingOfferProvider = FutureProvider.family<List<OfferRoomType>, String>(
   },
 );
 
+/// Comentarios de un hostal, sin autor (parte 9G).
+final lodgingReviewsProvider =
+    FutureProvider.family<List<LodgingReview>, String>((ref, lodgingId) {
+      final repository = ref.watch(exploreRepositoryProvider);
+      if (repository == null) return Future.value(const []);
+      return repository.reviews(lodgingId);
+    });
+
 final roomTypePhotosProvider = FutureProvider.family<List<Photo>, String>((
   ref,
   roomTypeId,

@@ -57,6 +57,13 @@ abstract interface class BookingRepository {
   /// Abre (o reanuda) el cobro de las horas pedidas.
   Future<PaymentSession> startExtensionPayment(String extensionId);
 
+  /// Califica una estadía terminada, o cambia la calificación (parte 9G).
+  Future<void> submitReview({
+    required String bookingId,
+    required int rating,
+    required String comment,
+  });
+
   /// Borra del teléfono la copia guardada de las reservas, de todas las
   /// cuentas. Se llama al cerrar sesión o eliminar la cuenta: los códigos
   /// de ingreso no quedan en un teléfono que puede usar otra persona.
@@ -222,6 +229,22 @@ class SupabaseBookingRepository implements BookingRepository {
           },
         );
       });
+
+  @override
+  Future<void> submitReview({
+    required String bookingId,
+    required int rating,
+    required String comment,
+  }) => _guard(() async {
+    await _client.rpc<void>(
+      'submit_review',
+      params: {
+        'p_booking_id': bookingId,
+        'p_rating': rating,
+        'p_comment': comment.trim(),
+      },
+    );
+  });
 
   @override
   Future<String> completeDemoPayment(

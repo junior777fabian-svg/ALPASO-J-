@@ -6,6 +6,7 @@ import 'sections/bookings_section.dart';
 import 'sections/errors_section.dart';
 import 'sections/lodgings_section.dart';
 import 'sections/money_section.dart';
+import 'sections/reviews_section.dart';
 import 'sections/support_section.dart';
 import 'ui.dart';
 
@@ -175,6 +176,7 @@ class _HomeState extends State<_Home> {
     'Reservas',
     'Liquidaciones',
     'Soporte',
+    'Calificaciones',
     'Errores de la app',
     'Configuración',
   ];
@@ -185,6 +187,7 @@ class _HomeState extends State<_Home> {
     Icons.confirmation_number_outlined,
     Icons.payments_outlined,
     Icons.support_agent,
+    Icons.star_outline,
     Icons.bug_report_outlined,
     Icons.settings_outlined,
   ];
@@ -199,7 +202,8 @@ class _HomeState extends State<_Home> {
       3 => BookingsSection(repository: repo),
       4 => MoneySection(repository: repo),
       5 => SupportSection(repository: repo),
-      6 => ErrorsSection(repository: repo),
+      6 => ReviewsSection(repository: repo),
+      7 => ErrorsSection(repository: repo),
       _ => _Settings(repository: repo),
     };
     return Scaffold(

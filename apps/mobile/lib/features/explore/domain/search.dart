@@ -82,6 +82,8 @@ class LodgingResult {
     this.hasWifi = false,
     this.hasJacuzzi = false,
     this.coverPhotoUrl,
+    this.ratingAvg,
+    this.ratingCount = 0,
   });
 
   factory LodgingResult.fromJson(
@@ -107,6 +109,8 @@ class LodgingResult {
       final String path => photoUrl(path),
       _ => null,
     },
+    ratingAvg: (json['rating_avg'] as num?)?.toDouble(),
+    ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
   );
 
   final String lodgingId;
@@ -122,6 +126,11 @@ class LodgingResult {
   final bool hasWifi;
   final bool hasJacuzzi;
   final String? coverPhotoUrl;
+
+  /// Promedio de calificaciones con un decimal (parte 9G). Nulo con menos
+  /// de 3.
+  final double? ratingAvg;
+  final int ratingCount;
 }
 
 /// Ficha pública de un hostal publicado.
@@ -139,6 +148,8 @@ class PublicLodging {
     this.houseRules = '',
     this.photoUrls = const [],
     this.pause = BookingPause.open,
+    this.ratingAvg,
+    this.ratingCount = 0,
   });
 
   final String id;
@@ -159,6 +170,32 @@ class PublicLodging {
   /// muestra en la búsqueda, pero alguien puede llegar con un enlace o
   /// desde Mis reservas.
   final BookingPause pause;
+
+  /// Promedio de calificaciones (parte 9G). Nulo con menos de 3.
+  final double? ratingAvg;
+  final int ratingCount;
+}
+
+/// Un comentario de la ficha del hostal (parte 9G). Sin autor: solo las
+/// estrellas, el texto y el mes.
+class LodgingReview {
+  const LodgingReview({
+    required this.rating,
+    required this.comment,
+    required this.month,
+  });
+
+  factory LodgingReview.fromJson(Map<String, dynamic> json) => LodgingReview(
+    rating: (json['rating'] as num).toInt(),
+    comment: json['comment'] as String,
+    month: DateTime.parse(json['month'] as String),
+  );
+
+  final int rating;
+  final String comment;
+
+  /// El primer día del mes en que se escribió.
+  final DateTime month;
 }
 
 /// Un tipo de cuarto en la ficha pública, con su precio para la búsqueda.

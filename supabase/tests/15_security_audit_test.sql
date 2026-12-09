@@ -39,9 +39,9 @@ select is(
   (select coalesce(array_agg(p.proname::text order by p.proname::text), '{}')
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
-  array['get_lodging_offer', 'get_public_settings', 'get_quote',
+  array['get_lodging_offer', 'get_lodging_reviews', 'get_public_settings', 'get_quote',
         'report_client_error', 'search_lodgings', 'submit_complaint'],
-  'sin cuenta solo se buscan hostales, se cotiza, se registra un reclamo y se informa un error de la app');
+  'sin cuenta solo se buscan hostales, se cotiza, se leen comentarios, se registra un reclamo y se informa un error de la app');
 
 select is(
   (select coalesce(array_agg(table_schema || '.' || table_name order by table_schema || '.' || table_name), '{}')

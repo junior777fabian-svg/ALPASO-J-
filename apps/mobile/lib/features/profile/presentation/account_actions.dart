@@ -6,6 +6,7 @@ import 'package:alpaso/features/auth/data/auth_providers.dart';
 import 'package:alpaso/features/auth/presentation/auth_form_widgets.dart';
 import 'package:alpaso/features/auth/presentation/auth_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/profile/data/support_providers.dart';
 import 'package:alpaso/features/profile/presentation/legal_links.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,6 +47,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           .read(profileRepositoryProvider)!
           .createSupportCase(_subject.text, _message.text);
       messenger.showSnackBar(SnackBar(content: Text(l10n.supportSent)));
+      ref.invalidate(mySupportCasesProvider);
       if (mounted) context.pop();
     } on Object catch (error) {
       if (mounted) setState(() => _error = authFailureMessage(l10n, error));
@@ -67,6 +69,18 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Parte 9G: lo ya escrito y nuestras respuestas.
+                Card(
+                  child: ListTile(
+                    key: const Key('support-my-cases'),
+                    leading: const Icon(Icons.forum_outlined),
+                    title: Text(l10n.supportMyCases),
+                    subtitle: Text(l10n.supportMyCasesHelp),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.supportCases),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Text(l10n.supportHelp),
                 const SizedBox(height: AppSpacing.sm),
                 // Reclamos formales: el Libro de Reclamaciones (ley peruana).

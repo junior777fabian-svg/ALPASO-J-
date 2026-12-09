@@ -71,6 +71,11 @@ abstract interface class AdminRepository {
   Future<List<Json>> clientErrors();
 
   Future<void> resolveClientError(String fingerprint);
+
+  /// Comentarios publicados, para moderarlos (parte 9G).
+  Future<List<Json>> reviews();
+
+  Future<void> hideReview(String id, String reason);
 }
 
 class SupabaseAdminRepository implements AdminRepository {
@@ -271,6 +276,20 @@ class SupabaseAdminRepository implements AdminRepository {
     () => _client.rpc<void>(
       'admin_resolve_client_error',
       params: {'p_fingerprint': fingerprint},
+    ),
+  );
+
+  @override
+  Future<List<Json>> reviews() => _guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('admin_list_reviews');
+    return rows.cast<Json>();
+  });
+
+  @override
+  Future<void> hideReview(String id, String reason) => _guard(
+    () => _client.rpc<void>(
+      'admin_hide_review',
+      params: {'p_review_id': id, 'p_reason': reason},
     ),
   );
 }

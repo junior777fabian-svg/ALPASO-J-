@@ -8,6 +8,7 @@ import 'package:alpaso/features/business/presentation/business_messages.dart';
 import 'package:alpaso/features/business/presentation/lodging_status_chip.dart';
 import 'package:alpaso/features/business/presentation/offer_sections.dart';
 import 'package:alpaso/features/business/presentation/photo_widgets.dart';
+import 'package:alpaso/features/lodging/presentation/lodging_reviews.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,6 +114,13 @@ class _LodgingDetailScreenState extends ConsumerState<LodgingDetailScreen> {
                       label: Text(l10n.staffTitle),
                     ),
                   ],
+                ),
+                // Parte 9G: lo que dicen los clientes, sin saber quién.
+                const SizedBox(height: AppSpacing.md),
+                LodgingReviewsSection(
+                  lodgingId: widget.lodgingId,
+                  average: value.ratingAvg,
+                  count: value.ratingCount,
                 ),
               ],
               const SizedBox(height: AppSpacing.md),

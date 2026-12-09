@@ -146,6 +146,8 @@ class Booking {
     this.refundCents,
     this.receptionPhone,
     this.extensions = const [],
+    this.checkedOutAt,
+    this.review,
     this.isOffline = false,
   });
 
@@ -182,6 +184,18 @@ class Booking {
         _ => null,
       },
       receptionPhone: receptionPhoneFrom(lodging['lodging_contacts']),
+      checkedOutAt: switch (json['checked_out_at']) {
+        final String v => parseLima(v),
+        _ => null,
+      },
+      // Una por reserva: según la versión del servidor llega como objeto o
+      // como lista de uno. La copia guardada de antes de la parte 9G no la
+      // trae.
+      review: switch (json['reviews']) {
+        final Map<String, dynamic> r => BookingReview.fromJson(r),
+        [final Map<String, dynamic> r, ...] => BookingReview.fromJson(r),
+        _ => null,
+      },
       extensions: [
         for (final e
             in ((json['booking_extensions'] as List?) ?? const [])
@@ -233,9 +247,29 @@ class Booking {
   /// hora de salida ya las incluyen.
   final List<BookingExtension> extensions;
 
+  /// Cuándo registró la salida recepción, o la salida automática.
+  final DateTime? checkedOutAt;
+
+  /// La calificación del cliente, si ya calificó (parte 9G).
+  final BookingReview? review;
+
   /// Viene de la copia guardada en el teléfono, sin conexión: puede no estar
   /// al día y no se puede cancelar desde aquí.
   final bool isOffline;
+
+  /// Días después de la salida en los que se puede calificar. El servidor
+  /// aplica la misma regla.
+  static const reviewDays = 14;
+
+  /// Hasta cuándo se puede calificar o cambiar la calificación.
+  DateTime get reviewDeadline =>
+      (checkedOutAt ?? departure).add(const Duration(days: reviewDays));
+
+  /// La estadía terminó hace menos de 14 días y hay conexión.
+  bool canReview(DateTime now) =>
+      status == BookingStatus.completed &&
+      !isOffline &&
+      !now.isAfter(reviewDeadline);
 
   /// La regla de reembolso del servidor, para avisar antes de cancelar.
   bool canCancelWithRefund(DateTime now) {
@@ -252,12 +286,35 @@ class Booking {
   /// Columnas que pide la app.
   static const columns =
       'id, code, status, lodging_id, block_hours, arrival_at, departure_at, '
-      'total_cents, hold_expires_at, paid_at, '
+      'total_cents, hold_expires_at, paid_at, checked_out_at, '
       'lodgings(name, address, latitude, longitude, '
       'lodging_contacts(reception_phone)), room_types(name), '
       'booking_items(product_id, name, unit_price_cents, quantity), '
       'refunds(amount_cents), '
-      'booking_extensions(from_block_hours, to_block_hours, amount_cents, status)';
+      'booking_extensions(from_block_hours, to_block_hours, amount_cents, status), '
+      'reviews(rating, comment, hidden_at)';
+}
+
+/// La calificación que el cliente dejó para su estadía (parte 9G).
+class BookingReview {
+  const BookingReview({
+    required this.rating,
+    this.comment = '',
+    this.isHidden = false,
+  });
+
+  factory BookingReview.fromJson(Map<String, dynamic> json) => BookingReview(
+    rating: (json['rating'] as num).toInt(),
+    comment: (json['comment'] as String?) ?? '',
+    isHidden: json['hidden_at'] != null,
+  );
+
+  /// De 1 a 5 estrellas.
+  final int rating;
+  final String comment;
+
+  /// El administrador la ocultó: no se publica ni cuenta en el promedio.
+  final bool isHidden;
 }
 
 /// Horas agregadas y pagadas durante una estadía (parte 9D).

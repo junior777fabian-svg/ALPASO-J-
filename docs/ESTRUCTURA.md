@@ -1,6 +1,6 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo), 9B (recuperar y cambiar la contraseña), 9C (pausar reservas y teléfono de recepción), 9D (agregar horas a la estadía) y 9E (versión mínima, pantalla sin conexión y registro de errores) implementadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo), 9B (recuperar y cambiar la contraseña), 9C (pausar reservas y teléfono de recepción), 9D (agregar horas a la estadía) 9E (versión mínima, pantalla sin conexión y registro de errores) y 9G (calificaciones y respuestas de Ayuda) implementadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
 **Última actualización:** 9 de diciembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
@@ -107,18 +107,18 @@ Una cuenta puede ser cliente y además dueño o recepcionista. El modo Negocio a
 | Código | Módulo | Pantallas y funciones |
 |---|---|---|
 | C1 | Acceso | Bienvenida, confirmación de mayoría de edad, registro e inicio de sesión (correo y Google; Apple cuando se conecte), verificación de celular antes de la primera reserva. "¿Olvidaste tu contraseña?" con un código por correo (parte 9B) |
-| C2 | Explorar | Abre en el mapa de la zona donde está el cliente, con pines de precio y la lista en un panel deslizable (parte 8G). Selector de duración (4, 6, 8, 12, 24 h) y de llegada (ahora, más tarde, otra fecha). Filtros: precio, jacuzzi, cochera y otros servicios. Búsqueda por distrito. Se puede explorar sin cuenta |
-| C3 | Hostal | Fotos, servicios, dirección y referencia, reglas, y los tipos de cuarto disponibles con su precio para la duración elegida. Si el hostal pausó sus reservas, un aviso (parte 9C) |
+| C2 | Explorar | Abre en el mapa de la zona donde está el cliente, con pines de precio y la lista en un panel deslizable (parte 8G). Selector de duración (4, 6, 8, 12, 24 h) y de llegada (ahora, más tarde, otra fecha). Filtros: precio, jacuzzi, cochera y otros servicios. Búsqueda por distrito. Se puede explorar sin cuenta. Cada hostal muestra su promedio de calificaciones desde 3 (parte 9G) |
+| C3 | Hostal | Fotos, servicios, dirección y referencia, reglas, y los tipos de cuarto disponibles con su precio para la duración elegida. Si el hostal pausó sus reservas, un aviso (parte 9C). Promedio y comentarios de quienes se quedaron, sin autor y con el mes, desde 3 calificaciones (parte 9G) |
 | C4 | Cuarto | Galería etiquetada (habitación, baño, jacuzzi), características y tarifas por bloque |
 | C5 | Reservar | Duración y hora de llegada, extras, resumen con el total, pago y confirmación con código |
-| C6 | Mis reservas | Reserva activa con código y QR, cómo llegar, tiempo restante y cancelación. "Llamar a recepción" y WhatsApp mientras la reserva está pagada o en curso (parte 9C). "Agregar horas" durante la estadía, pagando solo la diferencia (parte 9D). Historial |
-| C7 | Perfil | Datos personales, cambiar la contraseña (pide la actual; parte 9B), ayuda, documentos legales, eliminar cuenta, cambio a modo Negocio |
+| C6 | Mis reservas | Reserva activa con código y QR, cómo llegar, tiempo restante y cancelación. "Llamar a recepción" y WhatsApp mientras la reserva está pagada o en curso (parte 9C). "Agregar horas" durante la estadía, pagando solo la diferencia (parte 9D). Al terminar, calificar de 1 a 5 con un comentario opcional, hasta 14 días después de la salida; se puede cambiar en ese plazo (parte 9G). Historial |
+| C7 | Perfil | Datos personales, cambiar la contraseña (pide la actual; parte 9B), ayuda con "Mis consultas" y sus respuestas (parte 9G), documentos legales, eliminar cuenta, cambio a modo Negocio |
 
 ### Modo Negocio
 
 | Código | Módulo | Pantallas y funciones |
 |---|---|---|
-| N1 | Registro del hostal | Datos, ubicación marcada en el mapa, fotos y envío a revisión. Teléfono de recepción opcional, que solo ve quien pagó una reserva (parte 9C) |
+| N1 | Registro del hostal | Datos, ubicación marcada en el mapa, fotos y envío a revisión. Teléfono de recepción opcional, que solo ve quien pagó una reserva (parte 9C). La ficha muestra el promedio y los comentarios de los clientes, sin saber quién escribió (parte 9G) |
 | N2 | Cuartos | Tipos de cuarto con fotos y características, unidades (201, 202…), tarifas por bloque y tiempo de limpieza |
 | N3 | Extras | Carta propia: producto, foto, precio, categoría, disponible o agotado |
 | N4 | Hoy | Tablero de recepción: llegadas próximas, cuartos ocupados y por limpiar. Ingreso con código o QR, salida, marcar limpio, ocupar un cuarto para un cliente directo, extras por preparar. Pausar las reservas por 1 h, 3 h o hasta volver a abrir, también desde la ficha del hostal (parte 9C) |
@@ -134,9 +134,10 @@ Una cuenta puede ser cliente y además dueño o recepcionista. El modo Negocio a
 | A2 | Cuentas: buscar, bloquear |
 | A3 | Reservas y pagos, reembolsos |
 | A4 | Liquidaciones a hostales |
-| A5 | Incidencias de soporte |
+| A5 | Incidencias de soporte. La respuesta la lee el cliente en "Mis consultas", con un aviso (parte 9G) |
 | A6 | Configuración: comisión, tiempos, duraciones permitidas, conectores activos, versión mínima de la app |
 | A7 | Errores de la app: los que llegaron de los teléfonos, sin datos personales, para marcarlos como resueltos (parte 9E) |
+| A8 | Calificaciones: los comentarios publicados, para ocultar los que insultan o traen datos personales; los ocultos dejan de contar en el promedio (parte 9G) |
 
 ---
 
@@ -228,7 +229,7 @@ Tablas previstas, agrupadas por tema. Las columnas se definen en cada etapa, den
 | Operación | `notifications`, `device_tokens`, `support_cases`, `audit_log`, `client_errors` | Avisos, teléfonos registrados para push, incidencias, registro de acciones sensibles, errores de la app |
 | Configuración | `app_settings`, `districts` | Comisión, tiempos, duraciones, conectores activos; distritos de Lima y Callao |
 
-Implementado en la parte 1B: `profiles`, `admins` y `app_settings`, con las funciones `confirm_adult` y `get_public_settings`. En la etapa 2: `districts`, `lodgings`, `lodging_members`, `room_types`, `rooms`, `rates`, `products`, `lodging_photos` y `room_type_photos`, con `create_lodging`, `submit_lodging`, `admin_review_lodging` y `save_room_type`. En la parte 9C: `lodging_contacts` y las columnas `bookings_paused_at` y `bookings_paused_until` de `lodgings`. En la parte 9D: `booking_extensions` y las columnas `extension_id` de `payments` y `room_occupancy`. En la parte 9E: `private.client_errors` y los ajustes públicos `min_app_build` y `update_url`. El resto sigue propuesto.
+Implementado en la parte 1B: `profiles`, `admins` y `app_settings`, con las funciones `confirm_adult` y `get_public_settings`. En la etapa 2: `districts`, `lodgings`, `lodging_members`, `room_types`, `rooms`, `rates`, `products`, `lodging_photos` y `room_type_photos`, con `create_lodging`, `submit_lodging`, `admin_review_lodging` y `save_room_type`. En la parte 9C: `lodging_contacts` y las columnas `bookings_paused_at` y `bookings_paused_until` de `lodgings`. En la parte 9D: `booking_extensions` y las columnas `extension_id` de `payments` y `room_occupancy`. En la parte 9E: `private.client_errors` y los ajustes públicos `min_app_build` y `update_url`. En la parte 9G: `reviews` y las columnas `rating_avg` y `rating_count` de `lodgings`. El resto sigue propuesto.
 
 Las tablas que la app nunca debe leer ni escribir directamente, como `admins` y `app_settings`, viven en un esquema `private` que la API no expone. Las reglas para escribir migraciones están en `supabase/README.md`.
 
@@ -244,6 +245,7 @@ Reglas de integridad:
 - El teléfono de recepción vive en `lodging_contacts`, aparte de `lodgings`, que cualquiera puede leer. Lo ven el personal del hostal, los administradores y quien tiene una reserva pagada o en curso en ese hostal (parte 9C).
 - Un hostal en pausa no aparece en la búsqueda, su oferta sale sin cuartos libres y el servidor rechaza cotizar o reservar (`lodging_paused`). Las reservas ya pagadas no cambian.
 - Agregar horas es pasar a un bloque más largo del mismo tipo de cuarto, en el mismo cuarto. El precio es la tarifa vigente del bloque nuevo menos lo ya pagado por el cuarto. El tiempo extra se retiene en `room_occupancy` mientras se paga; el pago es un cobro más de la reserva (`payments.extension_id`), así que entra en ventas, comisión y liquidación. Un pago que llega tarde se devuelve completo (parte 9D).
+- Las calificaciones son anónimas: el público y el hostal ven las estrellas, el comentario y el mes, nunca quién escribió; cada cuenta lee solo las suyas. El promedio y los comentarios se muestran desde 3 calificaciones visibles, para que una sola no decida y el hostal no adivine quién escribió. Al eliminar la cuenta, sus comentarios se borran y las estrellas siguen contando (parte 9G).
 
 ---
 
@@ -251,7 +253,7 @@ Reglas de integridad:
 
 | Operación | Quién | Qué garantiza |
 |---|---|---|
-| `search_lodgings` | Cualquiera | Devuelve hostales cercanos con cuarto libre para la hora y duración pedidas, con precio y distancia |
+| `search_lodgings` | Cualquiera | Devuelve hostales cercanos con cuarto libre para la hora y duración pedidas, con precio, distancia y promedio de calificaciones (parte 9G) |
 | `get_quote` | Cualquiera | Calcula el total de cuarto más extras con tarifas vigentes |
 | `create_booking` | Cliente | En una sola transacción: revalida disponibilidad, asigna unidad, calcula precio, crea reserva y retención |
 | `payments-start` | Cliente | Abre el cobro en el conector activo |
@@ -265,6 +267,9 @@ Reglas de integridad:
 | `set_reception_phone` | Dueño | Guarda un celular o un fijo de Lima en formato +51, o lo quita (parte 9C) |
 | `report_client_error` | Cualquiera, también sin cuenta | Guarda un error de la app ya sin datos personales; los iguales suman a la misma fila. Con topes: textos cortados, 200 errores nuevos por hora y 5000 filas; los que no se repiten en 90 días se borran (parte 9E) |
 | `admin_list_client_errors`, `admin_resolve_client_error` | Admin | Lista los errores abiertos y marca uno como resuelto, con registro de la acción. Si reaparece en una compilación más nueva, se reabre (parte 9E) |
+| `submit_review` | Cliente | Califica de 1 a 5, con un comentario opcional de hasta 500 letras, una estadía suya terminada, hasta 14 días después de la salida. Una por reserva; se puede cambiar en el plazo. Una cuenta bloqueada no califica (parte 9G) |
+| `get_lodging_reviews` | Cualquiera | Los 20 comentarios visibles más recientes de un hostal publicado, sin autor y con el mes; vacío con menos de 3 calificaciones (parte 9G) |
+| `admin_list_reviews`, `admin_hide_review` | Admin | Lista los comentarios publicados y oculta uno con motivo, con registro de la acción; una calificación oculta deja de contar en el promedio (parte 9G) |
 | `get_extension_options`, `request_extension`, `start_extension_payment` | Cliente | Durante la estadía: bloques más largos con su diferencia de precio y si el cuarto sigue libre; retiene el tiempo extra, todo o nada; abre su cobro. Al pagarse, la reserva cambia de bloque, salida y total (parte 9D) |
 | `invite_staff`, `accept_invite`, `revoke_staff` | Dueño, invitado | Gestiona el personal del hostal |
 | `submit_lodging`, `admin_review_lodging` | Dueño, admin | Envía el hostal a revisión y lo publica o rechaza |
@@ -636,6 +641,7 @@ Lo que falta para un APK útil y el orden propuesto de las partes 9B a 9H están
 | 9C | Pausar reservas y teléfono de recepción (N1, N4, C3 y C6; `docs/ANTES-DEL-APK.md`, F2 y F3). El dueño o un recepcionista pausa las reservas por 1 h, 3 h o hasta volver a abrir, desde la ficha del hostal o desde Hoy. En pausa, el hostal sale de la búsqueda y el servidor no deja cotizar ni reservar; las reservas pagadas no cambian y la pausa con hora termina sola. El dueño puede poner un teléfono de recepción (celular o fijo de Lima); el cliente lo ve con los botones "Llamar a recepción" y WhatsApp solo mientras su reserva está pagada o en curso | Base de datos (23), pantalla, accesibilidad, contra el servidor y recorridos | Implementada. Verificado en la nube: 23 de base de datos, 18 de pantalla, 4 contra el servidor; recorridos de negocio 23/23, cuentas 13/13, sitio 10/10 y panel 7/7. Falta: el emulador |
 | 9D | Agregar horas a la estadía (C6; `docs/ANTES-DEL-APK.md`, F6). Durante la estadía, el cliente pasa a un bloque más largo de su tipo de cuarto en el mismo cuarto y paga solo la diferencia con la tarifa vigente. El servidor revisa que el cuarto siga libre después de la salida con su limpieza, retiene ese tiempo mientras se paga y, al pagarse, cambia el bloque, la salida y el total de la reserva; el cobro entra en ventas y liquidación. Pago tardío: reembolso completo. La salida automática espera si hay horas por pagar. No se agregan horas con el hostal en pausa. Avisos al cliente y al hostal. Incluye correcciones de letra grande en el detalle de la reserva y en la hoja de pausa | Base de datos (38), pantalla, accesibilidad, contra el servidor y recorridos | Implementada. Verificado en la nube: 38 de base de datos (427 en total), 8 de pantalla, 6 contra el servidor; recorridos de negocio 23/23, cuentas 13/13, sitio 10/10 y panel 7/7. Falta: el emulador |
 | 9E | Versión mínima, pantalla sin conexión y registro de errores (`docs/ANTES-DEL-APK.md`, F5, F9 y T1). **Versión mínima:** el servidor guarda `min_app_build` y `update_url` (públicos, se cambian con una migración); una app con un número de compilación menor muestra "Actualiza Al Paso" encima de todo y no deja seguir; se vuelve a consultar al volver al frente; si no hay respuesta, no se bloquea. **Sin conexión:** una pantalla común para lo que no se pudo cargar (Explorar, ficha, reservas, negocio, Hoy, personal, ingresos, avisos y perfil). Distingue la falta de conexión de los demás errores y, cuando falta, pregunta al servidor a los 2, 4, 8, 16 y luego cada 30 segundos, y recarga sola al volver. **Registro de errores propio:** la app envía sus errores inesperados al servidor sin datos personales (quita correos, sesiones, identificadores, teléfonos y códigos de reserva; 20 por sesión); el panel los lista en "Errores de la app" (A7). No hace falta una cuenta externa | Base de datos (17), pantalla, accesibilidad, contra el servidor, panel y recorridos | Implementada. Verificado en la nube: 17 de base de datos (444 en total), 21 de pantalla (4 de accesibilidad), 3 contra el servidor, 1 del panel; recorridos de negocio 23/23, cuentas 13/13, sitio 10/10 y panel 8/8. Falta: el emulador |
+| 9G | Calificaciones y respuestas de Ayuda (`docs/ANTES-DEL-APK.md`, F7 y F8). **Calificaciones:** al terminar la estadía, el cliente recibe el aviso "¿Qué tal tu estadía?" y califica desde su reserva, de 1 a 5 con un comentario opcional, hasta 14 días después de la salida; "Mis reservas" lo invita mientras puede. Son anónimas. El promedio, con un decimal, aparece desde 3 calificaciones visibles en la tarjeta del hostal, en su ficha y en la ficha del dueño, con los comentarios y el mes. El admin oculta los comentarios ofensivos o con datos personales (A8). Al eliminar la cuenta, sus comentarios se borran. **Respuestas de Ayuda:** "Mis consultas" muestra lo que la cuenta escribió y la respuesta; al resolverse llega el aviso "Respondimos tu consulta" | Base de datos (41), pantalla, accesibilidad, contra el servidor, panel y recorridos | Implementada. Verificado en la nube: 41 de base de datos (485 en total), 21 de pantalla (6 de accesibilidad, en 3 pantallas nuevas), 8 contra el servidor, 1 del panel; recorridos de negocio 23/23, cuentas 13/13, sitio 10/10 y panel 9/9. Falta: el emulador |
 
 ## 16. Lo que depende del dueño
 

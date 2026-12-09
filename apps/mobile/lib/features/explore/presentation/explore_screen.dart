@@ -7,6 +7,7 @@ import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
+import 'package:alpaso/design/widgets/rating_stars.dart';
 import 'package:alpaso/design/widgets/sized_network_image.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
@@ -623,6 +624,14 @@ class LodgingResultCard extends ConsumerWidget {
                             : result.districtName,
                         style: theme.textTheme.bodySmall,
                       ),
+                      if (result.ratingAvg case final double average) ...[
+                        const SizedBox(height: 2),
+                        RatingBadge(
+                          average: average,
+                          count: result.ratingCount,
+                          size: 13,
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         l10n.priceFrom(

@@ -123,6 +123,8 @@ class Lodging {
     this.isOwner = true,
     this.pause = BookingPause.open,
     this.receptionPhone,
+    this.ratingAvg,
+    this.ratingCount = 0,
   });
 
   factory Lodging.fromJson(Map<String, dynamic> json) => Lodging(
@@ -141,6 +143,8 @@ class Lodging {
     reviewNote: (json['review_note'] as String?) ?? '',
     pause: BookingPause.fromJson(json),
     receptionPhone: receptionPhoneFrom(json['lodging_contacts']),
+    ratingAvg: (json['rating_avg'] as num?)?.toDouble(),
+    ratingCount: (json['rating_count'] as num?)?.toInt() ?? 0,
     draft: LodgingDraft(
       name: json['name'] as String,
       districtId: json['district_id'] as int,
@@ -172,6 +176,10 @@ class Lodging {
 
   /// Teléfono de recepción en formato internacional, o nulo (parte 9C).
   final String? receptionPhone;
+
+  /// Promedio de calificaciones (parte 9G). Nulo con menos de 3.
+  final double? ratingAvg;
+  final int ratingCount;
 
   String get name => draft.name;
 }

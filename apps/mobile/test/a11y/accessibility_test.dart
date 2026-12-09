@@ -5,6 +5,8 @@ import 'package:alpaso/features/app_status/data/app_status_repository.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:alpaso/features/explore/data/explore_repository.dart';
+import 'package:alpaso/features/explore/domain/search.dart';
+import 'package:alpaso/features/profile/domain/support_case.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,7 +69,14 @@ void main() {
       initialLocation: '/perfil',
     ),
     'Mis reservas': (tester) {
-      final booking = FakeBookingServer()..seed();
+      // Una confirmada y una terminada que invita a calificar (parte 9G).
+      final booking = FakeBookingServer()
+        ..seed(
+          status: BookingStatus.completed,
+          arrival: DateTime(2026, 11, 18, 16),
+          checkedOutAt: DateTime(2026, 11, 18, 20),
+        )
+        ..seed();
       return tester.pumpAlPaso(
         config: demoServerConfig,
         server: signedIn(),
@@ -210,6 +219,55 @@ void main() {
     ),
     'Actualiza Al Paso': (tester) =>
         tester.pumpAlPaso(config: demoServerConfig, appStatus: _OldVersion()),
+    // Parte 9G: calificar, leer comentarios y las respuestas de Ayuda.
+    'Calificar la estadía': (tester) {
+      final booking = FakeBookingServer();
+      final b = booking.seed(
+        status: BookingStatus.completed,
+        arrival: DateTime(2026, 11, 18, 16),
+        checkedOutAt: DateTime(2026, 11, 18, 20),
+      );
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: signedIn(),
+        booking: booking,
+        initialLocation: '/reservas/${b.id}',
+      );
+    },
+    'Ficha con calificaciones': (tester) {
+      final explore = FakeExploreServer()
+        ..seedLodging(ratingAvg: 4.5, ratingCount: 4);
+      explore.reviewsByLodging['l1'] = [
+        LodgingReview(
+          rating: 5,
+          comment: 'Muy limpio y discreto.',
+          month: DateTime(2026, 11),
+        ),
+      ];
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        explore: explore,
+        initialLocation: '/hostal/l1',
+      );
+    },
+    'Mis consultas': (tester) {
+      final accounts = signedIn();
+      accounts.cases.add(
+        SupportCase(
+          id: 'c1',
+          subject: 'No encuentro la entrada',
+          message: 'El hostal no tiene letrero en la puerta.',
+          createdAt: DateTime(2026, 11, 17, 21),
+          resolution: 'La entrada es por la puerta verde, junto a la farmacia.',
+          resolvedAt: DateTime(2026, 11, 18, 9),
+        ),
+      );
+      return tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: accounts,
+        initialLocation: '/ayuda/consultas',
+      );
+    },
   };
 
   const mustSee = {
@@ -236,6 +294,9 @@ void main() {
     'Recepción': 'Carla · K7X9QA',
     'Sin conexión': 'Volveremos a intentar solos',
     'Actualiza Al Paso': 'Instala la versión nueva',
+    'Calificar la estadía': '¿Qué tal tu estadía?',
+    'Ficha con calificaciones': 'Muy limpio y discreto.',
+    'Mis consultas': 'Respuesta de Al Paso',
   };
 
   for (final entry in cases.entries) {

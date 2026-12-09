@@ -58,6 +58,7 @@ String failureText(Object error) {
       'Esa reserva ya se liquidó al hostal: resuélvelo fuera del panel.',
     'cannot_block_admin' => 'No se puede bloquear a un administrador.',
     'booking_not_found' => 'No hay una reserva con ese código.',
+    'review_not_found' => 'Ese comentario ya no está publicado. Actualiza.',
     'query_too_short' => 'Escribe al menos 3 letras.',
     'network' => 'No hay conexión con el servidor.',
     _ => 'Algo salió mal ($code).',

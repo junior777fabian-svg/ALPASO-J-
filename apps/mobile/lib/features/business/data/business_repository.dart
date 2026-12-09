@@ -91,7 +91,8 @@ class SupabaseBusinessRepository implements BusinessRepository {
       'id, name, description, district_id, address, address_reference, '
       'latitude, longitude, has_parking, has_wifi, cleaning_minutes, status, '
       'house_rules, bookings_paused_at, bookings_paused_until, '
-      'review_note, districts(name), lodging_contacts(reception_phone)';
+      'review_note, rating_avg, rating_count, districts(name), '
+      'lodging_contacts(reception_phone)';
 
   String get _userId {
     final id = _client.auth.currentUser?.id;

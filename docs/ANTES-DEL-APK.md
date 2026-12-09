@@ -1,6 +1,6 @@
 # Al Paso — Qué falta antes de sacar el APK
 
-**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1), 9C (F2 y F3), 9D (F6) y 9E (F5, F9 y T1), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
+**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1), 9C (F2 y F3), 9D (F6), 9E (F5, F9 y T1) y 9G (F7 y F8), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
 
 Este estudio compara lo que ya tiene la app con lo que una app de reservas por horas necesita para que un cliente y un hostal la usen de verdad. Se revisó el código de la app, el servidor, la configuración de Android, la automatización y los reportes del agente local.
 
@@ -50,8 +50,8 @@ Ordenadas por importancia para un piloto con hostales reales.
 | # | Función | Por qué | Parte propuesta |
 |---|---|---|---|
 | F6 | **Agregar horas** a una estadía en curso | Es propio del negocio por horas: el cliente quiere quedarse 2 horas más sin salir. El servidor revisa que el cuarto siga libre y cobra la diferencia por el conector (demo por ahora) | 9D (implementada) |
-| F7 | **Calificación después de la estadía** (1 a 5 y comentario opcional) y promedio en la tarjeta del hostal | Da confianza para elegir y premia a los hostales limpios. Solo puede calificar quien completó una estadía; el admin puede ocultar comentarios ofensivos | 9G |
-| F8 | **Respuestas de Ayuda dentro de la app** | Hoy el cliente envía su mensaje y el admin escribe la solución en el panel, pero el cliente nunca la ve ni recibe aviso. Con "Mis consultas" y un aviso al resolverse, todo queda en la app | 9G |
+| F7 | **Calificación después de la estadía** (1 a 5 y comentario opcional) y promedio en la tarjeta del hostal | Da confianza para elegir y premia a los hostales limpios. Solo puede calificar quien completó una estadía; el admin puede ocultar comentarios ofensivos | 9G (implementada) |
+| F8 | **Respuestas de Ayuda dentro de la app** | Hoy el cliente envía su mensaje y el admin escribe la solución en el panel, pero el cliente nunca la ve ni recibe aviso. Con "Mis consultas" y un aviso al resolverse, todo queda en la app | 9G (implementada) |
 | F9 | **Pantalla "Sin conexión"** común y reintento automático | Hoy cada pantalla muestra su propio error. En Lima los datos móviles se cortan a menudo | 9E (implementada) |
 
 ### Para después del piloto

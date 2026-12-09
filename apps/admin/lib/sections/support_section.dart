@@ -30,7 +30,8 @@ class SupportSection extends StatelessWidget {
                   final text = await askText(
                     context,
                     title: 'Resolver',
-                    label: 'Qué se hizo',
+                    // Parte 9G: el cliente la lee en "Mis consultas".
+                    label: 'Respuesta (la lee el cliente en Mis consultas)',
                   );
                   if (text == null || !context.mounted) return;
                   if (await runAction(context, () async {

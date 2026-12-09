@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 9 de diciembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Versión mínima, sin conexión y registro de errores (parte 9E)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Calificaciones y respuestas de Ayuda (parte 9G)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -59,6 +59,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte 9C** | **Pausar reservas y teléfono de recepción: el hostal deja de recibir reservas por 1 h, 3 h o hasta volver a abrir; el cliente con reserva pagada ve "Llamar a recepción" y WhatsApp** | En la nube: 23 de base de datos, 18 de pantalla, 4 contra el servidor; recorridos 23/23, 13/13, 10/10 y 7/7 | **Pendiente: tarea 13** |
 | **Parte 9D** | **Agregar horas a la estadía: durante la estadía el cliente pasa a un bloque más largo y paga solo la diferencia; la salida, el total, los avisos y los ingresos del hostal se actualizan** | En la nube: 38 de base de datos, 8 de pantalla, 6 contra el servidor; recorridos 23/23, 13/13, 10/10 y 7/7 | **Pendiente: tarea 14** |
 | **Parte 9E** | **Actualiza Al Paso cuando el servidor ya no acepta la versión; pantalla común Sin conexión que se recarga sola; registro de errores propio, sin datos personales, con la sección Errores de la app en el panel** | En la nube: 17 de base de datos, 21 de pantalla, 3 contra el servidor, 1 del panel; recorridos 23/23, 13/13, 10/10 y 8/8 | **Pendiente: tarea 15** |
+| **Parte 9G** | **Calificaciones de 1 a 5 después de la estadía, anónimas, con promedio visible desde 3; el panel oculta comentarios con motivo; Mis consultas en Ayuda muestra la respuesta del equipo, con aviso** | En la nube: 41 de base de datos, 21 de pantalla, 8 contra el servidor, 1 del panel; recorridos 23/23, 13/13, 10/10 y 9/9 | **Pendiente: tarea 16** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -85,7 +86,7 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Versión mínima, sin conexión y registro de errores (parte 9E)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Calificaciones y respuestas de Ayuda (parte 9G)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
@@ -107,7 +108,7 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+283 ~72` (incluye las partes siguientes). Contra el servidor: `+72` |
+| `flutter test` | `All tests passed!`, con `+304 ~80` (incluye las partes siguientes). Contra el servidor: `+80` |
 
 ### Tarea 2: parte 7F, capturas para las tiendas
 
@@ -164,6 +165,10 @@ Detalle: `docs/pruebas-locales/etapa-9d.md`. Reporte: `reportes/etapa-9d.md`, ca
 ### Tarea 15: probar la parte 9E
 
 Detalle: `docs/pruebas-locales/etapa-9e.md`. Reporte: `reportes/etapa-9e.md`, capturas en `reportes/etapa-9e/`. Trae una migración nueva: aplícala con `npx supabase migration up --local` antes de probar. Usa el modo avión del emulador y cambia dos ajustes del servidor local con `docker exec`; el detalle dice cómo dejarlos como estaban.
+
+### Tarea 16: probar la parte 9G
+
+Detalle: `docs/pruebas-locales/etapa-9g.md`. Reporte: `reportes/etapa-9g.md`, capturas en `reportes/etapa-9g/`. Trae una migración nueva: aplícala con `npx supabase migration up --local` antes de probar. Necesitas tres cuentas cliente (Ana, Beto y Carla), la cuenta dueña y el panel de administración abierto en el navegador. Cada cliente termina una estadía (ingreso y salida en **Hoy**) antes de calificar.
 
 ### Parte 1D: en pausa
 

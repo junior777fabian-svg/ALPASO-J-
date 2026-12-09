@@ -177,6 +177,26 @@ class FakeAdmin implements AdminRepository {
     calls.add('error-resolved:$fingerprint');
     errors.removeWhere((e) => e['fingerprint'] == fingerprint);
   }
+
+  final reviewRows = <Json>[
+    {
+      'id': 'r1',
+      'lodging_name': 'Hostal Sol',
+      'rating': 2,
+      'comment': 'La recepcionista Rosa fue grosera.',
+      'created_at': '2026-12-09T15:00:00Z',
+    },
+  ];
+
+  @override
+  Future<List<Json>> reviews() async => List.of(reviewRows);
+
+  @override
+  Future<void> hideReview(String id, String reason) async {
+    if (reason.trim().isEmpty) throw const AdminFailure('reason_required');
+    calls.add('review-hidden:$id:$reason');
+    reviewRows.removeWhere((r) => r['id'] == id);
+  }
 }
 
 Future<void> signIn(
@@ -325,6 +345,31 @@ void main() {
     await go(tester, 'Configuración');
     expect(find.text('Demo: no se mueve dinero real'), findsOneWidget);
     expect(find.text('Pagos: demo · Código del celular: demo'), findsOneWidget);
+  });
+
+  testWidgets('Calificaciones: oculta un comentario con motivo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeAdmin();
+    await signIn(tester, repo);
+    await go(tester, 'Calificaciones');
+
+    expect(find.text('La recepcionista Rosa fue grosera.'), findsOneWidget);
+    expect(find.text('Hostal Sol · 09/12 10:00'), findsOneWidget);
+    expect(find.byIcon(Icons.star), findsNWidgets(2));
+    expect(find.byIcon(Icons.star_border), findsNWidgets(3));
+    await tester.tap(find.text('Ocultar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Trae un nombre.');
+    await tester.tap(find.text('Confirmar'));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('review-hidden:r1:Trae un nombre.'));
+    expect(find.text('Comentario oculto.'), findsOneWidget);
+    expect(find.text('Ninguno.'), findsOneWidget);
   });
 
   testWidgets('Errores de la app: los lista y marca uno resuelto', (

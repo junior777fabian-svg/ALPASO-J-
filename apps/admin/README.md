@@ -9,7 +9,8 @@ App Flutter solo para web, aparte de la app de tiendas (`docs/ESTRUCTURA.md`, se
 | Cuentas | A2 | Buscar por correo o nombre; bloquear y desbloquear con motivo |
 | Reservas | A3 | Buscar por código; ver su historial; reembolsar con motivo |
 | Liquidaciones | A4 | Liquidar hostales con ventas pendientes; registrar la transferencia |
-| Soporte | A5 | Resolver incidencias; responder el Libro de Reclamaciones |
+| Soporte | A5 | Resolver incidencias, con una respuesta que el cliente lee en "Mis consultas" (parte 9G); responder el Libro de Reclamaciones |
+| Calificaciones | A8 | Ocultar con motivo los comentarios que insultan o traen datos personales; dejan de contar en el promedio (parte 9G) |
 | Errores de la app | A7 | Ver los errores que llegaron de los teléfonos, sin datos personales, y marcarlos como resueltos (parte 9E) |
 | Configuración | A6 | Ver la configuración pública, también la versión mínima de la app. Cambiarla se hace con una migración |
 

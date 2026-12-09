@@ -24,6 +24,9 @@ class FakeBookingServer implements BookingRepository {
   int forgotOfflineCopy = 0;
   BookingFailureReason? nextFailure;
 
+  /// Parte 9G: calificaciones enviadas.
+  final reviews = <(String bookingId, int rating, String comment)>[];
+
   /// Lo que hace el servidor al cobrar, como dejar el aviso de la reserva.
   void Function()? onPaid;
   int _ids = 0;
@@ -44,6 +47,8 @@ class FakeBookingServer implements BookingRepository {
     String lodgingName = 'Hostal Sol',
     bool offline = false,
     String? receptionPhone,
+    DateTime? checkedOutAt,
+    BookingReview? review,
   }) {
     final at = arrival ?? _clock().add(const Duration(hours: 3));
     final booking = Booking(
@@ -61,6 +66,8 @@ class FakeBookingServer implements BookingRepository {
       totalCents: 4500,
       paidAt: paidAt ?? (status == BookingStatus.confirmed ? _clock() : null),
       receptionPhone: receptionPhone,
+      checkedOutAt: checkedOutAt,
+      review: review,
       isOffline: offline,
     );
     bookings[booking.id] = booking;
@@ -86,6 +93,8 @@ class FakeBookingServer implements BookingRepository {
     refundCents: refund ?? b.refundCents,
     receptionPhone: b.receptionPhone,
     extensions: b.extensions,
+    checkedOutAt: b.checkedOutAt,
+    review: b.review,
   );
 
   Quote _quote(String lodgingId, Map<String, int> items) {
@@ -243,6 +252,43 @@ class FakeBookingServer implements BookingRepository {
       ),
     ],
   );
+
+  @override
+  Future<void> submitReview({
+    required String bookingId,
+    required int rating,
+    required String comment,
+  }) async {
+    _maybeFail();
+    final b = bookings[bookingId]!;
+    if (b.status != BookingStatus.completed) {
+      throw const BookingFailure(BookingFailureReason.invalidStatus);
+    }
+    if (!b.canReview(_clock())) {
+      throw const BookingFailure(BookingFailureReason.reviewWindowClosed);
+    }
+    reviews.add((bookingId, rating, comment.trim()));
+    bookings[bookingId] = Booking(
+      id: b.id,
+      code: b.code,
+      status: b.status,
+      lodgingId: b.lodgingId,
+      lodgingName: b.lodgingName,
+      address: b.address,
+      location: b.location,
+      roomTypeName: b.roomTypeName,
+      blockHours: b.blockHours,
+      arrival: b.arrival,
+      departure: b.departure,
+      totalCents: b.totalCents,
+      items: b.items,
+      paidAt: b.paidAt,
+      refundCents: b.refundCents,
+      extensions: b.extensions,
+      checkedOutAt: b.checkedOutAt,
+      review: BookingReview(rating: rating, comment: comment.trim()),
+    );
+  }
 
   @override
   Future<String> completeDemoPayment(

@@ -140,6 +140,32 @@ class MyBookingsScreen extends ConsumerWidget {
                                         size: 17,
                                       ).copyWith(letterSpacing: 3),
                                     ),
+                                  // Parte 9G: invita a calificar mientras
+                                  // se puede.
+                                  if (b.canReview(now) && b.review == null)
+                                    Row(
+                                      key: Key(
+                                        'booking-review-pending-${b.id}',
+                                      ),
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.star_outline_rounded,
+                                          size: 18,
+                                          color: AppColors.gold,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            l10n.reviewPending,
+                                            style: theme.textTheme.labelLarge
+                                                ?.copyWith(
+                                                  color: AppColors.gold,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                 ],
                               ),
                             ),

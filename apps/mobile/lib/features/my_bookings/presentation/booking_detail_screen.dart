@@ -4,6 +4,7 @@ import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/features/my_bookings/presentation/booking_status_pill.dart';
 import 'package:alpaso/features/my_bookings/presentation/extend_stay_sheet.dart';
+import 'package:alpaso/features/my_bookings/presentation/review_card.dart';
 import 'package:alpaso/design/widgets/ticket_card.dart';
 import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/app/theme/app_theme.dart';
@@ -345,6 +346,15 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             ),
           ),
         ),
+        // Parte 9G: al terminar, calificar la estadía.
+        if (b.status == BookingStatus.completed &&
+            (b.canReview(now) || b.review != null)) ...[
+          const SizedBox(height: AppSpacing.md),
+          Entrance(
+            index: 2,
+            child: ReviewCard(key: ValueKey('review-${b.id}'), booking: b),
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         Text(l10n.bookingBringId, style: theme.textTheme.bodySmall),
         const SizedBox(height: AppSpacing.md),

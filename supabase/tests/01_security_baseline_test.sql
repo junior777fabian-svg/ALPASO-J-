@@ -63,7 +63,7 @@ select results_eq(
             ('public.products:DELETE'), ('public.products:SELECT'),
             ('public.profiles:SELECT'),
             ('public.rates:DELETE'), ('public.rates:SELECT'),
-            ('public.refunds:SELECT'),
+            ('public.refunds:SELECT'), ('public.reviews:SELECT'),
             ('public.room_occupancy:SELECT'),
             ('public.room_type_photos:DELETE'), ('public.room_type_photos:SELECT'),
             ('public.room_types:DELETE'), ('public.room_types:SELECT'),
@@ -121,8 +121,8 @@ select results_eq(
       where n.nspname in ('public', 'private')
         and has_function_privilege('anon', p.oid, 'execute')
       order by 1 $$,
-  $$ values ('get_lodging_offer'), ('get_public_settings'), ('get_quote'),
-            ('is_lodging_published'), ('report_client_error'), ('search_lodgings'),
+  $$ values ('get_lodging_offer'), ('get_lodging_reviews'), ('get_public_settings'),
+            ('get_quote'), ('is_lodging_published'), ('report_client_error'), ('search_lodgings'),
             ('submit_complaint') $$,
   'sin sesión solo se ejecutan las funciones de consulta previstas'
 );
@@ -140,8 +140,9 @@ select results_eq(
             ('private.lodging_role'), ('private.try_uuid'),
             ('public.accept_invite'), ('public.admin_answer_complaint'),
             ('public.admin_create_payout'), ('public.admin_find_booking'),
-            ('public.admin_find_users'), ('public.admin_list_client_errors'),
-            ('public.admin_list_complaints'),
+            ('public.admin_find_users'), ('public.admin_hide_review'),
+            ('public.admin_list_client_errors'),
+            ('public.admin_list_complaints'), ('public.admin_list_reviews'),
             ('public.admin_mark_payout_paid'), ('public.admin_overview'),
             ('public.admin_pending_payouts'),
             ('public.admin_refund_booking'),
@@ -153,7 +154,7 @@ select results_eq(
             ('public.create_lodging'), ('public.create_support_case'),
             ('public.delete_my_account'), ('public.demo_gateway_complete'),
             ('public.get_extension_options'), ('public.get_lodging_offer'),
-            ('public.get_public_settings'), ('public.get_quote'),
+            ('public.get_lodging_reviews'), ('public.get_public_settings'), ('public.get_quote'),
             ('public.host_block_room'), ('public.host_cancel_booking'),
             ('public.host_check_in'), ('public.host_check_out'),
             ('public.host_mark_clean'), ('public.host_pause_bookings'),
@@ -167,7 +168,8 @@ select results_eq(
             ('public.set_payout_account'), ('public.set_reception_phone'),
             ('public.start_extension_payment'),
             ('public.start_payment'), ('public.submit_complaint'),
-            ('public.submit_lodging'), ('public.verify_phone_code') $$,
+            ('public.submit_lodging'), ('public.submit_review'),
+            ('public.verify_phone_code') $$,
   'una cuenta solo puede ejecutar las funciones previstas'
 );
 

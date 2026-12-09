@@ -4,9 +4,11 @@ import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
+import 'package:alpaso/design/widgets/rating_stars.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
+import 'package:alpaso/features/lodging/presentation/lodging_reviews.dart';
 import 'package:alpaso/features/lodging/presentation/photo_gallery.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/connection/presentation/app_error_view.dart';
@@ -80,6 +82,10 @@ class _Body extends ConsumerWidget {
               Entrance(
                 child: Text(lodging.name, style: theme.textTheme.headlineLarge),
               ),
+              if (lodging.ratingAvg case final double average) ...[
+                const SizedBox(height: AppSpacing.xs),
+                RatingBadge(average: average, count: lodging.ratingCount),
+              ],
               const SizedBox(height: AppSpacing.sm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,6 +203,15 @@ class _Body extends ConsumerWidget {
                 ),
                 _ => const SkeletonList(count: 2),
               },
+              // Parte 9G: lo que dicen quienes se quedaron.
+              if (lodging.ratingAvg != null) ...[
+                const SizedBox(height: AppSpacing.xl),
+                LodgingReviewsSection(
+                  lodgingId: lodging.id,
+                  average: lodging.ratingAvg,
+                  count: lodging.ratingCount,
+                ),
+              ],
             ],
           ),
         ),

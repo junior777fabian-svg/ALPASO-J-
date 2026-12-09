@@ -1,7 +1,7 @@
 // Recorrido del panel de administración (apps/admin) contra el servidor
 // local: una cuenta común no entra; el admin ve el resumen, resuelve una
-// incidencia, responde un reclamo, bloquea una cuenta y marca como resuelto un
-// error de la app (parte 9E).
+// incidencia, responde un reclamo, oculta un comentario (parte 9G), bloquea una
+// cuenta y marca como resuelto un error de la app (parte 9E).
 //
 // Uso, con el servidor local y la configuración escrita
 // (npm run app:config:local), y el panel compilado y servido:
@@ -10,6 +10,7 @@
 // Para nombrar administrador usa psql dentro del contenedor de la base local.
 
 const { execFileSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -71,6 +72,24 @@ async function step(name, fn) {
   const complaint = await api('/rest/v1/rpc/submit_complaint', { p_data: {
     kind: 'queja', consumer_name: 'Carla Panel', consumer_document: '45678912',
     consumer_email: 'carla@example.test', detail: `Mala atención ${run}.`, consumer_request: 'Que se revise.' } });
+  // Parte 9G: una estadía terminada del cliente, calificada con un comentario
+  // que trae un nombre propio. La estadía se escribe directo en la base; la
+  // calificación entra por la función del servidor, como desde la app.
+  const bookingId = randomUUID();
+  const code = `P${String(run % 100000).padStart(5, '0')}`;
+  sql(`with l as (insert into public.lodgings (name, district_id, address, latitude, longitude, status, created_by)
+         values ('Hostal Panel ${run}', 21, 'Av. Panel 1', -12.39, -76.89, 'published', '${user.user.id}') returning id),
+       t as (insert into public.room_types (lodging_id, name) select id, 'Doble' from l returning id, lodging_id),
+       r as (insert into public.rooms (lodging_id, room_type_id, label)
+             select lodging_id, id, '101' from t returning id, lodging_id, room_type_id)
+     insert into public.bookings (id, code, customer_id, lodging_id, room_type_id, room_id, block_hours,
+       arrival_at, departure_at, status, room_price_cents, total_cents, idempotency_key, paid_at,
+       checked_in_at, checked_out_at)
+     select '${bookingId}', '${code}', '${user.user.id}', lodging_id, room_type_id, id, 4,
+       now() - interval '5 hours', now() - interval '1 hour', 'completed', 3000, 3000, gen_random_uuid(),
+       now() - interval '6 hours', now() - interval '5 hours', now() - interval '1 hour' from r`);
+  await api('/rest/v1/rpc/submit_review', { p_booking_id: bookingId, p_rating: 1,
+    p_comment: `Comentario del panel ${run}: la recepcionista Rosa fue grosera.` }, user.access_token);
   // Un error de la app, enviado como lo hace un teléfono sin cuenta.
   await api('/rest/v1/rpc/report_client_error', {
     p_message: `Bad state: recorrido del panel ${run}`, p_stack: '#0 main (package:alpaso/main.dart:1:1)',
@@ -135,6 +154,15 @@ async function step(name, fn) {
     await shows('Respuesta registrada.').waitFor({ timeout: 20000 });
   });
 
+  await step('oculta un comentario con motivo', async () => {
+    await page.getByRole('tab', { name: 'Calificaciones' }).or(button('Calificaciones')).first().click();
+    await shows(`Comentario del panel ${run}`).waitFor({ timeout: 20000 });
+    await page.screenshot({ path: path.join(outDir, '03-calificaciones.png') });
+    await button('Ocultar').click();
+    await dialogText('Trae un nombre propio.');
+    await shows('Comentario oculto.').waitFor({ timeout: 20000 });
+  });
+
   await step('bloquea la cuenta con motivo', async () => {
     await page.getByRole('tab', { name: 'Cuentas' }).or(button('Cuentas')).first().click();
     await type(textbox('Correo o nombre'), userEmail);
@@ -160,7 +188,7 @@ async function step(name, fn) {
   await step('ve un error de la app y lo marca resuelto', async () => {
     await page.getByRole('tab', { name: 'Errores de la app' }).or(button('Errores de la app')).first().click();
     await shows(`recorrido del panel ${run}`).waitFor({ timeout: 20000 });
-    await page.screenshot({ path: path.join(outDir, '03-errores.png') });
+    await page.screenshot({ path: path.join(outDir, '04-errores.png') });
     await button('Resuelto').click();
     await shows('Error marcado como resuelto.').waitFor({ timeout: 20000 });
   });
