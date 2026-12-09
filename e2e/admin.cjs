@@ -1,6 +1,7 @@
 // Recorrido del panel de administración (apps/admin) contra el servidor
 // local: una cuenta común no entra; el admin ve el resumen, resuelve una
-// incidencia, responde un reclamo y bloquea una cuenta.
+// incidencia, responde un reclamo, bloquea una cuenta y marca como resuelto un
+// error de la app (parte 9E).
 //
 // Uso, con el servidor local y la configuración escrita
 // (npm run app:config:local), y el panel compilado y servido:
@@ -70,6 +71,10 @@ async function step(name, fn) {
   const complaint = await api('/rest/v1/rpc/submit_complaint', { p_data: {
     kind: 'queja', consumer_name: 'Carla Panel', consumer_document: '45678912',
     consumer_email: 'carla@example.test', detail: `Mala atención ${run}.`, consumer_request: 'Que se revise.' } });
+  // Un error de la app, enviado como lo hace un teléfono sin cuenta.
+  await api('/rest/v1/rpc/report_client_error', {
+    p_message: `Bad state: recorrido del panel ${run}`, p_stack: '#0 main (package:alpaso/main.dart:1:1)',
+    p_platform: 'android', p_app_build: 1 });
 
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, locale: 'es-PE' });
@@ -150,6 +155,14 @@ async function step(name, fn) {
     });
     const body = await response.json();
     if (body.message !== 'account_blocked') throw new Error(JSON.stringify(body));
+  });
+
+  await step('ve un error de la app y lo marca resuelto', async () => {
+    await page.getByRole('tab', { name: 'Errores de la app' }).or(button('Errores de la app')).first().click();
+    await shows(`recorrido del panel ${run}`).waitFor({ timeout: 20000 });
+    await page.screenshot({ path: path.join(outDir, '03-errores.png') });
+    await button('Resuelto').click();
+    await shows('Error marcado como resuelto.').waitFor({ timeout: 20000 });
   });
 
   await step('sin errores en la página', async () => {

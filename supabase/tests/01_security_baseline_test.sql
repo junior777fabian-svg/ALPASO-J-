@@ -122,7 +122,8 @@ select results_eq(
         and has_function_privilege('anon', p.oid, 'execute')
       order by 1 $$,
   $$ values ('get_lodging_offer'), ('get_public_settings'), ('get_quote'),
-            ('is_lodging_published'), ('search_lodgings'), ('submit_complaint') $$,
+            ('is_lodging_published'), ('report_client_error'), ('search_lodgings'),
+            ('submit_complaint') $$,
   'sin sesión solo se ejecutan las funciones de consulta previstas'
 );
 
@@ -139,10 +140,12 @@ select results_eq(
             ('private.lodging_role'), ('private.try_uuid'),
             ('public.accept_invite'), ('public.admin_answer_complaint'),
             ('public.admin_create_payout'), ('public.admin_find_booking'),
-            ('public.admin_find_users'), ('public.admin_list_complaints'),
+            ('public.admin_find_users'), ('public.admin_list_client_errors'),
+            ('public.admin_list_complaints'),
             ('public.admin_mark_payout_paid'), ('public.admin_overview'),
             ('public.admin_pending_payouts'),
             ('public.admin_refund_booking'),
+            ('public.admin_resolve_client_error'),
             ('public.admin_resolve_support_case'),
             ('public.admin_review_lodging'), ('public.admin_set_blocked'),
             ('public.admin_set_lodging_suspended'), ('public.cancel_booking'),
@@ -158,7 +161,7 @@ select results_eq(
             ('public.host_set_item_status'), ('public.host_today'),
             ('public.invite_staff'), ('public.lodging_earnings'),
             ('public.lodging_staff'), ('public.mark_notifications_read'),
-            ('public.request_extension'),
+            ('public.report_client_error'), ('public.request_extension'),
             ('public.request_phone_code'), ('public.revoke_staff'),
             ('public.save_room_type'), ('public.search_lodgings'),
             ('public.set_payout_account'), ('public.set_reception_phone'),

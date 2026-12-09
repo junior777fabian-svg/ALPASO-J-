@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'admin_repository.dart';
 import 'sections/accounts_section.dart';
 import 'sections/bookings_section.dart';
+import 'sections/errors_section.dart';
 import 'sections/lodgings_section.dart';
 import 'sections/money_section.dart';
 import 'sections/support_section.dart';
@@ -174,6 +175,7 @@ class _HomeState extends State<_Home> {
     'Reservas',
     'Liquidaciones',
     'Soporte',
+    'Errores de la app',
     'Configuración',
   ];
   static const _icons = [
@@ -183,6 +185,7 @@ class _HomeState extends State<_Home> {
     Icons.confirmation_number_outlined,
     Icons.payments_outlined,
     Icons.support_agent,
+    Icons.bug_report_outlined,
     Icons.settings_outlined,
   ];
 
@@ -196,6 +199,7 @@ class _HomeState extends State<_Home> {
       3 => BookingsSection(repository: repo),
       4 => MoneySection(repository: repo),
       5 => SupportSection(repository: repo),
+      6 => ErrorsSection(repository: repo),
       _ => _Settings(repository: repo),
     };
     return Scaffold(

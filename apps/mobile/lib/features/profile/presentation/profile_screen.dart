@@ -13,6 +13,7 @@ import 'package:alpaso/features/auth/presentation/auth_messages.dart';
 import 'package:alpaso/features/profile/domain/profile.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/profile/presentation/legal_links.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,9 @@ class ProfileScreen extends ConsumerWidget {
       content = switch (user) {
         AsyncData(value: final AppUser user) => _SignedIn(user: user),
         AsyncData() => const _SignedOut(),
-        AsyncError(:final error) => _ErrorState(
+        AsyncError(:final error) => AppErrorView(
+          error: error,
+          title: l10n.profileLoadErrorTitle,
           message: authFailureMessage(l10n, error),
           onRetry: () => ref.invalidate(authUserProvider),
         ),
@@ -127,27 +130,6 @@ class _SignedOut extends StatelessWidget {
   }
 }
 
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return EmptyState(
-      icon: Icons.error_outline,
-      title: l10n.profileLoadErrorTitle,
-      body: message,
-      action: FilledButton(
-        onPressed: onRetry,
-        child: Text(l10n.profileRetryAction),
-      ),
-    );
-  }
-}
-
 class _SignedIn extends ConsumerStatefulWidget {
   const _SignedIn({required this.user});
 
@@ -212,7 +194,9 @@ class _SignedInState extends ConsumerState<_SignedIn> {
 
     return switch (profile) {
       AsyncData(value: final Profile profile) => _details(l10n, profile),
-      AsyncError(:final error) => _ErrorState(
+      AsyncError(:final error) => AppErrorView(
+        error: error,
+        title: l10n.profileLoadErrorTitle,
         message: authFailureMessage(l10n, error),
         onRetry: () => ref.invalidate(myProfileProvider),
       ),

@@ -156,6 +156,27 @@ class FakeAdmin implements AdminRepository {
     'payments_provider': 'demo',
     'otp_provider': 'demo',
   };
+
+  final errors = <Json>[
+    {
+      'fingerprint': 'f1',
+      'message': 'Bad state: prueba',
+      'stack': '#0 _Body.build (package:alpaso/a.dart:1:1)',
+      'platform': 'android',
+      'app_build': 7,
+      'occurrences': 3,
+      'last_seen_at': '2026-12-09T15:00:00Z',
+    },
+  ];
+
+  @override
+  Future<List<Json>> clientErrors() async => List.of(errors);
+
+  @override
+  Future<void> resolveClientError(String fingerprint) async {
+    calls.add('error-resolved:$fingerprint');
+    errors.removeWhere((e) => e['fingerprint'] == fingerprint);
+  }
 }
 
 Future<void> signIn(
@@ -304,5 +325,30 @@ void main() {
     await go(tester, 'Configuración');
     expect(find.text('Demo: no se mueve dinero real'), findsOneWidget);
     expect(find.text('Pagos: demo · Código del celular: demo'), findsOneWidget);
+  });
+
+  testWidgets('Errores de la app: los lista y marca uno resuelto', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeAdmin();
+    await signIn(tester, repo);
+    await go(tester, 'Errores de la app');
+
+    expect(find.text('Bad state: prueba'), findsOneWidget);
+    expect(
+      find.textContaining(
+        '3 veces · Android · compilación 7 · última vez 09/12 10:00',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Resuelto'));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, contains('error-resolved:f1'));
+    expect(find.text('Error marcado como resuelto.'), findsOneWidget);
+    expect(find.text('Ninguno.'), findsOneWidget);
   });
 }

@@ -14,6 +14,7 @@ import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/features/explore/presentation/explore_screen.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -385,16 +386,12 @@ class _ExploreMapState extends ConsumerState<ExploreMap> {
                         ),
                     ],
                     AsyncError(:final error) => [
-                      EmptyState(
+                      AppErrorView(
                         compact: true,
-                        icon: Icons.error_outline,
+                        error: error,
                         title: l10n.exploreErrorTitle,
-                        body: exploreFailureMessage(l10n, error),
-                        action: FilledButton(
-                          onPressed: () =>
-                              ref.invalidate(searchResultsProvider),
-                          child: Text(l10n.profileRetryAction),
-                        ),
+                        message: exploreFailureMessage(l10n, error),
+                        onRetry: () => ref.invalidate(searchResultsProvider),
                       ),
                     ],
                     _ => [const SkeletonList(count: 2)],

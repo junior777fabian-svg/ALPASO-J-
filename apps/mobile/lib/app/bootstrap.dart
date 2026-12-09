@@ -3,6 +3,8 @@ import 'package:alpaso/app/config_error_app.dart';
 import 'package:alpaso/app/env/app_config.dart';
 import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/theme/font_licenses.dart';
+import 'package:alpaso/features/app_status/data/app_status_repository.dart';
+import 'package:alpaso/features/app_status/data/error_reporter.dart';
 import 'package:alpaso/features/welcome/data/age_gate.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -29,6 +31,23 @@ Future<void> bootstrap() async {
     await Supabase.initialize(
       url: config.supabaseUrl,
       publishableKey: config.supabasePublishableKey,
+    );
+    // Los errores inesperados llegan al panel, sin datos personales
+    // (parte 9E).
+    final client = Supabase.instance.client;
+    final build = await platformBuild();
+    installErrorReporter(
+      ServerErrorReporter(
+        (message, stack) => client.rpc<void>(
+          'report_client_error',
+          params: {
+            'p_message': message,
+            'p_stack': stack,
+            'p_platform': platformName(),
+            'p_app_build': build,
+          },
+        ),
+      ),
     );
   }
 

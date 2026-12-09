@@ -876,5 +876,13 @@
   "extendPayTitle": "Pagar horas extra",
   "extendLateRefunded": "El pago llegó cuando ya había terminado el tiempo para pagar las horas. Te devolvimos el monto completo.",
   "extendPaidLine": "Horas agregadas: de {from} h a {to} h",
-  "@extendPaidLine": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}}
+  "@extendPaidLine": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}},
+  "connectionOfflineTitle": "Sin conexión",
+  "connectionOfflineBody": "No hay conexión con el servidor. Volveremos a intentar solos.",
+  "updateRequiredTitle": "Actualiza Al Paso",
+  "updateRequiredBody": "Esta versión ya no funciona con el servidor. Instala la versión nueva para seguir.",
+  "updateRequiredVersions": "Tu versión: {current}. Mínima: {min}.",
+  "@updateRequiredVersions": {"placeholders": {"current": {"type": "int"}, "min": {"type": "int"}}},
+  "updateRequiredAction": "Descargar la versión nueva",
+  "updateRequiredAsk": "Pide la versión nueva a quien te invitó a probar Al Paso."
 }

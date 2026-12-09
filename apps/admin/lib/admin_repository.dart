@@ -66,6 +66,11 @@ abstract interface class AdminRepository {
   Future<void> answerComplaint(String number, String answer);
 
   Future<Json> publicSettings();
+
+  /// Errores de la app sin resolver (parte 9E).
+  Future<List<Json>> clientErrors();
+
+  Future<void> resolveClientError(String fingerprint);
 }
 
 class SupabaseAdminRepository implements AdminRepository {
@@ -254,4 +259,18 @@ class SupabaseAdminRepository implements AdminRepository {
   @override
   Future<Json> publicSettings() =>
       _guard(() => _client.rpc<Json>('get_public_settings'));
+
+  @override
+  Future<List<Json>> clientErrors() => _guard(() async {
+    final rows = await _client.rpc<List<dynamic>>('admin_list_client_errors');
+    return rows.cast<Json>();
+  });
+
+  @override
+  Future<void> resolveClientError(String fingerprint) => _guard(
+    () => _client.rpc<void>(
+      'admin_resolve_client_error',
+      params: {'p_fingerprint': fingerprint},
+    ),
+  );
 }

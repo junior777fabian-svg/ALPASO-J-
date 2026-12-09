@@ -1,6 +1,6 @@
 # Al Paso — Qué falta antes de sacar el APK
 
-**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1), 9C (F2 y F3) y 9D (F6), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
+**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1), 9C (F2 y F3), 9D (F6) y 9E (F5, F9 y T1), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
 
 Este estudio compara lo que ya tiene la app con lo que una app de reservas por horas necesita para que un cliente y un hostal la usen de verdad. Se revisó el código de la app, el servidor, la configuración de Android, la automatización y los reportes del agente local.
 
@@ -43,7 +43,7 @@ Ordenadas por importancia para un piloto con hostales reales.
 | F2 | **Pausar el hostal** ("No recibo reservas ahora") desde el modo negocio, y volver a abrir | Si el hostal se llena con clientes que llegan caminando, cierra por un problema o el recepcionista no está, necesita dejar de aparecer en un segundo. Hoy solo puede bloquear cuarto por cuarto | 9C (implementada) |
 | F3 | **Teléfono de recepción** del hostal y botón "Llamar" en la reserva confirmada | El cliente que no encuentra la entrada o llega tarde no tiene cómo avisar. Solo se muestra a quien tiene una reserva pagada, por discreción | 9C (implementada) |
 | F4 | **Aviso al hostal con la app cerrada** (push en Android con Firebase, gratis) | Hoy el hostal solo se entera de una reserva nueva si tiene la app abierta. Para operar de verdad es lo más importante del modo negocio | 9F, cuando el dueño cree el proyecto de Firebase |
-| F5 | **Aviso de versión nueva obligatoria** | Con APK sueltos, un probador puede quedarse con una versión vieja que ya no entiende al servidor. El servidor guarda la versión mínima y la app pide actualizar | 9E |
+| F5 | **Aviso de versión nueva obligatoria** | Con APK sueltos, un probador puede quedarse con una versión vieja que ya no entiende al servidor. El servidor guarda la versión mínima y la app pide actualizar | 9E (implementada) |
 
 ### Muy recomendables
 
@@ -52,7 +52,7 @@ Ordenadas por importancia para un piloto con hostales reales.
 | F6 | **Agregar horas** a una estadía en curso | Es propio del negocio por horas: el cliente quiere quedarse 2 horas más sin salir. El servidor revisa que el cuarto siga libre y cobra la diferencia por el conector (demo por ahora) | 9D (implementada) |
 | F7 | **Calificación después de la estadía** (1 a 5 y comentario opcional) y promedio en la tarjeta del hostal | Da confianza para elegir y premia a los hostales limpios. Solo puede calificar quien completó una estadía; el admin puede ocultar comentarios ofensivos | 9G |
 | F8 | **Respuestas de Ayuda dentro de la app** | Hoy el cliente envía su mensaje y el admin escribe la solución en el panel, pero el cliente nunca la ve ni recibe aviso. Con "Mis consultas" y un aviso al resolverse, todo queda en la app | 9G |
-| F9 | **Pantalla "Sin conexión"** común y reintento automático | Hoy cada pantalla muestra su propio error. En Lima los datos móviles se cortan a menudo | 9E |
+| F9 | **Pantalla "Sin conexión"** común y reintento automático | Hoy cada pantalla muestra su propio error. En Lima los datos móviles se cortan a menudo | 9E (implementada) |
 
 ### Para después del piloto
 
@@ -69,7 +69,7 @@ Ordenadas por importancia para un piloto con hostales reales.
 
 | # | Qué | Parte propuesta |
 |---|---|---|
-| T1 | Registro de errores (Sentry, plan gratuito) detrás de un conector, apagado hasta que el dueño cree la cuenta. Sin él, un error en el teléfono de un probador no llega a nadie | 9E |
+| T1 | Registro de errores. Sin él, un error en el teléfono de un probador no llega a nadie. Se hizo un registro propio en el servidor, sin cuenta externa: los errores llegan sin datos personales al panel ("Errores de la app"). Sentry queda como opción si hace falta más detalle | 9E (implementada) |
 | T2 | Variante "Al Paso DEMO" con nombre e ícono propios, para que conviva en el teléfono con la versión de tiendas (pendiente desde la sección 11) | 9H |
 | T3 | APK más liviano: uno por tipo de procesador y código ofuscado | 9H |
 | T4 | Revisar los textos de permisos (ubicación y cámara) y la ficha de "Seguridad de los datos" de Google Play | 9H |
@@ -85,7 +85,7 @@ Ordenadas por importancia para un piloto con hostales reales.
 | Ponerse al día con el agente local: enviarle `TRASPASO.md` y "trae los cambios" | B2 | Ninguno |
 | Crear la llave de firma siguiendo la guía que dejará la parte 9H | B3 | Ninguno |
 | Crear el proyecto de Firebase | F4 (push) y F11 (Google) | Ninguno |
-| Cuenta gratuita de Sentry | T1 | Ninguno |
+| Cuenta gratuita de Sentry (opcional: la 9E ya trae un registro propio) | T1 | Ninguno |
 | De 3 a 5 hostales piloto con fotos reales | Probar con clientes reales | Ninguno |
 | Revisión legal de los borradores de términos, privacidad y reclamaciones | Antes de cualquier cliente real | Por definir |
 | RUC, pasarela y contador | Cobrar dinero real y emitir comprobantes | Comisión por venta |

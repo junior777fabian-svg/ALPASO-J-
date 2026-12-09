@@ -1,9 +1,9 @@
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
-import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/data/earnings_repository.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -177,10 +177,15 @@ class _EarningsScreenState extends ConsumerState<EarningsScreen> {
             ],
           ),
         ),
-        AsyncError() => EmptyState(
-          icon: Icons.error_outline,
+        AsyncError(:final error) => AppErrorView(
+          error: error,
           title: l10n.profileLoadErrorTitle,
-          body: l10n.authErrorNetwork,
+          message: l10n.authErrorUnknown,
+          onRetry: () {
+            ref
+              ..invalidate(earningsProvider(widget.lodgingId))
+              ..invalidate(payoutAccountProvider(widget.lodgingId));
+          },
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },

@@ -1,8 +1,10 @@
 // Pautas de accesibilidad de Android e iOS en las pantallas principales:
 // botones de al menos 48 × 48 (Android) y 44 × 44 (iPhone), con nombre para
 // el lector de pantalla, y texto con contraste suficiente.
+import 'package:alpaso/features/app_status/data/app_status_repository.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
+import 'package:alpaso/features/explore/data/explore_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -198,6 +200,16 @@ void main() {
       reception: FakeReceptionServer()..seedDay(),
       initialLocation: '/negocio/hostal/l1/hoy',
     ),
+    // Parte 9E: la pantalla común sin conexión y la de actualizar.
+    'Sin conexión': (tester) => tester.pumpAlPaso(
+      config: demoServerConfig,
+      explore: FakeExploreServer()
+        ..seedLodging()
+        ..nextFailure = ExploreFailureReason.network,
+      probe: () async => false,
+    ),
+    'Actualiza Al Paso': (tester) =>
+        tester.pumpAlPaso(config: demoServerConfig, appStatus: _OldVersion()),
   };
 
   const mustSee = {
@@ -222,6 +234,8 @@ void main() {
     'Personal': 'Personal',
     'Ingresos': 'Ingresos',
     'Recepción': 'Carla · K7X9QA',
+    'Sin conexión': 'Volveremos a intentar solos',
+    'Actualiza Al Paso': 'Instala la versión nueva',
   };
 
   for (final entry in cases.entries) {
@@ -277,3 +291,12 @@ String _titleOf(ListTile tile) => switch (tile.title) {
   final Text t => t.data ?? '',
   _ => '${tile.title}',
 };
+
+class _OldVersion implements AppStatusRepository {
+  @override
+  Future<AppStatus> load() async => const AppStatus(
+    currentBuild: 3,
+    minBuild: 5,
+    updateUrl: 'https://alpaso.example/apk',
+  );
+}

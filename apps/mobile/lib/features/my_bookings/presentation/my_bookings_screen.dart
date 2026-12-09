@@ -15,6 +15,7 @@ import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/notifications/presentation/notification_bell.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,14 +151,11 @@ class MyBookingsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        AsyncError(:final error) => EmptyState(
-          icon: Icons.error_outline,
+        AsyncError(:final error) => AppErrorView(
+          error: error,
           title: l10n.profileLoadErrorTitle,
-          body: bookingFailureMessage(l10n, error),
-          action: FilledButton(
-            onPressed: () => ref.invalidate(myBookingsProvider),
-            child: Text(l10n.profileRetryAction),
-          ),
+          message: bookingFailureMessage(l10n, error),
+          onRetry: () => ref.invalidate(myBookingsProvider),
         ),
         _ => const SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.md),

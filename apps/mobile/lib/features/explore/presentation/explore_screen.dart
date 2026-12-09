@@ -17,6 +17,7 @@ import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/notifications/presentation/notification_bell.dart';
 import 'package:alpaso/features/explore/presentation/explore_map.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -174,14 +175,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       ),
                     AsyncData(value: final List<LodgingResult> list) =>
                       _ResultsList(results: list),
-                    AsyncError(:final error) => EmptyState(
-                      icon: Icons.error_outline,
+                    AsyncError(:final error) => AppErrorView(
+                      error: error,
                       title: l10n.exploreErrorTitle,
-                      body: exploreFailureMessage(l10n, error),
-                      action: FilledButton(
-                        onPressed: () => ref.invalidate(searchResultsProvider),
-                        child: Text(l10n.profileRetryAction),
-                      ),
+                      message: exploreFailureMessage(l10n, error),
+                      onRetry: () => ref.invalidate(searchResultsProvider),
                     ),
                     _ => const SingleChildScrollView(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),

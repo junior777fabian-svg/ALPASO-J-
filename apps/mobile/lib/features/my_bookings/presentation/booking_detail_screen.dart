@@ -11,7 +11,6 @@ import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/core/links/external_links.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
-import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
 import 'package:alpaso/features/booking/presentation/booking_messages.dart';
@@ -20,6 +19,7 @@ import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:alpaso/features/notifications/data/notifications_providers.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,14 +122,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       appBar: AppBar(title: Text(l10n.bookingDetailTitle)),
       body: switch (booking) {
         AsyncData(:final value) => _details(context, l10n, value),
-        AsyncError(:final error) => EmptyState(
-          icon: Icons.error_outline,
+        AsyncError(:final error) => AppErrorView(
+          error: error,
           title: l10n.bookingLoadErrorTitle,
-          body: bookingFailureMessage(l10n, error),
-          action: FilledButton(
-            onPressed: () => ref.invalidate(bookingProvider(widget.bookingId)),
-            child: Text(l10n.profileRetryAction),
-          ),
+          message: bookingFailureMessage(l10n, error),
+          onRetry: () => ref.invalidate(bookingProvider(widget.bookingId)),
         ),
         _ => const SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.md),

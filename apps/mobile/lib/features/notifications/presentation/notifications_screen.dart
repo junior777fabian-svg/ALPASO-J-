@@ -6,6 +6,7 @@ import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/notifications/data/notifications_providers.dart';
 import 'package:alpaso/features/notifications/domain/app_notification.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -81,14 +82,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
           ),
         ),
-        AsyncError() => EmptyState(
-          icon: Icons.cloud_off_outlined,
+        AsyncError(:final error) => AppErrorView(
+          error: error,
           title: l10n.notificationsErrorTitle,
-          body: l10n.authErrorNetwork,
-          action: FilledButton(
-            onPressed: () => ref.invalidate(notificationsProvider),
-            child: Text(l10n.profileRetryAction),
-          ),
+          message: l10n.authErrorUnknown,
+          onRetry: () => ref.invalidate(notificationsProvider),
         ),
         _ => const SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.md),

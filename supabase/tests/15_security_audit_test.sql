@@ -40,8 +40,8 @@ select is(
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
   array['get_lodging_offer', 'get_public_settings', 'get_quote',
-        'search_lodgings', 'submit_complaint'],
-  'sin cuenta solo se buscan hostales, se cotiza y se registra un reclamo');
+        'report_client_error', 'search_lodgings', 'submit_complaint'],
+  'sin cuenta solo se buscan hostales, se cotiza, se registra un reclamo y se informa un error de la app');
 
 select is(
   (select coalesce(array_agg(table_schema || '.' || table_name order by table_schema || '.' || table_name), '{}')

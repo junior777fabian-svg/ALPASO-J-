@@ -1,6 +1,5 @@
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/core/format/money.dart';
-import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/business/data/qr_scanner.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
@@ -8,6 +7,7 @@ import 'package:alpaso/features/business/domain/reception.dart';
 import 'package:alpaso/features/business/presentation/booking_pause_card.dart';
 import 'package:alpaso/features/business/presentation/reception_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -230,10 +230,12 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
                   return l10n.receptionRoomReleased(room.label);
                 }),
               ),
-              AsyncError(:final error) => EmptyState(
-                icon: Icons.error_outline,
+              AsyncError(:final error) => AppErrorView(
+                error: error,
                 title: l10n.profileLoadErrorTitle,
-                body: receptionFailureMessage(l10n, error),
+                message: receptionFailureMessage(l10n, error),
+                onRetry: () =>
+                    ref.invalidate(todayBoardProvider(widget.lodgingId)),
               ),
               _ => const Padding(
                 padding: EdgeInsets.all(AppSpacing.lg),

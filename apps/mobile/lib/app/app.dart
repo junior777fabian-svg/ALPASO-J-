@@ -1,5 +1,6 @@
 import 'package:alpaso/app/providers.dart';
 import 'package:alpaso/app/theme/app_theme.dart';
+import 'package:alpaso/features/app_status/presentation/update_required_screen.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,10 @@ class AlPasoApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: router,
+      // "Actualiza Al Paso" tapa todo si el servidor ya no acepta esta
+      // versión (parte 9E).
+      builder: (context, child) =>
+          AppStatusGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

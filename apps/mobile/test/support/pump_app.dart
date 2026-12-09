@@ -1,7 +1,9 @@
 import 'package:alpaso/app/app.dart';
 import 'package:alpaso/app/env/app_config.dart';
 import 'package:alpaso/app/providers.dart';
+import 'package:alpaso/features/app_status/data/app_status_repository.dart';
 import 'package:alpaso/features/auth/data/auth_providers.dart';
+import 'package:alpaso/features/connection/data/connection_monitor.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
@@ -65,6 +67,8 @@ extension PumpApp on WidgetTester {
     FakeNotificationsServer? notifications,
     List<Uri>? openedLinks,
     FakeAgeGate? ageGate,
+    AppStatusRepository? appStatus,
+    ConnectionProbe? probe,
     String? initialLocation,
   }) async {
     if (config.hasServer) server ??= FakeAccountServer();
@@ -104,6 +108,11 @@ extension PumpApp on WidgetTester {
           // Martes 19 de noviembre de 2026, 20:00 en Lima.
           clockProvider.overrideWithValue(() => DateTime(2026, 11, 19, 20)),
           mapTilesEnabledProvider.overrideWithValue(false),
+          // Sin versión mínima que cumplir, salvo en sus pruebas (parte 9E).
+          appStatusRepositoryProvider.overrideWithValue(appStatus),
+          // El servidor falso siempre responde, salvo que la prueba diga otra
+          // cosa.
+          connectionProbeProvider.overrideWithValue(probe ?? () async => true),
           photoPickerProvider.overrideWithValue(picker ?? FakePhotoPicker()),
           qrScannerProvider.overrideWithValue(scanner ?? FakeQrScanner()),
           // Ninguna prueba abre el navegador: se anota qué se habría abierto.

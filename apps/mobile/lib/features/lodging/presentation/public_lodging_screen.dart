@@ -3,13 +3,13 @@ import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/core/format/money.dart';
-import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/features/lodging/presentation/photo_gallery.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,10 +30,11 @@ class PublicLodgingScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(lodging.value?.name ?? '')),
       body: switch (lodging) {
         AsyncData(:final value) => _Body(lodging: value),
-        AsyncError(:final error) => EmptyState(
-          icon: Icons.error_outline,
+        AsyncError(:final error) => AppErrorView(
+          error: error,
           title: l10n.exploreErrorTitle,
-          body: exploreFailureMessage(l10n, error),
+          message: exploreFailureMessage(l10n, error),
+          onRetry: () => ref.invalidate(publicLodgingProvider(lodgingId)),
         ),
         _ => const SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.md),

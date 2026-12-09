@@ -6,6 +6,7 @@ import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/reception.dart';
 import 'package:alpaso/features/business/presentation/reception_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
+import 'package:alpaso/features/connection/presentation/app_error_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -207,10 +208,11 @@ class HostBookingsScreen extends ConsumerWidget {
               ),
           ],
         ),
-        AsyncError(:final error) => EmptyState(
-          icon: Icons.error_outline,
+        AsyncError(:final error) => AppErrorView(
+          error: error,
           title: l10n.profileLoadErrorTitle,
-          body: receptionFailureMessage(l10n, error),
+          message: receptionFailureMessage(l10n, error),
+          onRetry: () => ref.invalidate(hostBookingsProvider(lodgingId)),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
