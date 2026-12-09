@@ -38,11 +38,15 @@ grep -q "name='$package'" <<<"$line" || problem "el paquete debía ser $package"
 grep -q "versionCode='$build'" <<<"$line" || problem "el número de compilación debía ser $build"
 grep -q "^application-label:'$label'$" <<<"$badging" || problem "el nombre debía ser \"$label\""
 grep -q "^application-debuggable" <<<"$badging" && problem "es una compilación de depuración"
-grep "^sdkVersion\|^targetSdkVersion" <<<"$badging" || true
+grep "^minSdkVersion\|^sdkVersion\|^targetSdkVersion" <<<"$badging" || true
 
-# Solo los permisos que la app explica en docs/tiendas/FICHA-TIENDAS.md. El
-# último lo agrega AndroidX para sus avisos internos y nadie más puede usarlo.
+# Solo los permisos que explica docs/tiendas/FICHA-TIENDAS.md:
+# - Estado de la red: lo agrega el lector de QR (ML Kit de Google). Android lo
+#   da sin preguntar y solo dice si hay conexión.
+# - El último lo agrega AndroidX para sus avisos internos y nadie más puede
+#   usarlo.
 allowed="android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
 android.permission.ACCESS_COARSE_LOCATION
 android.permission.ACCESS_FINE_LOCATION
 android.permission.CAMERA

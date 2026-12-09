@@ -95,14 +95,34 @@ Es la respuesta para "Seguridad de los datos" en Google Play y para "Privacidad 
 | Datos de pago (tarjeta) | **No** los recoge la app | Los maneja la pasarela de pagos | Con la pasarela, cuando exista (etapa 8) | — |
 | Fotos | Solo las del hostal, que sube su dueño | Mostrar el hostal | Públicas en la app | Solo para hostales |
 | Identificador de la cuenta | Sí | Funcionamiento de la app | No | Sí |
-| Registros de errores y analítica | **No** (el monitoreo de errores está apagado) | — | — | — |
+| Calificaciones y comentarios de la estadía | Sí (parte 9G) | Ayudar a elegir hostal. Se publican sin nombre: la nota, el comentario y el mes | Públicos en la ficha del hostal, **sin nombre** | No |
+| Mensajes a Ayuda | Sí | Responder la consulta ("Mis consultas") | No | No |
+| Registros de fallos | Sí (parte 9E): el mensaje del error, dónde pasó, el sistema y el número de compilación. La app quita antes correos, sesiones, identificadores, teléfonos y códigos de reserva | Corregir errores | No | Sí (automático) |
+| Analítica de uso | **No** | — | — | — |
 | Publicidad o rastreo entre apps | **No** | — | — | — |
+
+**Lector de QR:** la recepción lee el QR con ML Kit de Google, que funciona dentro del teléfono. Según Google, ML Kit envía a Google métricas de uso y rendimiento del lector. Antes de llenar el formulario, revisa la guía de Google "ML Kit: Data disclosure for Google Play's Data safety section" y suma lo que diga.
+
+En el formulario de Google Play, las calificaciones van como "Otro contenido generado por el usuario", los mensajes a Ayuda como "Otros mensajes en la app" y los registros de fallos como "Información y rendimiento de la app → Registros de fallos".
 
 Además:
 
 - **Cifrado en tránsito:** sí (https). La app de tiendas no arranca sin https.
 - **Eliminar la cuenta:** desde la app (Perfil → Eliminar mi cuenta) y desde la página web. Las reservas pagadas quedan como registro contable, sin datos personales.
 - **Respaldo:** la app no se copia al respaldo de Google ni a otro teléfono.
+
+### Permisos de Android
+
+Revisados en la parte 9H. La automatización (`tools/apk-check.sh`) falla si el APK pide otro permiso.
+
+| Permiso | Para qué | Cuándo se pide |
+|---|---|---|
+| Internet | Hablar con el servidor | No se pide: Android lo da |
+| Ubicación aproximada y precisa | Centrar el mapa en tu zona y "Cerca de mí" en Explorar | La primera vez que se abre la app. **Solo con la app abierta**, nunca en segundo plano. Si se niega, el mapa muestra Lima y se puede elegir un distrito; "Usar mi ubicación" lo vuelve a pedir |
+| Cámara | Fotos del hostal y de los cuartos (dueños), y leer el QR de la reserva en recepción | Al usar la cámara por primera vez. Los clientes no la necesitan |
+| Estado de la red | Lo agrega el lector de QR (ML Kit de Google) para saber si hay conexión | No se pide: Android lo da sin aviso |
+
+En iPhone, los mismos usos se explican en `ios/Runner/Info.plist`, con textos en español para la ubicación, la cámara y las fotos.
 
 ## 5. Capturas de pantalla
 

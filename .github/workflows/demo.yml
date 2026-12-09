@@ -192,6 +192,7 @@ jobs:
 
       - name: Revisar el APK
         run: |
+          set -o pipefail
           bash ../../tools/apk-check.sh ../../al-paso-demo.apk \
             pe.alpaso.app.demo "Al Paso DEMO" "$BUILD" | tee apk-check.log
           {

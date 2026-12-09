@@ -27,10 +27,10 @@ Solo emulador.
    - **Si la app ya estaba instalada**, la bienvenida aparece igual una vez, porque el teléfono todavía no la tiene guardada.
 2. Ábrela: aparece la bienvenida. Captura `reportes/etapa-8f/01-bienvenida.png`.
 3. Toca **"Soy menor de edad"**: aparece el aviso rojo y no hay botón para seguir. Captura `02-menor.png`.
-4. Cierra la app por completo (`adb shell am force-stop pe.alpaso.app`) y ábrela otra vez: vuelve la bienvenida con los dos botones (decir que eres menor no se guarda).
+4. Cierra la app por completo (`adb shell am force-stop pe.alpaso.app.demo`) y ábrela otra vez: vuelve la bienvenida con los dos botones (decir que eres menor no se guarda).
 5. Toca **"Tengo 18 años o más"**: abre Explorar.
 6. Cierra la app por completo y ábrela: ahora abre directo en Explorar.
-7. **Borrar los datos de la app** (`adb shell pm clear pe.alpaso.app`) y abrirla: vuelve la bienvenida.
+7. **Borrar los datos de la app** (`adb shell pm clear pe.alpaso.app.demo`) y abrirla: vuelve la bienvenida.
 8. **Letra grande** (al 200 %): la bienvenida se lee completa y se puede desplazar hasta los botones. Deja la letra como estaba.
 9. Recorrido en el emulador:
 

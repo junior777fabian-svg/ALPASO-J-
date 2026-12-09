@@ -5,7 +5,7 @@ El entorno demo es un servidor de Supabase en la nube, gratuito, para probar la 
 | Trabajo | Qué hace |
 |---|---|
 | Servidor demo | Aplica las migraciones de `supabase/migrations/`, deja las cuentas sin correo de confirmación y comprueba el servidor desde fuera (`e2e/demo-check.cjs`) |
-| APK demo | Compila el APK conectado al servidor demo y lo publica en la página de descargas del repositorio, versión **"Al Paso DEMO"** |
+| APK demo | Compila el APK conectado al servidor demo, lo revisa (`tools/apk-check.sh`) y lo publica en la página de descargas del repositorio, versión **"Al Paso DEMO"**. Si existe la llave del proyecto (`docs/FIRMA-ANDROID.md`), lo firma con ella |
 | iPhone | Comprueba que la app compila para iPhone, sin firmar, y deja la versión para el simulador de una Mac |
 
 Corre sola cuando cambian la app o las migraciones en `main`, y también a mano desde la pestaña **Actions** → **Entorno demo** → **Run workflow**.
@@ -72,10 +72,12 @@ Tarda unos 15 minutos. Al terminar deben quedar en verde los cuatro trabajos. Av
 
 1. En el teléfono, abre la página del repositorio en GitHub → **Releases** → **Al Paso DEMO** → `al-paso-demo.apk`. Si el repositorio es privado, tienes que haber iniciado sesión en GitHub en el navegador del teléfono.
 2. Android pedirá permiso para instalar apps de esta fuente: acéptalo solo para el navegador.
-3. **Si ya tienes "Al Paso" instalado desde la laptop, desinstálalo antes.** Está firmado con otra llave de prueba y Android no deja reemplazarlo.
-4. Abre la app. Debe mostrar la cinta "DEMO", y en Perfil: "Entorno: demo · Servidor configurado".
+3. Se instala como **"Al Paso DEMO"**, con el ícono de la cama y un rótulo naranja "DEMO". Sirve en cualquier teléfono Android, de 32 o de 64 bits.
+4. Abre la app. En Perfil debe decir "Entorno: demo · Servidor configurado" y la versión, por ejemplo "Versión 0.1.0 (154)".
 
-Cada versión nueva del APK también puede pedir desinstalar la anterior. La llave de firma de la demo se hace fija en la etapa de publicación.
+Si tienes una app "Al Paso" de antes de la parte 9H, desinstálala. Desde esa parte, la demo se instala con otro nombre y otro paquete (`pe.alpaso.app.demo`).
+
+**Firma:** mientras el dueño no cree la llave del proyecto (`docs/FIRMA-ANDROID.md`), el APK se firma con la llave de depuración. Así, cada versión nueva puede pedir desinstalar la anterior. Con la llave del proyecto, cada versión se instala encima y conserva la sesión. La página de descargas dice cuál de las dos firmas tiene cada versión.
 
 ## iPhone
 

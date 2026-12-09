@@ -4,6 +4,17 @@ Formato y reglas: `AGENTE_LOCAL.md`, sección 2. El mensaje más nuevo va arriba
 
 ---
 
+## N-023 · 2026-12-09 · La app de prueba cambia de nombre (parte 9H)
+**Tipo:** aviso
+**Estado:** abierto
+
+Desde la parte 9H, toda compilación que no sea la de tiendas se instala como **"Al Paso DEMO"**, con el paquete **`pe.alpaso.app.demo`** y un ícono con un rótulo naranja "DEMO". Eso incluye la que compilas con `config/server.local.json`.
+
+- Antes de la tarea 1, desinstala la app anterior: `adb uninstall pe.alpaso.app`. Si no la desinstalas, verás dos apps en el emulador.
+- En los comandos `adb` de las guías pendientes ya cambié el paquete a `pe.alpaso.app.demo`. Si en una guía vieja aparece `pe.alpaso.app`, usa `pe.alpaso.app.demo`.
+- Tienes que volver a iniciar sesión, porque Android la trata como una app nueva.
+- Perfil muestra ahora la versión. Compilada en la laptop sin `--build-number`, dice "Versión 0.1.0 (1)".
+
 ## N-022 · 2026-12-08 · Diseño nuevo (parte 9A)
 **Tipo:** aviso
 **Estado:** abierto

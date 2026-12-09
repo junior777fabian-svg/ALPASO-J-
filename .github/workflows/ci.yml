@@ -117,6 +117,7 @@ jobs:
 
       - name: Revisar el APK
         run: |
+          set -o pipefail
           bash ../../tools/apk-check.sh build/app/outputs/flutter-apk/app-release.apk \
             pe.alpaso.app.demo "Al Paso DEMO" "$BUILD" "CN=Al Paso CI" | tee apk-check.log
           {

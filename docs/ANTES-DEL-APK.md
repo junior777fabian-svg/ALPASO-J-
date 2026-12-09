@@ -1,6 +1,6 @@
 # Al Paso — Qué falta antes de sacar el APK
 
-**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1), 9C (F2 y F3), 9D (F6), 9E (F5, F9 y T1) y 9G (F7 y F8), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
+**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1), 9C (F2 y F3), 9D (F6), 9E (F5, F9 y T1), 9G (F7 y F8) y 9H (B3, B4, T2, T3 y T4), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
 
 Este estudio compara lo que ya tiene la app con lo que una app de reservas por horas necesita para que un cliente y un hostal la usen de verdad. Se revisó el código de la app, el servidor, la configuración de Android, la automatización y los reportes del agente local.
 
@@ -26,8 +26,8 @@ Sin estos puntos, un APK solo funcionaría en el emulador de la laptop.
 |---|---|---|---|
 | B1 | **Servidor demo en la nube** (`docs/ENTORNO-DEMO.md`, unos 15 minutos, gratis) | El APK necesita un servidor al que llegar desde un teléfono real. Hoy la automatización salta "Servidor demo" y "APK demo" porque falta esta configuración | Dueño |
 | B2 | **Comprobar en el emulador las partes 7E a 9A** | El último reporte local es del 28 de noviembre. Hay 11 partes implementadas que nadie ha visto en un Android: 7E, 7F, 8A a 8H y 9A | Agente local |
-| B3 | **Firma propia del APK** | Hoy la versión "release" se firma con la llave de depuración. Con esa firma, cada APK nuevo obliga a desinstalar el anterior y Google Play no la acepta. El dueño crea la llave una vez y la guarda como secreto de GitHub, nunca en el repositorio | Nube prepara, dueño crea la llave |
-| B4 | **Número de versión automático** | La app dice `0.1.0+1` desde el inicio. Android no instala encima un APK con el mismo número | Nube |
+| B3 | **Firma propia del APK** | La versión "release" se firmaba con la llave de depuración. Con esa firma, cada APK nuevo obliga a desinstalar el anterior y Google Play no la acepta. **9H (implementada):** la app y la automatización usan la llave del proyecto si existe, y la versión de tiendas no compila sin ella. Guía para crear la llave: `docs/FIRMA-ANDROID.md` | Dueño: crear la llave y sus 4 secretos |
+| B4 | **Número de versión automático** | La app decía `0.1.0+1` desde el inicio. Android no instala encima un APK con el mismo número. **9H (implementada):** el número de compilación es la cantidad de commits de `main`, y Perfil muestra la versión | Nube |
 
 ---
 
@@ -70,9 +70,9 @@ Ordenadas por importancia para un piloto con hostales reales.
 | # | Qué | Parte propuesta |
 |---|---|---|
 | T1 | Registro de errores. Sin él, un error en el teléfono de un probador no llega a nadie. Se hizo un registro propio en el servidor, sin cuenta externa: los errores llegan sin datos personales al panel ("Errores de la app"). Sentry queda como opción si hace falta más detalle | 9E (implementada) |
-| T2 | Variante "Al Paso DEMO" con nombre e ícono propios, para que conviva en el teléfono con la versión de tiendas (pendiente desde la sección 11) | 9H |
-| T3 | APK más liviano: uno por tipo de procesador y código ofuscado | 9H |
-| T4 | Revisar los textos de permisos (ubicación y cámara) y la ficha de "Seguridad de los datos" de Google Play | 9H |
+| T2 | Variante "Al Paso DEMO" con nombre e ícono propios, para que conviva en el teléfono con la versión de tiendas: `pe.alpaso.app.demo`, con rótulo naranja "DEMO" en el ícono. En Android se elige sola según `APP_ENV`; en iPhone falta, y necesita una Mac | 9H (implementada en Android) |
+| T3 | APK más liviano y código ofuscado. Se decidió **un solo APK** para 32 y 64 bits, sin la variante de emuladores, con librerías comprimidas y código ofuscado. Así nadie tiene que elegir qué archivo bajar. Google Play arma después un paquete por teléfono. El registro de errores (9E) quita de la pila lo que cambia en cada apertura, para que se pueda traducir con los símbolos de esa compilación | 9H (implementada) |
+| T4 | Revisar los permisos y la ficha de "Seguridad de los datos" de Google Play. La automatización falla si el APK pide un permiso fuera de la lista (internet, ubicación, cámara y estado de la red). La ficha incluye el registro de errores, las calificaciones, las consultas de Ayuda y las métricas que el lector de QR de Google envía a Google | 9H (implementada) |
 | T5 | Probar en un teléfono chico y uno grande de verdad, con datos móviles lentos | Agente local |
 
 ---
@@ -83,8 +83,8 @@ Ordenadas por importancia para un piloto con hostales reales.
 |---|---|---|
 | Configurar el servidor demo (`docs/ENTORNO-DEMO.md`) | B1: que el APK funcione fuera de la laptop | Ninguno |
 | Ponerse al día con el agente local: enviarle `TRASPASO.md` y "trae los cambios" | B2 | Ninguno |
-| Crear la llave de firma siguiendo la guía que dejará la parte 9H | B3 | Ninguno |
-| Crear el proyecto de Firebase | F4 (push) y F11 (Google) | Ninguno |
+| Crear la llave de firma con `docs/FIRMA-ANDROID.md` (unos 10 minutos) | B3 | Ninguno |
+| Crear el proyecto de Firebase, con dos apps de Android: `pe.alpaso.app` (tiendas) y `pe.alpaso.app.demo` (demo, desde la parte 9H) | F4 (push) y F11 (Google) | Ninguno |
 | Cuenta gratuita de Sentry (opcional: la 9E ya trae un registro propio) | T1 | Ninguno |
 | De 3 a 5 hostales piloto con fotos reales | Probar con clientes reales | Ninguno |
 | Revisión legal de los borradores de términos, privacidad y reclamaciones | Antes de cualquier cliente real | Por definir |
