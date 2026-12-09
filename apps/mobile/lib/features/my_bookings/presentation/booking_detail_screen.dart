@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/features/my_bookings/presentation/booking_status_pill.dart';
+import 'package:alpaso/features/my_bookings/presentation/extend_stay_sheet.dart';
 import 'package:alpaso/design/widgets/ticket_card.dart';
 import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
 import 'package:alpaso/core/links/external_links.dart';
+import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
@@ -235,8 +237,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                         ),
                       ],
                     )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // Con letra grande el monto baja a la línea siguiente.
+                  : Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
                       children: [
                         Text(
                           l10n.bookingTotal,
@@ -272,7 +277,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                           ),
                   ),
                 ),
-                ListTile(
+                AdaptiveListTile(
                   leading: const Icon(Icons.place_outlined),
                   title: Text(b.address),
                   trailing: TextButton(
@@ -289,7 +294,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                 if (b.receptionPhone case final String phone
                     when b.status == BookingStatus.confirmed ||
                         b.status == BookingStatus.checkedIn)
-                  ListTile(
+                  AdaptiveListTile(
                     key: const Key('booking-call-reception'),
                     leading: const Icon(Icons.phone_outlined),
                     title: Text(l10n.bookingCallReception),
@@ -310,13 +315,24 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                         : null,
                   ),
                 for (final item in b.items)
-                  ListTile(
+                  AdaptiveListTile(
                     dense: true,
                     leading: const Icon(Icons.local_drink_outlined),
                     title: Text('${item.quantity} × ${item.name}'),
                     trailing: Text(formatSoles(item.subtotalCents)),
                   ),
-                ListTile(
+                for (final extension in b.extensions)
+                  AdaptiveListTile(
+                    leading: const Icon(Icons.more_time),
+                    title: Text(
+                      l10n.extendPaidLine(
+                        extension.fromBlockHours,
+                        extension.toBlockHours,
+                      ),
+                    ),
+                    trailing: Text(formatSoles(extension.amountCents)),
+                  ),
+                AdaptiveListTile(
                   title: Text(l10n.bookingTotal),
                   trailing: Text(
                     formatSoles(b.totalCents),
@@ -324,7 +340,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   ),
                 ),
                 if (b.refundCents != null)
-                  ListTile(
+                  AdaptiveListTile(
                     title: Text(l10n.bookingRefunded),
                     trailing: Text(formatSoles(b.refundCents!)),
                   ),
@@ -335,6 +351,18 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         const SizedBox(height: AppSpacing.md),
         Text(l10n.bookingBringId, style: theme.textTheme.bodySmall),
         const SizedBox(height: AppSpacing.md),
+        // Parte 9D: durante la estadía se pueden agregar horas.
+        if (b.status == BookingStatus.checkedIn &&
+            !b.isOffline &&
+            b.departure.isAfter(now))
+          Pressable(
+            child: FilledButton.icon(
+              key: const Key('booking-extend'),
+              onPressed: () => showExtendStaySheet(context, b.id),
+              icon: const Icon(Icons.more_time),
+              label: Text(l10n.extendAction),
+            ),
+          ),
         if (b.status == BookingStatus.pendingPayment)
           FilledButton(
             onPressed: () => context.push(AppRoutes.payment(b.id)),

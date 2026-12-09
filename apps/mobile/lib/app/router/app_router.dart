@@ -45,6 +45,10 @@ abstract final class AppRoutes {
   static String book(String lodgingId, String typeId) =>
       '/reservar/$lodgingId/$typeId';
   static String payment(String bookingId) => '/pago/$bookingId';
+
+  /// Pago de las horas agregadas a una estadía (parte 9D).
+  static String extensionPayment(String bookingId, String extensionId) =>
+      '/pago/$bookingId/horas/$extensionId';
   static String bookingDetail(String bookingId) => '/reservas/$bookingId';
   static String publicRoomType(String id, String typeId) =>
       '/hostal/$id/cuarto/$typeId';
@@ -155,6 +159,13 @@ GoRouter buildRouter({
         path: '/pago/:id',
         builder: (context, state) =>
             PaymentScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/pago/:id/horas/:extensionId',
+        builder: (context, state) => PaymentScreen(
+          bookingId: state.pathParameters['id']!,
+          extensionId: state.pathParameters['extensionId'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.verifyPhone,

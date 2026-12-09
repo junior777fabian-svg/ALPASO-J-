@@ -11,6 +11,8 @@ class AdaptiveListTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.contentPadding,
+    this.enabled = true,
+    this.dense,
     super.key,
   });
 
@@ -23,6 +25,8 @@ class AdaptiveListTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? contentPadding;
+  final bool enabled;
+  final bool? dense;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +41,8 @@ class AdaptiveListTile extends StatelessWidget {
         trailing: trailing,
         onTap: onTap,
         contentPadding: contentPadding,
+        enabled: enabled,
+        dense: dense,
       );
     }
     return ListTile(
@@ -48,6 +54,8 @@ class AdaptiveListTile extends StatelessWidget {
       ),
       onTap: onTap,
       contentPadding: contentPadding,
+      enabled: enabled,
+      dense: dense,
     );
   }
 }

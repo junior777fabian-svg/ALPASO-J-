@@ -26,3 +26,10 @@ final myBookingsProvider = FutureProvider<List<Booking>>((ref) async {
 final bookingProvider = FutureProvider.family<Booking, String>((ref, id) {
   return ref.watch(bookingRepositoryProvider)!.booking(id);
 });
+
+/// Bloques más largos que se pueden pedir durante una estadía (parte 9D).
+/// Se vuelve a pedir cada vez que se abre la hoja.
+final extensionOptionsProvider = FutureProvider.autoDispose
+    .family<List<ExtensionOption>, String>((ref, bookingId) {
+      return ref.watch(bookingRepositoryProvider)!.extensionOptions(bookingId);
+    });

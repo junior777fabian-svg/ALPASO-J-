@@ -49,42 +49,46 @@ class _BookingPauseCardState extends ConsumerState<BookingPauseCard> {
     // eligió nada" de "eligió sin hora".
     final choice = await showModalBottomSheet<(int?,)>(
       context: context,
+      isScrollControlled: true,
+      // Con letra grande la hoja puede ser más alta que la pantalla.
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                0,
-                AppSpacing.lg,
-                AppSpacing.sm,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: Text(
+                  l10n.pauseSheetTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-              child: Text(
-                l10n.pauseSheetTitle,
-                style: Theme.of(context).textTheme.titleLarge,
+              ListTile(
+                key: const Key('pause-60'),
+                leading: const Icon(Icons.timer_outlined),
+                title: Text(l10n.pauseForHours(1)),
+                onTap: () => Navigator.of(context).pop((60,)),
               ),
-            ),
-            ListTile(
-              key: const Key('pause-60'),
-              leading: const Icon(Icons.timer_outlined),
-              title: Text(l10n.pauseForHours(1)),
-              onTap: () => Navigator.of(context).pop((60,)),
-            ),
-            ListTile(
-              key: const Key('pause-180'),
-              leading: const Icon(Icons.timer_outlined),
-              title: Text(l10n.pauseForHours(3)),
-              onTap: () => Navigator.of(context).pop((180,)),
-            ),
-            ListTile(
-              key: const Key('pause-open-ended'),
-              leading: const Icon(Icons.do_not_disturb_on_outlined),
-              title: Text(l10n.pauseUntilReopen),
-              onTap: () => Navigator.of(context).pop((null,)),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
+              ListTile(
+                key: const Key('pause-180'),
+                leading: const Icon(Icons.timer_outlined),
+                title: Text(l10n.pauseForHours(3)),
+                onTap: () => Navigator.of(context).pop((180,)),
+              ),
+              ListTile(
+                key: const Key('pause-open-ended'),
+                leading: const Icon(Icons.do_not_disturb_on_outlined),
+                title: Text(l10n.pauseUntilReopen),
+                onTap: () => Navigator.of(context).pop((null,)),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
         ),
       ),
     );

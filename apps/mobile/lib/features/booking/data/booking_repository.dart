@@ -44,6 +44,19 @@ abstract interface class BookingRepository {
   /// Devuelve lo reembolsado, en céntimos.
   Future<int> cancel(String bookingId, {String reason = ''});
 
+  /// Bloques más largos que se pueden pedir durante la estadía (parte 9D).
+  Future<List<ExtensionOption>> extensionOptions(String bookingId);
+
+  /// Retiene el tiempo extra mientras se paga. Devuelve el id del pedido.
+  Future<String> requestExtension({
+    required String bookingId,
+    required int blockHours,
+    required String idempotencyKey,
+  });
+
+  /// Abre (o reanuda) el cobro de las horas pedidas.
+  Future<PaymentSession> startExtensionPayment(String extensionId);
+
   /// Borra del teléfono la copia guardada de las reservas, de todas las
   /// cuentas. Se llama al cerrar sesión o eliminar la cuenta: los códigos
   /// de ingreso no quedan en un teléfono que puede usar otra persona.
@@ -161,6 +174,54 @@ class SupabaseBookingRepository implements BookingRepository {
       },
     );
   });
+
+  @override
+  Future<List<ExtensionOption>> extensionOptions(String bookingId) =>
+      _guard(() async {
+        final rows = await _client.rpc<List<dynamic>>(
+          'get_extension_options',
+          params: {'p_booking_id': bookingId},
+        );
+        return [
+          for (final row in rows.cast<Map<String, dynamic>>())
+            ExtensionOption.fromJson(row),
+        ];
+      });
+
+  @override
+  Future<String> requestExtension({
+    required String bookingId,
+    required int blockHours,
+    required String idempotencyKey,
+  }) => _guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'request_extension',
+      params: {
+        'p_booking_id': bookingId,
+        'p_block_hours': blockHours,
+        'p_idempotency_key': idempotencyKey,
+      },
+    );
+    return json['extension_id'] as String;
+  });
+
+  @override
+  Future<PaymentSession> startExtensionPayment(String extensionId) =>
+      _guard(() async {
+        final json = await _client.rpc<Map<String, dynamic>>(
+          'start_extension_payment',
+          params: {'p_extension_id': extensionId},
+        );
+        return PaymentSession(
+          paymentId: json['payment_id'] as String,
+          provider: json['provider'] as String,
+          amountCents: (json['amount_cents'] as num).toInt(),
+          holdExpiresAt: switch (json['hold_expires_at']) {
+            final String v => parseLima(v),
+            _ => null,
+          },
+        );
+      });
 
   @override
   Future<String> completeDemoPayment(

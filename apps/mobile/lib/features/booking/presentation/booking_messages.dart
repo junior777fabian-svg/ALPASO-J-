@@ -15,6 +15,8 @@ String bookingFailureMessage(AppLocalizations l10n, Object error) {
     BookingFailureReason.productNotAvailable => l10n.bookingErrorProduct,
     BookingFailureReason.notBookable => l10n.bookingErrorNotBookable,
     BookingFailureReason.lodgingPaused => l10n.bookingErrorLodgingPaused,
+    BookingFailureReason.extensionNotAvailable => l10n.extendErrorNotAvailable,
+    BookingFailureReason.extensionExpired => l10n.extendErrorExpired,
     BookingFailureReason.arrivalOutOfRange => l10n.exploreErrorArrival,
     BookingFailureReason.invalidStatus => l10n.businessErrorInvalidStatus,
     BookingFailureReason.cancelWindowClosed => l10n.bookingErrorCancelWindow,

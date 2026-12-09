@@ -49,7 +49,8 @@ select results_eq(
       where grantee = 'authenticated'
         and table_schema in ('public', 'private')
       order by 1 $$,
-  $$ values ('public.booking_events:SELECT'), ('public.booking_items:SELECT'),
+  $$ values ('public.booking_events:SELECT'),
+            ('public.booking_extensions:SELECT'), ('public.booking_items:SELECT'),
             ('public.bookings:SELECT'), ('public.districts:SELECT'),
             ('public.lodging_contacts:SELECT'),
             ('public.lodging_invites:SELECT'),
@@ -148,7 +149,7 @@ select results_eq(
             ('public.confirm_adult'), ('public.create_booking'),
             ('public.create_lodging'), ('public.create_support_case'),
             ('public.delete_my_account'), ('public.demo_gateway_complete'),
-            ('public.get_lodging_offer'),
+            ('public.get_extension_options'), ('public.get_lodging_offer'),
             ('public.get_public_settings'), ('public.get_quote'),
             ('public.host_block_room'), ('public.host_cancel_booking'),
             ('public.host_check_in'), ('public.host_check_out'),
@@ -157,9 +158,11 @@ select results_eq(
             ('public.host_set_item_status'), ('public.host_today'),
             ('public.invite_staff'), ('public.lodging_earnings'),
             ('public.lodging_staff'), ('public.mark_notifications_read'),
+            ('public.request_extension'),
             ('public.request_phone_code'), ('public.revoke_staff'),
             ('public.save_room_type'), ('public.search_lodgings'),
             ('public.set_payout_account'), ('public.set_reception_phone'),
+            ('public.start_extension_payment'),
             ('public.start_payment'), ('public.submit_complaint'),
             ('public.submit_lodging'), ('public.verify_phone_code') $$,
   'una cuenta solo puede ejecutar las funciones previstas'

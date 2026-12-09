@@ -145,6 +145,7 @@ class Booking {
     this.paidAt,
     this.refundCents,
     this.receptionPhone,
+    this.extensions = const [],
     this.isOffline = false,
   });
 
@@ -181,6 +182,12 @@ class Booking {
         _ => null,
       },
       receptionPhone: receptionPhoneFrom(lodging['lodging_contacts']),
+      extensions: [
+        for (final e
+            in ((json['booking_extensions'] as List?) ?? const [])
+                .cast<Map<String, dynamic>>())
+          if (e['status'] == 'paid') BookingExtension.fromJson(e),
+      ]..sort((a, b) => a.toBlockHours.compareTo(b.toBlockHours)),
       refundCents: refunds.isEmpty
           ? null
           : refunds.fold<int>(
@@ -222,6 +229,10 @@ class Booking {
   /// entrega mientras la reserva está pagada o en curso.
   final String? receptionPhone;
 
+  /// Horas agregadas y pagadas durante la estadía (parte 9D). El total y la
+  /// hora de salida ya las incluyen.
+  final List<BookingExtension> extensions;
+
   /// Viene de la copia guardada en el teléfono, sin conexión: puede no estar
   /// al día y no se puede cancelar desde aquí.
   final bool isOffline;
@@ -245,5 +256,57 @@ class Booking {
       'lodgings(name, address, latitude, longitude, '
       'lodging_contacts(reception_phone)), room_types(name), '
       'booking_items(product_id, name, unit_price_cents, quantity), '
-      'refunds(amount_cents)';
+      'refunds(amount_cents), '
+      'booking_extensions(from_block_hours, to_block_hours, amount_cents, status)';
+}
+
+/// Horas agregadas y pagadas durante una estadía (parte 9D).
+class BookingExtension {
+  const BookingExtension({
+    required this.fromBlockHours,
+    required this.toBlockHours,
+    required this.amountCents,
+  });
+
+  factory BookingExtension.fromJson(Map<String, dynamic> json) =>
+      BookingExtension(
+        fromBlockHours: (json['from_block_hours'] as num).toInt(),
+        toBlockHours: (json['to_block_hours'] as num).toInt(),
+        amountCents: (json['amount_cents'] as num).toInt(),
+      );
+
+  final int fromBlockHours;
+  final int toBlockHours;
+  final int amountCents;
+}
+
+/// Un bloque más largo que se puede pedir durante la estadía, con lo que
+/// falta pagar. Lo calcula el servidor (parte 9D).
+class ExtensionOption {
+  const ExtensionOption({
+    required this.blockHours,
+    required this.extraHours,
+    required this.priceCents,
+    required this.departure,
+    required this.isAvailable,
+  });
+
+  factory ExtensionOption.fromJson(Map<String, dynamic> json) =>
+      ExtensionOption(
+        blockHours: (json['block_hours'] as num).toInt(),
+        extraHours: (json['extra_hours'] as num).toInt(),
+        priceCents: (json['price_cents'] as num).toInt(),
+        departure: parseLima(json['departure_at'] as String),
+        isAvailable: json['is_available'] as bool,
+      );
+
+  final int blockHours;
+  final int extraHours;
+  final int priceCents;
+
+  /// La nueva hora de salida, en hora de Lima.
+  final DateTime departure;
+
+  /// Falso si el cuarto ya está ocupado en ese tiempo.
+  final bool isAvailable;
 }

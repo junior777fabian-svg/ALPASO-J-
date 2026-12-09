@@ -155,6 +155,7 @@ class _Tile extends ConsumerWidget {
     'booking_reminder' => Icons.alarm,
     'refund' => Icons.payments_outlined,
     'booking_expired' => Icons.timer_off_outlined,
+    'booking_extended' || 'host_booking_extended' => Icons.more_time,
     _ => Icons.notifications_outlined,
   };
 }

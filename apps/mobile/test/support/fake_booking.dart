@@ -15,6 +15,12 @@ class FakeBookingServer implements BookingRepository {
   final payments = <String, String>{}; // pago → reserva
   final idempotencyKeys = <String>[];
   int roomPriceCents = 4500;
+
+  /// Parte 9D: bloques que se ofrecen por reserva, y lo pedido.
+  final offeredExtensions = <String, List<ExtensionOption>>{};
+  final extensionRequests = <(String bookingId, int blockHours)>[];
+  final _extensions = <String, (String bookingId, ExtensionOption option)>{};
+  final _extensionPayments = <String, String>{}; // pago → pedido
   int forgotOfflineCopy = 0;
   BookingFailureReason? nextFailure;
 
@@ -79,6 +85,7 @@ class FakeBookingServer implements BookingRepository {
     holdExpiresAt: b.holdExpiresAt,
     refundCents: refund ?? b.refundCents,
     receptionPhone: b.receptionPhone,
+    extensions: b.extensions,
   );
 
   Quote _quote(String lodgingId, Map<String, int> items) {
@@ -167,12 +174,88 @@ class FakeBookingServer implements BookingRepository {
   }
 
   @override
+  Future<List<ExtensionOption>> extensionOptions(String bookingId) async {
+    _maybeFail();
+    return offeredExtensions[bookingId] ?? const [];
+  }
+
+  @override
+  Future<String> requestExtension({
+    required String bookingId,
+    required int blockHours,
+    required String idempotencyKey,
+  }) async {
+    _maybeFail();
+    final option = (offeredExtensions[bookingId] ?? const <ExtensionOption>[])
+        .where((o) => o.blockHours == blockHours)
+        .firstOrNull;
+    if (option == null) {
+      throw const BookingFailure(BookingFailureReason.extensionNotAvailable);
+    }
+    if (!option.isAvailable) {
+      throw const BookingFailure(BookingFailureReason.noRoomAvailable);
+    }
+    extensionRequests.add((bookingId, blockHours));
+    final id = 'ext${_ids++}';
+    _extensions[id] = (bookingId, option);
+    return id;
+  }
+
+  @override
+  Future<PaymentSession> startExtensionPayment(String extensionId) async {
+    _maybeFail();
+    final (bookingId, option) = _extensions[extensionId]!;
+    final id = 'pay${_ids++}';
+    payments[id] = bookingId;
+    _extensionPayments[id] = extensionId;
+    return PaymentSession(
+      paymentId: id,
+      provider: 'demo',
+      amountCents: option.priceCents,
+      holdExpiresAt: _clock().add(const Duration(minutes: 10)),
+    );
+  }
+
+  /// La reserva con las horas pagadas, como la deja el servidor.
+  Booking _extended(Booking b, ExtensionOption o) => Booking(
+    id: b.id,
+    code: b.code,
+    status: b.status,
+    lodgingId: b.lodgingId,
+    lodgingName: b.lodgingName,
+    address: b.address,
+    location: b.location,
+    roomTypeName: b.roomTypeName,
+    blockHours: o.blockHours,
+    arrival: b.arrival,
+    departure: o.departure,
+    totalCents: b.totalCents + o.priceCents,
+    items: b.items,
+    paidAt: b.paidAt,
+    refundCents: b.refundCents,
+    receptionPhone: b.receptionPhone,
+    extensions: [
+      ...b.extensions,
+      BookingExtension(
+        fromBlockHours: b.blockHours,
+        toBlockHours: o.blockHours,
+        amountCents: o.priceCents,
+      ),
+    ],
+  );
+
+  @override
   Future<String> completeDemoPayment(
     String paymentId, {
     required bool approved,
   }) async {
     _maybeFail();
     if (!approved) return 'failed';
+    if (_extensionPayments[paymentId] case final String extensionId) {
+      final (bookingId, option) = _extensions[extensionId]!;
+      bookings[bookingId] = _extended(bookings[bookingId]!, option);
+      return 'paid';
+    }
     final id = payments[paymentId]!;
     bookings[id] = _with(bookings[id]!, BookingStatus.confirmed);
     onPaid?.call();

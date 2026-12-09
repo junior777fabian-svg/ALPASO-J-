@@ -86,6 +86,42 @@ void main() {
         initialLocation: '/reservas/${b.id}',
       );
     },
+    // Parte 9D: la hoja para agregar horas, abierta sobre la reserva.
+    'Agregar horas': (tester) async {
+      final booking = FakeBookingServer();
+      final arrival = DateTime(2026, 11, 19, 19);
+      final b = booking.seed(status: BookingStatus.checkedIn, arrival: arrival);
+      booking.offeredExtensions[b.id] = [
+        ExtensionOption(
+          blockHours: 6,
+          extraHours: 2,
+          priceCents: 1200,
+          departure: arrival.add(const Duration(hours: 6)),
+          isAvailable: true,
+        ),
+        ExtensionOption(
+          blockHours: 12,
+          extraHours: 8,
+          priceCents: 4000,
+          departure: arrival.add(const Duration(hours: 12)),
+          isAvailable: false,
+        ),
+      ];
+      await tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: signedIn(),
+        booking: booking,
+        initialLocation: '/reservas/${b.id}',
+      );
+      final button = find.byKey(const Key('booking-extend'));
+      await tester.scrollUntilVisible(
+        button,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    },
     'Modo negocio': (tester) {
       final accounts = signedIn();
       final business = FakeBusinessServer(accounts)
@@ -176,6 +212,7 @@ void main() {
     'Perfil con sesión': 'Ir al modo negocio',
     'Mis reservas': 'K7X9QA',
     'Detalle de la reserva': 'K7X9QA',
+    'Agregar horas': 'pagas solo la diferencia',
     'Modo negocio': 'Hostal Sol',
     'Reservar': 'Reservar',
     'Verificar celular': 'Verifica tu celular',

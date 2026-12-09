@@ -22,10 +22,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Pago de una reserva. Con el conector demo muestra la pasarela de prueba,
 /// rotulada: aprobar o rechazar. Solo el servidor confirma la reserva.
+/// Con [extensionId], paga las horas agregadas a la estadía (parte 9D).
 class PaymentScreen extends ConsumerStatefulWidget {
-  const PaymentScreen({required this.bookingId, super.key});
+  const PaymentScreen({required this.bookingId, this.extensionId, super.key});
 
   final String bookingId;
+  final String? extensionId;
 
   @override
   ConsumerState<PaymentScreen> createState() => _PaymentScreenState();
@@ -56,9 +58,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   void _start() {
     setState(() {
       _message = null;
-      _session = ref
-          .read(bookingRepositoryProvider)!
-          .startPayment(widget.bookingId);
+      final repository = ref.read(bookingRepositoryProvider)!;
+      _session = switch (widget.extensionId) {
+        final String extensionId => repository.startExtensionPayment(
+          extensionId,
+        ),
+        _ => repository.startPayment(widget.bookingId),
+      };
     });
   }
 
@@ -83,7 +89,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         case 'paid':
           context.go(AppRoutes.bookingDetail(widget.bookingId));
         case 'refunded':
-          setState(() => _message = l10n.paymentLateRefunded);
+          setState(
+            () => _message = widget.extensionId == null
+                ? l10n.paymentLateRefunded
+                : l10n.extendLateRefunded,
+          );
         default:
           setState(() => _message = l10n.paymentRejected);
       }
@@ -103,7 +113,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     final now = ref.read(clockProvider)();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paymentTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.extensionId == null ? l10n.paymentTitle : l10n.extendPayTitle,
+        ),
+      ),
       body: FutureBuilder<PaymentSession>(
         future: _session,
         builder: (context, snapshot) {

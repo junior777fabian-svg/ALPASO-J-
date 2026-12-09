@@ -138,6 +138,39 @@ void main() {
       expect(business.lodgings[lodging.id]!.pause.isActive(now), isFalse);
     });
 
+    testWidgets('con letra grande la hoja de pausa no se desborda', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final accounts = signedIn();
+      final business = FakeBusinessServer(accounts);
+      final lodging = business.seed(
+        accounts.currentUser!.id,
+        status: LodgingStatus.published,
+      );
+      await tester.pumpAlPaso(
+        config: demoServerConfig,
+        server: accounts,
+        business: business,
+        initialLocation: '/negocio/hostal/${lodging.id}',
+      );
+
+      await tapFinder(tester, find.byKey(const Key('booking-pause')));
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('pause-open-ended')),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.byKey(const Key('pause-open-ended')));
+      await tester.pumpAndSettle();
+      expect(business.pauseRequests, [(lodging.id, null)]);
+    });
+
     testWidgets('un hostal sin publicar no muestra la pausa', (tester) async {
       final accounts = signedIn();
       final business = FakeBusinessServer(accounts);
