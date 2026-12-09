@@ -618,6 +618,8 @@ Decisiones de la parte 8A (implementadas):
 
 La etapa 9 prepara la publicación. Mientras no haya hostales piloto ni cuentas de tienda, se pule lo que verán los clientes.
 
+Lo que falta para un APK útil y el orden propuesto de las partes 9B a 9H están en `docs/ANTES-DEL-APK.md` (propuesto, 9 de diciembre de 2026).
+
 | Parte | Entrega | Cómo se comprueba | Estado |
 |---|---|---|---|
 | 9A | Diseño visual nuevo (pedido del dueño: "mejora el aspecto visual, tipo de letra, diseño y movimientos, que se vea novedoso"). Letras Bricolage Grotesque y Plus Jakarta Sans. Tema completo: botones con degradado dorado, tarjetas con borde fino, campos, chips, hojas, diálogos y barra inferior. Movimiento: transición entre páginas, tarjetas que entran escalonadas, efecto al presionar, esqueletos de carga en vez de círculos girando, pines que caen con rebote, punto azul con ondas (3 veces), contador del panel que se desliza. Novedades: el ícono de la cama se dibuja solo en la bienvenida; la reserva es un pase con troquel, QR que aparece como un sello y código cuyas letras se juntan; tarjeta de pago; cabecera del perfil con iniciales; estados con color (dorado, verde, gris, rojo). Todo se apaga con "reducir movimiento" del teléfono | Pantalla, accesibilidad (contraste y letra al 200 %) y recorridos | Implementada. Verificado en la nube: 9 pruebas nuevas del sistema de diseño; 223 de pantalla, 55 contra el servidor; recorridos y recorrido completo 26/26. Falta: verlo en el emulador |
