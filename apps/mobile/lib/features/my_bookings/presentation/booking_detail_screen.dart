@@ -8,10 +8,12 @@ import 'package:alpaso/design/motion/motion.dart';
 import 'package:alpaso/app/theme/app_theme.dart';
 import 'package:alpaso/app/theme/app_colors.dart';
 import 'package:alpaso/core/format/money.dart';
+import 'package:alpaso/core/links/external_links.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/booking/data/booking_providers.dart';
 import 'package:alpaso/features/booking/domain/booking.dart';
 import 'package:alpaso/features/booking/presentation/booking_messages.dart';
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:alpaso/features/explore/data/explore_providers.dart';
 import 'package:alpaso/features/explore/presentation/explore_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
@@ -284,6 +286,29 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     child: Text(l10n.bookingDirections),
                   ),
                 ),
+                if (b.receptionPhone case final String phone
+                    when b.status == BookingStatus.confirmed ||
+                        b.status == BookingStatus.checkedIn)
+                  ListTile(
+                    key: const Key('booking-call-reception'),
+                    leading: const Icon(Icons.phone_outlined),
+                    title: Text(l10n.bookingCallReception),
+                    subtitle: Text(
+                      '${displayPhone(phone)} · ${l10n.bookingReceptionHelp}',
+                    ),
+                    onTap: () => ref.read(linkOpenerProvider)(
+                      Uri(scheme: 'tel', path: phone),
+                    ),
+                    trailing: isMobilePhone(phone)
+                        ? TextButton(
+                            key: const Key('booking-whatsapp-reception'),
+                            onPressed: () => ref.read(linkOpenerProvider)(
+                              Uri.parse('https://wa.me/${phone.substring(1)}'),
+                            ),
+                            child: Text(l10n.bookingWhatsAppReception),
+                          )
+                        : null,
+                  ),
                 for (final item in b.items)
                   ListTile(
                     dense: true,

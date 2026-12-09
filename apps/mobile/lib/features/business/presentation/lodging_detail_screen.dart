@@ -2,7 +2,9 @@ import 'package:alpaso/app/router/app_router.dart';
 import 'package:alpaso/app/theme/app_spacing.dart';
 import 'package:alpaso/design/widgets/empty_state.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
+import 'package:alpaso/features/business/presentation/booking_pause_card.dart';
 import 'package:alpaso/features/business/presentation/business_messages.dart';
 import 'package:alpaso/features/business/presentation/lodging_status_chip.dart';
 import 'package:alpaso/features/business/presentation/offer_sections.dart';
@@ -75,6 +77,8 @@ class _LodgingDetailScreenState extends ConsumerState<LodgingDetailScreen> {
             children: [
               _StatusCard(lodging: value),
               if (value.status == LodgingStatus.published) ...[
+                const SizedBox(height: AppSpacing.sm),
+                BookingPauseCard(lodgingId: widget.lodgingId),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -206,6 +210,13 @@ class _DataCard extends StatelessWidget {
               ].where((s) => s.isNotEmpty).join(' · '),
             ),
           ),
+          if (lodging.receptionPhone case final String phone)
+            ListTile(
+              key: const Key('lodging-reception-phone'),
+              leading: const Icon(Icons.phone_outlined),
+              title: Text(displayPhone(phone)),
+              subtitle: Text(l10n.receptionPhoneLabel),
+            ),
           ListTile(
             leading: const Icon(Icons.cleaning_services_outlined),
             title: Text(l10n.lodgingCleaningLabel),

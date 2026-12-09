@@ -1,3 +1,4 @@
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Estado de revisión de un hostal. Lo cambia solo el servidor.
@@ -120,6 +121,8 @@ class Lodging {
     required this.status,
     this.reviewNote = '',
     this.isOwner = true,
+    this.pause = BookingPause.open,
+    this.receptionPhone,
   });
 
   factory Lodging.fromJson(Map<String, dynamic> json) => Lodging(
@@ -136,6 +139,8 @@ class Lodging {
     },
     status: LodgingStatus.fromDb(json['status'] as String),
     reviewNote: (json['review_note'] as String?) ?? '',
+    pause: BookingPause.fromJson(json),
+    receptionPhone: receptionPhoneFrom(json['lodging_contacts']),
     draft: LodgingDraft(
       name: json['name'] as String,
       districtId: json['district_id'] as int,
@@ -161,6 +166,12 @@ class Lodging {
 
   /// La cuenta es dueña; si no, es recepcionista.
   final bool isOwner;
+
+  /// Si dejó de recibir reservas (parte 9C).
+  final BookingPause pause;
+
+  /// Teléfono de recepción en formato internacional, o nulo (parte 9C).
+  final String? receptionPhone;
 
   String get name => draft.name;
 }

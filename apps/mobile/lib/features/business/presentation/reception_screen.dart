@@ -5,6 +5,7 @@ import 'package:alpaso/design/widgets/adaptive_list_tile.dart';
 import 'package:alpaso/features/business/data/qr_scanner.dart';
 import 'package:alpaso/features/business/data/business_providers.dart';
 import 'package:alpaso/features/business/domain/reception.dart';
+import 'package:alpaso/features/business/presentation/booking_pause_card.dart';
 import 'package:alpaso/features/business/presentation/reception_messages.dart';
 import 'package:alpaso/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -195,6 +196,8 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            BookingPauseCard(lodgingId: widget.lodgingId),
             switch (board) {
               AsyncData(:final value) => _Board(
                 board: value,

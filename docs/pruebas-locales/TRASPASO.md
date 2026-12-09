@@ -3,7 +3,7 @@
 **Para:** la IA que trabaja en la laptop del dueño del proyecto.
 **De:** el agente de la nube, que escribe el código y lo sube a GitHub.
 **Actualizado:** 9 de diciembre de 2026.
-**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Recuperar y cambiar la contraseña (parte 9B)").
+**Estado del repositorio:** rama `main`, con la etapa 2 o posterior (el commit dice "Pausar reservas y teléfono de recepción (parte 9C)").
 
 Este archivo te dice qué se hizo, cómo traerlo a la laptop y qué tienes que hacer tú. Léelo completo antes de ejecutar nada.
 
@@ -56,6 +56,7 @@ Al Paso es una app móvil para Android y iPhone, hecha en Flutter, con servidor 
 | **Parte 8H** | **Correcciones de la revisión completa de la app: la campana se actualiza al pagar o cancelar, el mapa encuadra tu ubicación y los hostales cercanos, sin ubicación no se muestra una distancia inventada, Wifi en la tarjeta** | 214 de pantalla, 55 contra el servidor, 366 de la base; recorridos 10/10, 23/23, 10/10, 7/7 y recorrido completo 26/26 | **Pendiente: tarea 10** |
 | **Parte 9A** | **Diseño visual nuevo: letras Bricolage Grotesque y Plus Jakarta Sans, botones dorados con degradado, movimientos (páginas, listas, pines, punto azul), cargas con brillo, cama que se dibuja sola en la bienvenida, la reserva como pase con QR y código animados** | 223 de pantalla (9 nuevas del diseño), 55 contra el servidor, accesibilidad; recorridos 10/10, 23/23, 10/10, 7/7 y recorrido completo 26/26 | **Pendiente: tarea 11** |
 | **Parte 9B** | **¿Olvidaste tu contraseña? con un código de 6 dígitos por correo; Cambiar contraseña en el perfil, que exige la actual; el servidor local incluye el buzón de prueba (mailpit)** | 234 de pantalla (11 nuevas), 59 contra el servidor (4 nuevas, con el correo real del buzón); recorrido de cuentas 13/13 | **Pendiente: tarea 12** |
+| **Parte 9C** | **Pausar reservas y teléfono de recepción: el hostal deja de recibir reservas por 1 h, 3 h o hasta volver a abrir; el cliente con reserva pagada ve "Llamar a recepción" y WhatsApp** | En la nube: 23 de base de datos, 18 de pantalla, 4 contra el servidor; recorridos 23/23, 13/13, 10/10 y 7/7 | **Pendiente: tarea 13** |
 | **Parte 1D** | **Entorno demo en la nube: automatización que publica el APK "Al Paso DEMO" conectado al servidor demo, y compilación de iPhone** | Revisión de las automatizaciones; comprobación del servidor contra el local | `reportes/etapa-1d.md`: esperando al dueño. **Rehacer cuando exista "Al Paso DEMO" en Releases** |
 
 Tus reportes de 7A2 y 7C: corregí los dos fallos (la copia de reservas al cerrar sesión y el aviso que no se iba) en la parte 7D. Ver N-016.
@@ -82,7 +83,7 @@ git pull origin main
 git log --oneline -3
 ```
 
-Entre los últimos commits debe estar "Recuperar y cambiar la contraseña (parte 9B)". Después lee `AGENTS.md` completo.
+Entre los últimos commits debe estar "Pausar reservas y teléfono de recepción (parte 9C)". Después lee `AGENTS.md` completo.
 
 En Windows, la ruta de la carpeta del repositorio no debe tener paréntesis ni espacios: la compilación de Android falla con un error de `gradlew.bat`. Si la carpeta actual los tiene y el dueño aún no la renombró, móntala como unidad temporal con `subst P: "<ruta de la carpeta>"` y trabaja desde `P:`. Desde `P:` hacen falta las opciones de Kotlin de `AGENTE_LOCAL.md`, sección 1.
 
@@ -104,7 +105,7 @@ flutter test
 | Comando | Resultado esperado |
 |---|---|
 | `flutter analyze` | `No issues found!` |
-| `flutter test` | `All tests passed!`, con `+234 ~59` (incluye las partes siguientes). Contra el servidor: `+59` |
+| `flutter test` | `All tests passed!`, con `+252 ~63` (incluye las partes siguientes). Contra el servidor: `+63` |
 
 ### Tarea 2: parte 7F, capturas para las tiendas
 
@@ -149,6 +150,10 @@ Detalle: `docs/pruebas-locales/etapa-9a.md`. Reporte: `reportes/etapa-9a.md`, ca
 ### Tarea 12: probar la parte 9B
 
 Detalle: `docs/pruebas-locales/etapa-9b.md`. Reporte: `reportes/etapa-9b.md`, capturas en `reportes/etapa-9b/`. **Desde esta parte `npm run server:start` también arranca el buzón de prueba (mailpit)**: la primera vez descarga su imagen. Los correos se ven en `http://127.0.0.1:54324`.
+
+### Tarea 13: probar la parte 9C
+
+Detalle: `docs/pruebas-locales/etapa-9c.md`. Reporte: `reportes/etapa-9c.md`, capturas en `reportes/etapa-9c/`. Trae una migración nueva: aplícala con `npx supabase migration up --local` antes de probar.
 
 ### Parte 1D: en pausa
 

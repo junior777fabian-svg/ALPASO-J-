@@ -1,5 +1,6 @@
 import 'package:alpaso/features/business/data/business_repository.dart';
 import 'package:alpaso/features/business/data/photo_picker.dart';
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:alpaso/features/business/domain/business_failure.dart';
 import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:alpaso/features/business/domain/offer.dart';
@@ -58,16 +59,75 @@ class FakeBusinessServer implements BusinessRepository {
 
   String get _me => accounts.currentUser!.id;
 
-  Lodging _with(Lodging l, {LodgingDraft? draft, LodgingStatus? status}) =>
-      Lodging(
-        id: l.id,
-        draft: draft ?? l.draft,
-        districtName: districtList
-            .firstWhere((d) => d.id == (draft ?? l.draft).districtId)
-            .name,
-        status: status ?? l.status,
-        reviewNote: l.reviewNote,
-      );
+  /// [phone] va en un registro para poder quitarlo: `(null,)`.
+  Lodging _with(
+    Lodging l, {
+    LodgingDraft? draft,
+    LodgingStatus? status,
+    BookingPause? pause,
+    (String?,)? phone,
+  }) => Lodging(
+    id: l.id,
+    draft: draft ?? l.draft,
+    districtName: districtList
+        .firstWhere((d) => d.id == (draft ?? l.draft).districtId)
+        .name,
+    status: status ?? l.status,
+    reviewNote: l.reviewNote,
+    isOwner: l.isOwner,
+    pause: pause ?? l.pause,
+    receptionPhone: phone == null ? l.receptionPhone : phone.$1,
+  );
+
+  /// Hora de Lima que usa la pausa: la misma que fija `pumpAlPaso`.
+  DateTime Function() clock = () => DateTime(2026, 11, 19, 20);
+
+  /// Pausas pedidas, para comprobarlas: (hostal, minutos).
+  final pauseRequests = <(String, int?)>[];
+
+  /// Teléfonos enviados al servidor, tal como los escribió el dueño.
+  final phoneRequests = <(String, String)>[];
+
+  @override
+  Future<void> pauseBookings(String lodgingId, {int? minutes}) async {
+    _maybeFail();
+    if (minutes != null && (minutes < 15 || minutes > 1440)) {
+      throw const BusinessFailure(BusinessFailureReason.invalidData);
+    }
+    pauseRequests.add((lodgingId, minutes));
+    final now = clock();
+    lodgings[lodgingId] = _with(
+      lodgings[lodgingId]!,
+      pause: BookingPause(
+        pausedAt: now,
+        pausedUntil: minutes == null
+            ? null
+            : now.add(Duration(minutes: minutes)),
+      ),
+    );
+  }
+
+  @override
+  Future<void> resumeBookings(String lodgingId) async {
+    _maybeFail();
+    lodgings[lodgingId] = _with(lodgings[lodgingId]!, pause: BookingPause.open);
+  }
+
+  @override
+  Future<String?> setReceptionPhone(String lodgingId, String phone) async {
+    _maybeFail();
+    if (owners[lodgingId] != _me) {
+      throw const BusinessFailure(BusinessFailureReason.notOwner);
+    }
+    phoneRequests.add((lodgingId, phone));
+    final text = phone.trim();
+    final saved = text.isEmpty ? null : normalizeReceptionPhone(text);
+    if (text.isNotEmpty && saved == null) {
+      throw const BusinessFailure(BusinessFailureReason.invalidPhone);
+    }
+    lodgings[lodgingId] = _with(lodgings[lodgingId]!, phone: (saved,));
+    return saved;
+  }
 
   /// Crea un hostal ya existente para la cuenta indicada.
   Lodging seed(

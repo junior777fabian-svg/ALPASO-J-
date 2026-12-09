@@ -1,3 +1,4 @@
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/explore/data/explore_repository.dart';
 import 'package:alpaso/features/explore/data/location_service.dart';
@@ -22,6 +23,7 @@ class FakeExploreServer implements ExploreRepository {
     int priceCents = 3000,
     bool available = true,
     String houseRules = '',
+    BookingPause pause = BookingPause.open,
     LatLng location = const LatLng(-12.1211, -77.0297),
     int distanceMeters = 850,
   }) {
@@ -47,6 +49,7 @@ class FakeExploreServer implements ExploreRepository {
       location: location,
       hasParking: true,
       houseRules: houseRules,
+      pause: pause,
       photoUrls: const ['http://fotos.invalid/fachada.jpg'],
     );
     offers[id] = [

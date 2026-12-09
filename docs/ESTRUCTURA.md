@@ -1,6 +1,6 @@
 # Al Paso — Estructura del proyecto
 
-**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo) y 9B (recuperar y cambiar la contraseña) implementadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
+**Estado:** Etapa 1: partes 1A, 1B y 1C verificadas; 1D preparada, a la espera del proyecto demo. Etapas 2 a 6 implementadas y verificadas en la nube y en el emulador del agente local (parte R1 comprobada). Etapa 7: 7A a 7F implementadas y verificadas en la nube; 7A a 7D comprobadas en el emulador. Etapa 8: se avanza lo que no depende de cuentas del dueño (8A en adelante). Etapa 9: 9A (diseño visual nuevo), 9B (recuperar y cambiar la contraseña) y 9C (pausar reservas y teléfono de recepción) implementadas en la nube. El dueño indicó avanzar por partes; las propuestas de este documento siguen abiertas a cambios. Lo implementado se marca en cada sección.
 **Última actualización:** 9 de diciembre de 2026.
 
 Este documento es el plano del proyecto: qué se construye, con qué, en qué orden y cómo se comprueba. Se escribe antes del código y se actualiza cada vez que cambia una decisión.
@@ -108,20 +108,20 @@ Una cuenta puede ser cliente y además dueño o recepcionista. El modo Negocio a
 |---|---|---|
 | C1 | Acceso | Bienvenida, confirmación de mayoría de edad, registro e inicio de sesión (correo y Google; Apple cuando se conecte), verificación de celular antes de la primera reserva. "¿Olvidaste tu contraseña?" con un código por correo (parte 9B) |
 | C2 | Explorar | Abre en el mapa de la zona donde está el cliente, con pines de precio y la lista en un panel deslizable (parte 8G). Selector de duración (4, 6, 8, 12, 24 h) y de llegada (ahora, más tarde, otra fecha). Filtros: precio, jacuzzi, cochera y otros servicios. Búsqueda por distrito. Se puede explorar sin cuenta |
-| C3 | Hostal | Fotos, servicios, dirección y referencia, reglas, y los tipos de cuarto disponibles con su precio para la duración elegida |
+| C3 | Hostal | Fotos, servicios, dirección y referencia, reglas, y los tipos de cuarto disponibles con su precio para la duración elegida. Si el hostal pausó sus reservas, un aviso (parte 9C) |
 | C4 | Cuarto | Galería etiquetada (habitación, baño, jacuzzi), características y tarifas por bloque |
 | C5 | Reservar | Duración y hora de llegada, extras, resumen con el total, pago y confirmación con código |
-| C6 | Mis reservas | Reserva activa con código y QR, cómo llegar, tiempo restante y cancelación. Historial |
+| C6 | Mis reservas | Reserva activa con código y QR, cómo llegar, tiempo restante y cancelación. "Llamar a recepción" y WhatsApp mientras la reserva está pagada o en curso (parte 9C). Historial |
 | C7 | Perfil | Datos personales, cambiar la contraseña (pide la actual; parte 9B), ayuda, documentos legales, eliminar cuenta, cambio a modo Negocio |
 
 ### Modo Negocio
 
 | Código | Módulo | Pantallas y funciones |
 |---|---|---|
-| N1 | Registro del hostal | Datos, ubicación marcada en el mapa, fotos y envío a revisión |
+| N1 | Registro del hostal | Datos, ubicación marcada en el mapa, fotos y envío a revisión. Teléfono de recepción opcional, que solo ve quien pagó una reserva (parte 9C) |
 | N2 | Cuartos | Tipos de cuarto con fotos y características, unidades (201, 202…), tarifas por bloque y tiempo de limpieza |
 | N3 | Extras | Carta propia: producto, foto, precio, categoría, disponible o agotado |
-| N4 | Hoy | Tablero de recepción: llegadas próximas, cuartos ocupados y por limpiar. Ingreso con código o QR, salida, marcar limpio, ocupar un cuarto para un cliente directo, extras por preparar |
+| N4 | Hoy | Tablero de recepción: llegadas próximas, cuartos ocupados y por limpiar. Ingreso con código o QR, salida, marcar limpio, ocupar un cuarto para un cliente directo, extras por preparar. Pausar las reservas por 1 h, 3 h o hasta volver a abrir, también desde la ficha del hostal (parte 9C) |
 | N5 | Reservas | Lista y detalle, cancelar con motivo |
 | N6 | Personal | Invitar y retirar recepcionistas |
 | N7 | Ingresos | Ventas, comisión y liquidaciones recibidas |
@@ -221,13 +221,13 @@ Tablas previstas, agrupadas por tema. Las columnas se definen en cada etapa, den
 | Grupo | Tablas | Para qué |
 |---|---|---|
 | Personas | `profiles`, `lodging_members`, `lodging_invites`, `admins` | Cuenta, pertenencia a un hostal como dueño o recepcionista, invitaciones, administradores |
-| Oferta | `lodgings`, `lodging_photos`, `room_types`, `room_type_photos`, `rooms`, `rates`, `products` | Hostal, tipos de cuarto con fotos etiquetadas, unidades físicas, tarifas por bloque, carta de extras |
+| Oferta | `lodgings`, `lodging_contacts`, `lodging_photos`, `room_types`, `room_type_photos`, `rooms`, `rates`, `products` | Hostal, tipos de cuarto con fotos etiquetadas, unidades físicas, tarifas por bloque, carta de extras |
 | Reservas | `bookings`, `booking_items`, `room_occupancy`, `booking_events` | Reserva, extras pedidos, ocupación de cada cuarto, historial de cambios |
 | Dinero | `payments`, `payment_events`, `refunds`, `payouts`, `lodging_payout_accounts` | Cobros, avisos del conector, reembolsos, liquidaciones al hostal y su cuenta de destino |
 | Operación | `notifications`, `device_tokens`, `support_cases`, `audit_log` | Avisos, teléfonos registrados para push, incidencias, registro de acciones sensibles |
 | Configuración | `app_settings`, `districts` | Comisión, tiempos, duraciones, conectores activos; distritos de Lima y Callao |
 
-Implementado en la parte 1B: `profiles`, `admins` y `app_settings`, con las funciones `confirm_adult` y `get_public_settings`. En la etapa 2: `districts`, `lodgings`, `lodging_members`, `room_types`, `rooms`, `rates`, `products`, `lodging_photos` y `room_type_photos`, con `create_lodging`, `submit_lodging`, `admin_review_lodging` y `save_room_type`. El resto sigue propuesto.
+Implementado en la parte 1B: `profiles`, `admins` y `app_settings`, con las funciones `confirm_adult` y `get_public_settings`. En la etapa 2: `districts`, `lodgings`, `lodging_members`, `room_types`, `rooms`, `rates`, `products`, `lodging_photos` y `room_type_photos`, con `create_lodging`, `submit_lodging`, `admin_review_lodging` y `save_room_type`. En la parte 9C: `lodging_contacts` y las columnas `bookings_paused_at` y `bookings_paused_until` de `lodgings`. El resto sigue propuesto.
 
 Las tablas que la app nunca debe leer ni escribir directamente, como `admins` y `app_settings`, viven en un esquema `private` que la API no expone. Las reglas para escribir migraciones están en `supabase/README.md`.
 
@@ -240,6 +240,8 @@ Reglas de integridad:
 - Reservas, pagos, ocupación y estados solo se modifican mediante funciones del servidor.
 - El contenido del hostal (cuartos, tarifas, carta) lo edita su dueño directamente, limitado por RLS y validaciones.
 - El recepcionista ve del cliente solo el nombre y el código de la reserva.
+- El teléfono de recepción vive en `lodging_contacts`, aparte de `lodgings`, que cualquiera puede leer. Lo ven el personal del hostal, los administradores y quien tiene una reserva pagada o en curso en ese hostal (parte 9C).
+- Un hostal en pausa no aparece en la búsqueda, su oferta sale sin cuartos libres y el servidor rechaza cotizar o reservar (`lodging_paused`). Las reservas ya pagadas no cambian.
 
 ---
 
@@ -257,6 +259,8 @@ Reglas de integridad:
 | `host_check_out`, `host_mark_clean` | Dueño, recepcionista | Cierra la estadía y libera el cuarto |
 | `host_block_room` | Dueño, recepcionista | Ocupa un cuarto para un cliente directo o por mantenimiento |
 | `host_set_item_status` | Dueño, recepcionista | Marca un extra como listo o no disponible |
+| `host_pause_bookings`, `host_resume_bookings` | Dueño, recepcionista | Deja de recibir reservas por 15 minutos a 24 horas o hasta volver a abrir, y vuelve a abrir. Queda en el registro de acciones (parte 9C) |
+| `set_reception_phone` | Dueño | Guarda un celular o un fijo de Lima en formato +51, o lo quita (parte 9C) |
 | `invite_staff`, `accept_invite`, `revoke_staff` | Dueño, invitado | Gestiona el personal del hostal |
 | `submit_lodging`, `admin_review_lodging` | Dueño, admin | Envía el hostal a revisión y lo publica o rechaza |
 | `admin_create_payout`, `admin_mark_payout_paid` | Admin | Calcula y registra la liquidación a un hostal |
@@ -624,6 +628,7 @@ Lo que falta para un APK útil y el orden propuesto de las partes 9B a 9H están
 |---|---|---|---|
 | 9A | Diseño visual nuevo (pedido del dueño: "mejora el aspecto visual, tipo de letra, diseño y movimientos, que se vea novedoso"). Letras Bricolage Grotesque y Plus Jakarta Sans. Tema completo: botones con degradado dorado, tarjetas con borde fino, campos, chips, hojas, diálogos y barra inferior. Movimiento: transición entre páginas, tarjetas que entran escalonadas, efecto al presionar, esqueletos de carga en vez de círculos girando, pines que caen con rebote, punto azul con ondas (3 veces), contador del panel que se desliza. Novedades: el ícono de la cama se dibuja solo en la bienvenida; la reserva es un pase con troquel, QR que aparece como un sello y código cuyas letras se juntan; tarjeta de pago; cabecera del perfil con iniciales; estados con color (dorado, verde, gris, rojo). Todo se apaga con "reducir movimiento" del teléfono | Pantalla, accesibilidad (contraste y letra al 200 %) y recorridos | Implementada. Verificado en la nube: 9 pruebas nuevas del sistema de diseño; 223 de pantalla, 55 contra el servidor; recorridos y recorrido completo 26/26. Falta: verlo en el emulador |
 | 9B | Recuperar y cambiar la contraseña (C1 y C7; `docs/ANTES-DEL-APK.md`, F1). "¿Olvidaste tu contraseña?": el servidor envía al correo un código de 6 dígitos, sin enlaces y con texto neutro (`supabase/templates/recovery.html`); con el código y la contraseña nueva la persona entra a su cuenta. El servidor responde igual si el correo no tiene cuenta. "Cambiar contraseña" en el perfil: el servidor exige la actual (`require_current_password`). El servidor local incluye el buzón de prueba (mailpit) | Pantalla, accesibilidad, contra el servidor (con el correo real del buzón) y recorrido | Implementada. Verificado en la nube: 7 de pantalla, 4 de accesibilidad, 4 contra el servidor; recorrido de cuentas 13/13. Falta: el emulador |
+| 9C | Pausar reservas y teléfono de recepción (N1, N4, C3 y C6; `docs/ANTES-DEL-APK.md`, F2 y F3). El dueño o un recepcionista pausa las reservas por 1 h, 3 h o hasta volver a abrir, desde la ficha del hostal o desde Hoy. En pausa, el hostal sale de la búsqueda y el servidor no deja cotizar ni reservar; las reservas pagadas no cambian y la pausa con hora termina sola. El dueño puede poner un teléfono de recepción (celular o fijo de Lima); el cliente lo ve con los botones "Llamar a recepción" y WhatsApp solo mientras su reserva está pagada o en curso | Base de datos (23), pantalla, accesibilidad, contra el servidor y recorridos | Implementada. Verificado en la nube: 23 de base de datos, 18 de pantalla, 4 contra el servidor; recorridos de negocio 23/23, cuentas 13/13, sitio 10/10 y panel 7/7. Falta: el emulador |
 
 ## 16. Lo que depende del dueño
 

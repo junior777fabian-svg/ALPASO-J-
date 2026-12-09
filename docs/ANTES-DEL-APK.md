@@ -1,6 +1,6 @@
 # Al Paso — Qué falta antes de sacar el APK
 
-**Estado:** propuesto (9 de diciembre de 2026). Nada de este documento está implementado todavía. Cuando una parte se apruebe, pasa a la sección 15 de `docs/ESTRUCTURA.md`.
+**Estado:** propuesto (9 de diciembre de 2026). Implementadas en la nube: 9B (F1) y 9C (F2 y F3), con su detalle en la sección 15 de `docs/ESTRUCTURA.md`. El resto sigue propuesto.
 
 Este estudio compara lo que ya tiene la app con lo que una app de reservas por horas necesita para que un cliente y un hostal la usen de verdad. Se revisó el código de la app, el servidor, la configuración de Android, la automatización y los reportes del agente local.
 
@@ -39,9 +39,9 @@ Ordenadas por importancia para un piloto con hostales reales.
 
 | # | Función | Por qué | Parte propuesta |
 |---|---|---|---|
-| F1 | **Recuperar contraseña** ("¿Olvidaste tu contraseña?") y cambiarla desde el perfil | Hoy quien olvida su contraseña pierde la cuenta. Es lo primero que pide cualquier usuario real | 9B |
-| F2 | **Pausar el hostal** ("No recibo reservas ahora") desde el modo negocio, y volver a abrir | Si el hostal se llena con clientes que llegan caminando, cierra por un problema o el recepcionista no está, necesita dejar de aparecer en un segundo. Hoy solo puede bloquear cuarto por cuarto | 9C |
-| F3 | **Teléfono de recepción** del hostal y botón "Llamar" en la reserva confirmada | El cliente que no encuentra la entrada o llega tarde no tiene cómo avisar. Solo se muestra a quien tiene una reserva pagada, por discreción | 9C |
+| F1 | **Recuperar contraseña** ("¿Olvidaste tu contraseña?") y cambiarla desde el perfil | Hoy quien olvida su contraseña pierde la cuenta. Es lo primero que pide cualquier usuario real | 9B (implementada) |
+| F2 | **Pausar el hostal** ("No recibo reservas ahora") desde el modo negocio, y volver a abrir | Si el hostal se llena con clientes que llegan caminando, cierra por un problema o el recepcionista no está, necesita dejar de aparecer en un segundo. Hoy solo puede bloquear cuarto por cuarto | 9C (implementada) |
+| F3 | **Teléfono de recepción** del hostal y botón "Llamar" en la reserva confirmada | El cliente que no encuentra la entrada o llega tarde no tiene cómo avisar. Solo se muestra a quien tiene una reserva pagada, por discreción | 9C (implementada) |
 | F4 | **Aviso al hostal con la app cerrada** (push en Android con Firebase, gratis) | Hoy el hostal solo se entera de una reserva nueva si tiene la app abierta. Para operar de verdad es lo más importante del modo negocio | 9F, cuando el dueño cree el proyecto de Firebase |
 | F5 | **Aviso de versión nueva obligatoria** | Con APK sueltos, un probador puede quedarse con una versión vieja que ya no entiende al servidor. El servidor guarda la versión mínima y la app pide actualizar | 9E |
 

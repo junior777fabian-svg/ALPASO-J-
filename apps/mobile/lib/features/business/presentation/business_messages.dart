@@ -24,6 +24,7 @@ String businessFailureMessage(AppLocalizations l10n, Object error) {
     BusinessFailureReason.alcoholDisabled => l10n.businessErrorAlcohol,
     BusinessFailureReason.roomLabelTaken => l10n.businessErrorRoomLabel,
     BusinessFailureReason.invalidData => l10n.businessErrorInvalidData,
+    BusinessFailureReason.invalidPhone => l10n.receptionPhoneInvalid,
     BusinessFailureReason.network => l10n.authErrorNetwork,
     BusinessFailureReason.unknown => l10n.authErrorUnknown,
   };

@@ -1,3 +1,4 @@
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Centro de Lima, para cuando no se conoce la ubicación.
@@ -137,6 +138,7 @@ class PublicLodging {
     this.hasWifi = false,
     this.houseRules = '',
     this.photoUrls = const [],
+    this.pause = BookingPause.open,
   });
 
   final String id;
@@ -152,6 +154,11 @@ class PublicLodging {
   /// Reglas del hostal (parte 8E). Vacío si el dueño no escribió ninguna.
   final String houseRules;
   final List<String> photoUrls;
+
+  /// Si el hostal pausó las reservas (parte 9C). El servidor ya no lo
+  /// muestra en la búsqueda, pero alguien puede llegar con un enlace o
+  /// desde Mis reservas.
+  final BookingPause pause;
 }
 
 /// Un tipo de cuarto en la ficha pública, con su precio para la búsqueda.

@@ -22,6 +22,17 @@ abstract interface class BusinessRepository {
   /// Envía el hostal a revisión.
   Future<void> submitLodging(String id);
 
+  /// Deja de recibir reservas: [minutes] de 15 a 1440, o nulo hasta volver
+  /// a abrir. Lo puede hacer el dueño o un recepcionista (parte 9C).
+  Future<void> pauseBookings(String lodgingId, {int? minutes});
+
+  /// Vuelve a recibir reservas.
+  Future<void> resumeBookings(String lodgingId);
+
+  /// Pone, cambia o (en blanco) quita el teléfono de recepción. Solo el
+  /// dueño. Devuelve el número guardado, o nulo si se quitó.
+  Future<String?> setReceptionPhone(String lodgingId, String phone);
+
   Future<PlatformRules> platformRules();
 
   Future<List<RoomType>> roomTypes(String lodgingId);
@@ -79,8 +90,8 @@ class SupabaseBusinessRepository implements BusinessRepository {
   static const _lodgingColumns =
       'id, name, description, district_id, address, address_reference, '
       'latitude, longitude, has_parking, has_wifi, cleaning_minutes, status, '
-      'house_rules, '
-      'review_note, districts(name)';
+      'house_rules, bookings_paused_at, bookings_paused_until, '
+      'review_note, districts(name), lodging_contacts(reception_phone)';
 
   String get _userId {
     final id = _client.auth.currentUser?.id;
@@ -154,6 +165,32 @@ class SupabaseBusinessRepository implements BusinessRepository {
   Future<void> submitLodging(String id) => guardBusiness(() async {
     await _client.rpc<String>('submit_lodging', params: {'p_lodging_id': id});
   });
+
+  @override
+  Future<void> pauseBookings(String lodgingId, {int? minutes}) =>
+      guardBusiness(() async {
+        await _client.rpc<Object?>(
+          'host_pause_bookings',
+          params: {'p_lodging_id': lodgingId, 'p_minutes': minutes},
+        );
+      });
+
+  @override
+  Future<void> resumeBookings(String lodgingId) => guardBusiness(() async {
+    await _client.rpc<Object?>(
+      'host_resume_bookings',
+      params: {'p_lodging_id': lodgingId},
+    );
+  });
+
+  @override
+  Future<String?> setReceptionPhone(String lodgingId, String phone) =>
+      guardBusiness(
+        () => _client.rpc<String?>(
+          'set_reception_phone',
+          params: {'p_lodging_id': lodgingId, 'p_phone': phone.trim()},
+        ),
+      );
 
   @override
   Future<PlatformRules> platformRules() => guardBusiness(() async {

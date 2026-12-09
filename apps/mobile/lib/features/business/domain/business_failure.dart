@@ -9,6 +9,9 @@ enum BusinessFailureReason {
   alcoholDisabled,
   roomLabelTaken,
   invalidData,
+
+  /// El teléfono no es un celular ni un fijo de Lima (parte 9C).
+  invalidPhone,
   network,
   unknown,
 }
@@ -40,7 +43,9 @@ BusinessFailureReason businessReasonFromServer(String message, String? code) {
     'too_many_open_lodgings' => BusinessFailureReason.tooManyOpenLodgings,
     'lodging_incomplete' => BusinessFailureReason.lodgingIncomplete,
     'invalid_status' => BusinessFailureReason.invalidStatus,
-    'not_owner' => BusinessFailureReason.notOwner,
+    'not_owner' || 'not_staff' => BusinessFailureReason.notOwner,
+    'invalid_phone' => BusinessFailureReason.invalidPhone,
+    'invalid_minutes' => BusinessFailureReason.invalidData,
     'alcohol_disabled' => BusinessFailureReason.alcoholDisabled,
     'room_label_taken' => BusinessFailureReason.roomLabelTaken,
     'photo_not_uploaded' => BusinessFailureReason.network,

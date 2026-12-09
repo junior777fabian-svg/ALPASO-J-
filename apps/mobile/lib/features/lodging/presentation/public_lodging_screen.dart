@@ -65,6 +65,17 @@ class _Body extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (lodging.pause.isActive(now)) ...[
+                Card(
+                  key: const Key('lodging-paused-banner'),
+                  color: theme.colorScheme.secondaryContainer,
+                  child: ListTile(
+                    leading: const Icon(Icons.pause_circle_outline),
+                    title: Text(l10n.lodgingPausedBanner),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               Entrance(
                 child: Text(lodging.name, style: theme.textTheme.headlineLarge),
               ),

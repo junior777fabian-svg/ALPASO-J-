@@ -37,6 +37,7 @@ class FakeBookingServer implements BookingRepository {
     DateTime? paidAt,
     String lodgingName = 'Hostal Sol',
     bool offline = false,
+    String? receptionPhone,
   }) {
     final at = arrival ?? _clock().add(const Duration(hours: 3));
     final booking = Booking(
@@ -53,6 +54,7 @@ class FakeBookingServer implements BookingRepository {
       departure: at.add(const Duration(hours: 4)),
       totalCents: 4500,
       paidAt: paidAt ?? (status == BookingStatus.confirmed ? _clock() : null),
+      receptionPhone: receptionPhone,
       isOffline: offline,
     );
     bookings[booking.id] = booking;
@@ -76,6 +78,7 @@ class FakeBookingServer implements BookingRepository {
     paidAt: status == BookingStatus.confirmed ? _clock() : b.paidAt,
     holdExpiresAt: b.holdExpiresAt,
     refundCents: refund ?? b.refundCents,
+    receptionPhone: b.receptionPhone,
   );
 
   Quote _quote(String lodgingId, Map<String, int> items) {

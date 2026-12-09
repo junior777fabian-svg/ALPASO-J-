@@ -1,4 +1,5 @@
 import 'package:alpaso/core/time/lima_time.dart';
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:alpaso/features/business/domain/photo.dart';
 import 'package:alpaso/features/explore/domain/search.dart';
 import 'package:latlong2/latlong.dart';
@@ -71,7 +72,8 @@ class SupabaseExploreRepository implements ExploreRepository {
         .from('lodgings')
         .select(
           'id, name, description, address, address_reference, latitude, '
-          'longitude, has_parking, has_wifi, house_rules, districts(name), '
+          'longitude, has_parking, has_wifi, house_rules, '
+          'bookings_paused_at, bookings_paused_until, districts(name), '
           'lodging_photos(storage_path, sort_order)',
         )
         .eq('id', lodgingId)
@@ -105,6 +107,7 @@ class SupabaseExploreRepository implements ExploreRepository {
       hasParking: (row['has_parking'] as bool?) ?? false,
       hasWifi: (row['has_wifi'] as bool?) ?? false,
       houseRules: (row['house_rules'] as String?) ?? '',
+      pause: BookingPause.fromJson(row),
       photoUrls: [
         for (final p in photos) _photoUrl(p['storage_path'] as String),
       ],

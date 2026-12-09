@@ -2,6 +2,7 @@
 // botones de al menos 48 × 48 (Android) y 44 × 44 (iPhone), con nombre para
 // el lector de pantalla, y texto con contraste suficiente.
 import 'package:alpaso/features/booking/domain/booking.dart';
+import 'package:alpaso/features/business/domain/lodging.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,7 +75,10 @@ void main() {
     },
     'Detalle de la reserva': (tester) {
       final booking = FakeBookingServer();
-      final b = booking.seed(status: BookingStatus.confirmed);
+      final b = booking.seed(
+        status: BookingStatus.confirmed,
+        receptionPhone: '+51987654321',
+      );
       return tester.pumpAlPaso(
         config: demoServerConfig,
         server: signedIn(),
@@ -129,7 +133,11 @@ void main() {
     'Ficha del hostal (negocio)': (tester) {
       final accounts = signedIn();
       final business = FakeBusinessServer(accounts);
-      final lodging = business.seed(accounts.currentUser!.id);
+      // Publicado, para revisar también la tarjeta de pausa (parte 9C).
+      final lodging = business.seed(
+        accounts.currentUser!.id,
+        status: LodgingStatus.published,
+      );
       return tester.pumpAlPaso(
         config: demoServerConfig,
         server: accounts,

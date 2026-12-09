@@ -1,4 +1,5 @@
 import 'package:alpaso/core/time/lima_time.dart';
+import 'package:alpaso/features/business/domain/booking_pause.dart';
 import 'package:latlong2/latlong.dart';
 
 enum BookingStatus {
@@ -143,6 +144,7 @@ class Booking {
     this.holdExpiresAt,
     this.paidAt,
     this.refundCents,
+    this.receptionPhone,
     this.isOffline = false,
   });
 
@@ -178,6 +180,7 @@ class Booking {
         final String v => parseLima(v),
         _ => null,
       },
+      receptionPhone: receptionPhoneFrom(lodging['lodging_contacts']),
       refundCents: refunds.isEmpty
           ? null
           : refunds.fold<int>(
@@ -215,6 +218,10 @@ class Booking {
   final DateTime? paidAt;
   final int? refundCents;
 
+  /// Teléfono de recepción (parte 9C), en formato +51. El servidor solo lo
+  /// entrega mientras la reserva está pagada o en curso.
+  final String? receptionPhone;
+
   /// Viene de la copia guardada en el teléfono, sin conexión: puede no estar
   /// al día y no se puede cancelar desde aquí.
   final bool isOffline;
@@ -235,7 +242,8 @@ class Booking {
   static const columns =
       'id, code, status, lodging_id, block_hours, arrival_at, departure_at, '
       'total_cents, hold_expires_at, paid_at, '
-      'lodgings(name, address, latitude, longitude), room_types(name), '
+      'lodgings(name, address, latitude, longitude, '
+      'lodging_contacts(reception_phone)), room_types(name), '
       'booking_items(product_id, name, unit_price_cents, quantity), '
       'refunds(amount_cents)';
 }
