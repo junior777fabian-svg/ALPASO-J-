@@ -102,4 +102,4 @@ Ordenadas por importancia para un piloto con hostales reales.
 6. **9H** Preparación del APK: firma, versión, variante DEMO, tamaño y permisos.
 7. **9F** Push en Android, en cuanto exista el proyecto de Firebase.
 
-Con B1 y B2 resueltos y las partes 9B a 9H terminadas, el APK sirve para una prueba cerrada con hostales y clientes reales, todavía con pagos demo.
+Las partes 9B a 9H ya están implementadas en la nube. Cuando el dueño resuelva B1 (servidor demo) y B3 (crear la llave), y el agente local termine B2 (pruebas en el emulador), el APK sirve para una prueba cerrada con hostales y clientes reales, todavía con pagos demo.

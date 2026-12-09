@@ -26,7 +26,16 @@ Emulador y laptop. Esta parte deja el APK listo para repartirlo a probadores. Su
 
 ## Qué ya comprobó el agente de la nube
 
-PENDIENTE_TABLA
+| Comprobación | Resultado |
+|---|---|
+| `flutter analyze` | Sin problemas |
+| `flutter test` | `+309 ~80`, todas aprobadas. 5 nuevas: la versión en Perfil (demo y tiendas), y que la pila de un APK ofuscado conserve solo lo estable, llegue entera al envío y no cambie si trae nombres |
+| Ofuscación | Un programa de prueba compilado igual que el APK. Los textos y los nombres de las opciones (`Enum.name`) no cambian; solo cambian los nombres internos de las clases, y la app no depende de ellos. Su pila, ya limpia por la app, se tradujo bien con `flutter symbolize` hasta el archivo y la línea |
+| APK en la automatización (`ci.yml`, trabajo nuevo "APK firmado") | Compilado en GitHub, firmado con una llave de prueba creada ahí mismo, ofuscado, para 32 y 64 bits. `tools/apk-check.sh`: paquete `pe.alpaso.app.demo`, nombre "Al Paso DEMO", número de compilación igual a la cantidad de commits, versión 0.1.0, Android de destino 36, no es de depuración, firma `CN=Al Paso CI`. Permisos: internet, estado de la red, ubicación aproximada y precisa, cámara y el interno de AndroidX. Pesa **25 MB** |
+| Versión de tiendas sin llave | En la automatización, `flutter build apk --release` con `APP_ENV=prod` y sin `key.properties` se detiene con "necesita la firma propia" |
+| Contra el servidor local | `+80`, sin cambios |
+| Recorridos en navegador | Cuentas 13/13, negocio 23/23, sitio 10/10 y panel 9/9 |
+| Lo que la nube no puede ver | El ícono en un lanzador real, instalar el APK en un teléfono y que se instale encima de sí mismo. Eso es lo que pide esta guía |
 
 ## Pasos
 
